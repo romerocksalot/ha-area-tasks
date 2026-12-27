@@ -19,7 +19,16 @@ button{cursor:pointer;min-height:42px;border:0;border-radius:21px;padding:8px 17
 button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .w{max-width:620px;margin:auto;padding:0 18px 20px}
-.held{padding:18px 0 10px;position:relative}.tand{position:absolute;right:0;top:18px;width:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center}.menu{right:auto;left:0}.tand svg,.held .tand svg{width:24px;height:24px;margin:0;filter:none;fill:#fff}
+.held{padding:18px 0 10px}
+.balk{display:flex;align-items:center;gap:10px;padding:12px 0 4px}.balk .pot{margin-inline-end:auto;display:grid}.balk .pot svg{height:52px;width:52px;filter:drop-shadow(0 5px 5px #0005)}
+.tand{width:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}.tand svg{width:24px;height:24px;fill:#fff}.tand small{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:var(--deep);font-size:13px;font-weight:700;line-height:20px;padding:0 5px}
+.strook{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin-inline:-18px;padding:8px 18px}
+.vast .strook{background:color-mix(in srgb,var(--deep) 72%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 1px 0 var(--line)}
+.rol{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -8px -18px;padding:8px 22px 14px 18px;margin-bottom:-14px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0000)}.rol::-webkit-scrollbar{display:none}.rol button{flex:none;padding-inline:11px}
+.actief{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}.actief button{font-size:15px;padding-inline:14px}.actief .chip::after{content:"×";margin-inline-start:7px;font-size:18px;line-height:0;opacity:.75}
+.strook+.p,.actief+.p{margin-top:8px}
+.vel{display:flex;flex-direction:column}.vel .pop{min-height:0;width:100%;margin:auto auto 0;padding-bottom:0}.vel .p{margin-top:10px}
+.voet{position:sticky;bottom:0;display:flex;gap:10px;margin:14px -18px 0;padding:12px 18px max(16px,env(safe-area-inset-bottom));background:var(--bg)}.voet .main{flex:1;min-height:50px;border-radius:25px}.voet button{min-height:50px;border-radius:25px}
 .thema{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.thema button{height:92px;border-radius:20px;display:flex;align-items:end;padding:10px 12px;font-size:15px;font-weight:600;color:#fff}.thema button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 6px 14px #0005}
 .kleur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.kleur input{height:56px}.held svg{display:block;height:150px;margin:0 auto 8px;filter:drop-shadow(0 14px 14px #0006)}
 .p{background:var(--glass);box-shadow:var(--edge);border-radius:28px;-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);margin-top:14px;overflow:hidden}
@@ -35,9 +44,7 @@ button:active{transform:scale(.97)}
 .meer:active{transform:none}
 .meer span{flex:1}.meer em{font-style:normal;color:var(--sub);font-size:15px;margin-inline-end:10px}
 .meer::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-inline-end:4px;flex:none}
-.meer[aria-expanded=false]::after{transform:rotate(135deg) translate(-3px,3px)}.meer[aria-expanded=true]::after{transform:rotate(-45deg) translate(-3px,3px)}
-.som{display:flex;align-items:center;gap:10px;margin:22px 4px -2px;min-height:42px}.som p{flex:1;font-size:20px;font-weight:650}
-.kop{display:flex;align-items:center;gap:10px;padding-block:8px}
+.kop{min-height:58px;display:flex;align-items:center;gap:10px;padding-block:8px}
 .kop .naam{flex:1;display:flex;align-items:center;gap:11px;background:none;box-shadow:none;padding:0;text-align:start;font-size:18px;font-weight:650;border-radius:12px}
 .kop em{font-style:normal;color:var(--sub);font-size:15px;font-weight:400}
 .vk{width:42px;padding:0;border-radius:14px;font-size:24px;font-weight:400;line-height:1;flex:none}
@@ -82,7 +89,7 @@ input[type=color]{padding:5px}
 form img{width:100%;max-height:220px;object-fit:cover;border-radius:18px}
 #toast:popover-open{position:fixed;inset:auto 16px 16px;margin:auto;border:0;width:fit-content;max-width:calc(100% - 32px);background:#fff;color:var(--deep);border-radius:28px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;min-height:54px;box-shadow:0 10px 30px #0008}
 #toast button{background:var(--deep);color:#fff;box-shadow:none}
-@media(max-width:600px){.w{padding-inline:14px}.held{padding:10px 0 4px}.held>svg{height:104px;margin-bottom:4px}h1{font-size:30px}.chip{padding-inline:13px}dialog{margin:auto 0 0;border-radius:32px 32px 0 0}}
+@media(max-width:600px){.w{padding-inline:14px}.balk{padding-top:8px}.strook{margin-inline:-14px;padding-inline:14px}.rol{margin-left:-14px;padding-left:14px}h1{font-size:30px}.chip{padding-inline:13px}dialog{margin:auto 0 0;border-radius:32px 32px 0 0}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -166,7 +173,6 @@ const TALEN={en:{
  "Ruimte": "Area",
  "Alles": "All",
  "Minder": "Less",
- "Meer filters": "More filters",
  "Zoek op klus, ruimte of materiaal": "Search tasks, areas or materials",
  "Zoeken": "Search",
  "Wie": "Who",
@@ -252,7 +258,12 @@ const TALEN={en:{
  "Versie {v}": "Version {v}",
  "Naam en icoon komen uit Home Assistant.": "Name and icon come from Home Assistant.",
  "Iemand anders heeft deze klus net aangepast. Kijk even en probeer het opnieuw.": "Someone else just changed this task. Have a look and try again.",
- "Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.": "Check under Settings, Devices and services, whether the integration is loaded."
+ "Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.": "Check under Settings, Devices and services, whether the integration is loaded.",
+ "Nu bezig": "In progress now",
+ "Filters": "Filters",
+ "Toon 1 klus": "Show 1 task",
+ "Toon {n} klussen": "Show {n} tasks",
+ "Filter {t} wissen": "Clear filter {t}"
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -307,7 +318,7 @@ const haalK=async()=>{try{const v=(await P.hass.callWS({type:'frontend/get_user_
 kleur();
 const devs=q=>S.ha.dev.filter(d=>q?d.area&&d.area==q.area:!S.rooms.some(x=>x.area&&x.area==d.area));
 const issue=d=>{if(S.mute.includes(d.id))return null;const buiten=S.rooms.find(x=>x.area&&x.area==d.area)?.verd==9;return d.weg?[tx('Niet bereikbaar'),tx('controleren: niet bereikbaar'),'weg']:d.leeg||d.bat!=null&&d.bat<=15?[d.bat==null?tx('Batterij bijna leeg'):tx('Batterij {n}%',{n:d.bat}),tx('batterij vervangen'),'bat']:d.rv>=75&&!buiten?[tx('Vochtig, {n}%',{n:d.rv}),tx('ventilatie nakijken'),'rv']:null};
-let P,S={rooms:[],jobs:[],people:[],mute:[],ha:{dev:[]}},F={toon:'open',kamers:[],wie:'',tijd:0,prio:-1,zoek:'',orde:'ruimte',meer:false,alle:false,alleDev:false},form=null,timer;
+let P,S={rooms:[],jobs:[],people:[],mute:[],ha:{dev:[]}},F={toon:'open',kamers:[],wie:'',tijd:0,prio:-1,zoek:'',orde:'ruimte',alleDev:false},form=null,timer;
 try{F={...F,...JSON.parse(localStorage.getItem('ha-area-tasks-filter')||'{}'),zoek:''}}catch{}
 const room=id=>S.rooms.find(r=>r.id==id),open=j=>j.status!='af';
 const sort=a=>[...a].sort((x,y)=>(x.status=='af')-(y.status=='af')||(y.status=='bezig')-(x.status=='bezig')||(y.status=='af'?(y.af||0)-(x.af||0):y.prio-x.prio)||x.titel.localeCompare(y.titel));
@@ -379,30 +390,35 @@ const isT=(j,t)=>t=='open'?open(j):j.status==t;
 const pas=(j,zonder)=>{const q=F.zoek.toLowerCase();return(zonder=='toon'||isT(j,F.toon))&&(zonder=='kamers'||!F.kamers.length||F.kamers.includes(j.room))&&mine(j)&&(!F.tijd||j.min&&j.min<=F.tijd)&&(F.prio<0||j.prio==F.prio)&&(!q||(j.titel+' '+(room(j.room)?.naam||'')+' '+j.notitie+' '+j.mat.map(m=>m.t).join(' ')).toLowerCase().includes(q))};
 const chip=(k,v,t,on,n)=>`<button class="chip" aria-pressed="${on}" data-f="${k}" data-v="${esc(v)}">${esc(t)}${n!=null?`<small>${n}</small>`:''}</button>`;
 const vak=(t,c)=>`<div><h3>${t}</h3><div class="chips">${c}</div></div>`;
-const extra=()=>[F.wie,F.tijd,F.prio>=0,F.zoek,F.orde!='ruimte'].filter(Boolean).length;
-const gefilterd=()=>F.toon!='open'||F.kamers.length||F.wie||F.tijd||F.prio>=0||F.zoek;
+const TIJD=()=>[[30,tx('30 min')],[60,tx('1 uur')],[120,tx('2 uur')],[240,tx('Halve dag')]],PR=()=>[[2,tx('Urgent')],[1,tx('Normaal')],[0,tx('Kan wachten')]];
+// Alles wat klussen verbergt, behalve de status: [veld, waarde die het filter wist, tekst].
+const actief=()=>[...F.kamers.map(id=>['kamers',id,room(id)?.naam]),F.wie&&['wie','',F.wie],F.tijd&&['tijd',0,TIJD().find(t=>t[0]==F.tijd)?.[1]],F.prio>=0&&['prio',-1,PR().find(p=>p[0]==F.prio)?.[1]],F.zoek&&['zoek','','“'+F.zoek+'”']].filter(Boolean);
+const gefilterd=()=>F.toon!='open'||actief().length;
 
+const aantal=n=>n==1?tx('1 klus'):tx('{n} klussen',{n});
 const V={
 huis(){
- const res=S.jobs.filter(j=>pas(j)),tel=id=>S.jobs.filter(j=>j.room==id&&pas(j,'kamers')).length;
- const los=S.rooms.filter(q=>!S.jobs.some(j=>j.room==q.id&&open(j))&&!F.kamers.includes(q.id)),zicht=F.alle?S.rooms:S.rooms.filter(q=>!los.includes(q));
+ const res=S.jobs.filter(j=>pas(j)),bezig=F.orde=='ruimte'&&F.toon=='open'?sort(res.filter(j=>j.status=='bezig')):[],rest=res.filter(j=>!bezig.includes(j));
  const koop=S.jobs.filter(open).flatMap(j=>j.mat).filter(m=>!m.ok).length,let_=S.ha.dev.filter(d=>{const p=issue(d);return p&&(S.rooms.some(x=>x.id==d.area)||p[2]=='bat')});
- const rij=j=>row(j,F.orde!='ruimte'),kaart=q=>{const a=sort(res.filter(j=>j.room==q.id));return a.length||F.kamers.includes(q.id)?`<section class="p" aria-label="${esc(q.naam)}"><div class="kop"><button class="naam" data-go="kamer-${esc(q.id)}">${ico(q)}<span>${esc(q.naam)} <em>${a.length||''}</em></span></button><button class="vk" data-do="new" data-room="${esc(q.id)}" aria-label="${esc(tx('Klus toevoegen in {t}',{t:q.naam}))}">+</button></div>${a.length?`<ul>${a.map(rij).join('')}</ul>`:`<p class="sub">${tx('Geen klussen met deze filters.')}</p>`}</section>`:''};
- const wees=res.filter(j=>!room(j.room)),n=extra();
- return`<div class="w"><div class="held">${POT}<h1 class="vh">HA Area Tasks</h1>${P.narrow||P.hass.dockedSidebar=='always_hidden'?`<button class="tand menu" data-do="menu" aria-label="${tx('Zijmenu')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/></svg></button>`:''}<button class="tand" data-go="instellingen" aria-label="${tx('Instellingen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button></div>
- <div class="p">${vak(tx('Toon'),TOON.map(([v,t])=>chip('toon',v,tx(t),F.toon==v,S.jobs.filter(j=>pas(j,'toon')&&isT(j,v)).length||null)).join(''))}
- ${vak(tx('Ruimte'),chip('kamers','',tx('Alles'),!F.kamers.length)+zicht.map(q=>chip('kamers',q.id,q.naam,F.kamers.includes(q.id),tel(q.id)||null)).join('')+(F.alle?`<button data-do="alle">${tx('Minder')}</button>`:los.length?`<button data-do="alle">${tx('Nog {n}…',{n:los.length})}</button>`:''))}
- <button class="meer" data-do="meer" aria-expanded="${F.meer}"><span>${tx('Meer filters')}</span>${n?`<em>${tx('{n} actief',{n})}</em>`:''}</button>
- ${F.meer?`<div><input id="zoek" type="search" placeholder="${tx('Zoek op klus, ruimte of materiaal')}" aria-label="${tx('Zoeken')}" value="${esc(F.zoek)}"></div>
- ${S.people.length>1?vak(tx('Wie'),[['',tx('Iedereen')],...S.people.map(p=>[p,p])].map(([v,t])=>chip('wie',v,t,F.wie==v)).join('')):''}
- ${vak(tx('Tijd die je hebt'),[[0,tx('Maakt niet uit')],[30,tx('30 min')],[60,tx('1 uur')],[120,tx('2 uur')],[240,tx('Halve dag')]].map(([v,t])=>chip('tijd',v,t,F.tijd==v)).join(''))}
- ${vak(tx('Prioriteit'),[[-1,tx('Alles')],[2,tx('Urgent')],[1,tx('Normaal')],[0,tx('Kan wachten')]].map(([v,t])=>chip('prio',v,t,F.prio==v)).join(''))}
- ${vak(tx('Volgorde'),[['ruimte',tx('Per ruimte')],['urgent',tx('Urgent eerst')],['kort',tx('Kortste eerst')],['nieuw',tx('Nieuwste eerst')]].map(([v,t])=>chip('orde',v,t,F.orde==v)).join(''))}`:''}</div>
- <div class="som" role="status"><p>${tx(res.length==1?tx('1 klus'):tx('{n} klussen'),{n:res.length})}</p>${gefilterd()?`<button data-do="wis">${tx('Filters wissen')}</button>`:''}<button data-do="new">${tx('+ Klus')}</button></div>
+ const rij=j=>row(j,F.orde!='ruimte'),kaart=q=>{const a=sort(rest.filter(j=>j.room==q.id));return a.length||F.kamers.includes(q.id)&&!res.some(j=>j.room==q.id)?`<section class="p" aria-label="${esc(q.naam)}"><div class="kop"><button class="naam" data-go="kamer-${esc(q.id)}">${ico(q)}<span>${esc(q.naam)} <em>${a.length||''}</em></span></button><button class="vk" data-do="new" data-room="${esc(q.id)}" aria-label="${esc(tx('Klus toevoegen in {t}',{t:q.naam}))}">+</button></div>${a.length?`<ul>${a.map(rij).join('')}</ul>`:`<p class="sub">${tx('Geen klussen met deze filters.')}</p>`}</section>`:''};
+ const wees=rest.filter(j=>!room(j.room)),af_=actief();
+ return`<div class="w"><div class="balk">${P.narrow||P.hass.dockedSidebar=='always_hidden'?`<button class="tand menu" data-do="menu" aria-label="${tx('Zijmenu')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/></svg></button>`:''}<span class="pot">${POT}</span><h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="instellingen" aria-label="${tx('Instellingen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button><button data-do="new">${tx('+ Klus')}</button></div>
+ <div class="strook"><div class="rol" role="group" aria-label="${tx('Toon')}">${TOON.map(([v,t])=>chip('toon',v,tx(t),F.toon==v,S.jobs.filter(j=>pas(j,'toon')&&isT(j,v)).length||null)).join('')}</div><button class="tand" data-go="filters" aria-label="${tx('Filters')}${af_.length?', '+tx('{n} actief',{n:af_.length}):''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"/></svg>${af_.length?`<small>${af_.length}</small>`:''}</button></div>
+ ${af_.length?`<div class="actief">${af_.map(([k,v,t])=>`<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx('Filter {t} wissen',{t}))}">${esc(t)}</button>`).join('')}</div>`:''}<p class="vh" role="status">${aantal(res.length)}</p>
+ ${bezig.length?`<section class="p"><div class="kop"><b>${tx('Nu bezig')}</b></div><ul>${bezig.map(j=>row(j)).join('')}</ul></section>`:''}
  ${F.orde=='ruimte'?S.rooms.map(kaart).join('')+(wees.length?`<div class="p"><div class="kop"><b>${tx('Zonder ruimte')}</b></div><ul>${sort(wees).map(rij).join('')}</ul></div>`:''):res.length?`<div class="p"><ul>${(F.orde=='nieuw'?[...res].sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0)):F.orde=='kort'?[...res].sort((a,b)=>(a.min||1e4)-(b.min||1e4)):sort(res)).map(rij).join('')}</ul></div>`:''}
- ${res.length||F.orde=='ruimte'&&F.kamers.length?'':`<div class="p"><div class="leeg">${!S.rooms.length&&!S.jobs.length?`${tx('Maak eerst ruimtes aan in Home Assistant.')}<br><button data-do="ruimtes">${tx('Naar ruimtes')}</button>`:!S.jobs.length?tx('Nog geen klussen. Voeg de eerste toe met + Klus.'):S.jobs.some(open)||gefilterd()?tx('Geen klussen met deze filters.'):tx('Alles is af.')}</div></div>`}
+ ${res.length||F.orde=='ruimte'&&F.kamers.length?'':`<div class="p"><div class="leeg">${!S.rooms.length&&!S.jobs.length?`${tx('Maak eerst ruimtes aan in Home Assistant.')}<br><button data-do="ruimtes">${tx('Naar ruimtes')}</button>`:!S.jobs.length?tx('Nog geen klussen. Voeg de eerste toe met + Klus.'):S.jobs.some(open)||gefilterd()?tx('Geen klussen met deze filters.')+(gefilterd()?`<br><button data-do="wis" data-v="alles">${tx('Filters wissen')}</button>`:''):tx('Alles is af.')}</div></div>`}
  ${let_.length?`<div class="p"><h3>${tx('Apparaten die aandacht vragen')}</h3><ul>${let_.slice(0,F.alleDev?1e3:4).map(d=>devRow(d,true)).join('')}</ul>${let_.length>4?`<div><button data-do="alleDev">${F.alleDev?tx('Minder'):tx('Nog {n}…',{n:let_.length-4})}</button></div>`:''}</div>`:''}
  <div class="p"><button class="meer" data-go="bouwmarkt"><span>${tx('Bouwmarktlijst')}</span><em>${koop?tx('{n} te halen',{n:koop}):tx('alles in huis')}</em></button></div></div>`},
+filters(){const n=S.jobs.filter(j=>pas(j)).length,tel=id=>S.jobs.filter(j=>j.room==id&&pas(j,'kamers')).length,r=(k,o)=>o.map(([v,t])=>chip(k,v,t,F[k]==v)).join('');
+ return`<div inert>${V.huis()}</div><div class="ov vel" data-ov><div class="pop" role="dialog" aria-label="${tx('Filters')}"><div class="top"><h2>${tx('Filters')}</h2><button class="x" data-go="huis" aria-label="${tx('Sluiten')}">×</button></div>
+ <input id="zoek" type="search" placeholder="${tx('Zoek op klus, ruimte of materiaal')}" aria-label="${tx('Zoeken')}" value="${esc(F.zoek)}">
+ <div class="p">${S.rooms.length?vak(tx('Ruimte'),chip('kamers','',tx('Alles'),!F.kamers.length)+S.rooms.map(q=>chip('kamers',q.id,q.naam,F.kamers.includes(q.id),tel(q.id)||null)).join('')):''}
+ ${S.people.length>1?vak(tx('Wie'),r('wie',[['',tx('Iedereen')],...S.people.map(p=>[p,p])])):''}
+ ${vak(tx('Tijd die je hebt'),r('tijd',[[0,tx('Maakt niet uit')],...TIJD()]))}
+ ${vak(tx('Prioriteit'),r('prio',[[-1,tx('Alles')],...PR()]))}
+ ${vak(tx('Volgorde'),r('orde',[['ruimte',tx('Per ruimte')],['urgent',tx('Urgent eerst')],['kort',tx('Kortste eerst')],['nieuw',tx('Nieuwste eerst')]]))}</div>
+ <div class="voet">${actief().length?`<button data-do="wis">${tx('Filters wissen')}</button>`:''}<button class="main" data-go="huis">${n==1?tx('Toon 1 klus'):tx('Toon {n} klussen',{n})}</button></div></div></div>`},
 bouwmarkt(){
  const js=S.jobs.filter(j=>open(j)&&j.mat.length),n=js.flatMap(j=>j.mat).filter(m=>!m.ok).length;
  return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>${n?tx(n==1?tx('Nog 1 ding te halen'):tx('Nog {n} dingen te halen'),{n}):tx('Alles is in huis')}</h2>${n?`<button data-do="copy">${tx('Lijst kopiëren')}</button>`:''}</div>${js.length?`<div class="p"><ul>`+js.flatMap(j=>j.mat.map(m=>[m,j])).sort((a,b)=>a[0].ok-b[0].ok).map(([m,j])=>`<li class="job ${m.ok?'done':''}"><button class="tick" role="checkbox" aria-checked="${!!m.ok}" aria-label="${esc(tx('{t} in huis',{t:m.t}))}" data-do="mat" data-id="${esc(j.id)}" data-m="${esc(m.id)}"><i></i></button><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(m.t)}</b><small>${esc(room(j.room)?.naam||'')} · ${esc(j.titel)}</small></button></li>`).join('')+`</ul></div>`:`<div class="p"><p class="leeg">${tx('Zet materiaal bij een klus, dan verschijnt het hier vanzelf.')}</p></div>`}</section>`},
@@ -419,12 +435,13 @@ instellingen(){return`<section class="w"><div class="top"><button class="x" data
  <div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx('Klussen per ruimte, voor Home Assistant.')}<br>${tx('Versie {v}',{v:esc(P.version)})}</span></p></div></div></section>`}};
 const draw=()=>{
  if(!P||!data)return;
- const y=app.querySelector('.ov')?.scrollTop||0;
+ const y=app.querySelector('.ov')?.scrollTop||0,rx=app.querySelector('.rol')?.scrollLeft||0;
  const h=decodeURIComponent(location.hash.slice(1)),act=document.activeElement,z=act?.id=='zoek'&&act.selectionStart;
  const k=act?.dataset&&app.contains(act)?['do','id','m','f','v','go','room'].filter(x=>act.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(act.dataset[x])}"]`).join(''):'';
- app.innerHTML=h.startsWith('kamer-')?V.kamer(h.slice(6)):(V[['bouwmarkt','instellingen'].includes(h)?h:'huis'])();
+ app.innerHTML=h.startsWith('kamer-')?V.kamer(h.slice(6)):(V[['bouwmarkt','instellingen','filters'].includes(h)?h:'huis'])();
  const ov=app.querySelector('.ov');document.documentElement.style.overflow=ov?'hidden':'';if(ov)ov.scrollTop=y;
- if(typeof z=='number'){$('#zoek')?.focus();$('#zoek')?.setSelectionRange(z,z)}else if(k)app.querySelector(k)?.focus()};
+ const rol=app.querySelector('.rol');if(rol){rol.scrollLeft=rx;const c=rol.querySelector('[aria-pressed=true]');if(c){const a=c.offsetLeft-rol.offsetLeft;if(a<rol.scrollLeft)rol.scrollLeft=a-18;else if(a+c.offsetWidth>rol.scrollLeft+rol.clientWidth-26)rol.scrollLeft=a+c.offsetWidth-rol.clientWidth+30}}
+ if(typeof z=='number'){$('#zoek')?.focus({preventScroll:true});$('#zoek')?.setSelectionRange(z,z)}else if(k)app.querySelector(k)?.focus({preventScroll:true})};
 
 const opt=(o,v)=>o.map(([a,b])=>`<option value="${esc(a)}"${String(a)==String(v)?' selected':''}>${esc(b)}</option>`).join('');
 const matRow=m=>`<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok?1:''}"><input value="${esc(m.t)}" aria-label="${tx('Materiaal')}" placeholder="${tx('Bijv. afplaktape')}"><button type="button" data-do="matx">${tx('Weg')}</button></div>`;
@@ -476,16 +493,14 @@ const DO={
  menu(){P.toggleMenu()},
  ruimtes(){P.navigate('/config/areas/dashboard')},
  thema(d){K=THEMA.find(t=>t[0]==d.v).slice(1);saveK();draw()},
- meer(){F.meer=!F.meer;saveF();draw()},
  alleDev(){F.alleDev=!F.alleDev;saveF();draw()},
- alle(){F.alle=!F.alle;saveF();draw()},
- wis(){F={...F,toon:'open',kamers:[],wie:'',tijd:0,prio:-1,zoek:''};saveF();draw()},
+ wis(d){F={...F,toon:d.v?'open':F.toon,kamers:[],wie:'',tijd:0,prio:-1,zoek:''};saveF();draw()},
  async copy(){const t=S.jobs.filter(open).flatMap(j=>j.mat.filter(m=>!m.ok).map(m=>`- ${m.t} (${j.titel})`)).join('\n');try{await kopieer(t);toast(tx('Lijst gekopieerd.'))}catch{toast(tx('Kopiëren mag niet in deze browser.'))}},
  async mute(d){const uit=!S.mute.includes(d.id);S.mute=uit?[...S.mute,d.id]:S.mute.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/mute_device',device_id:d.id,muted:uit}))}catch(e){fail(e)}},
  devjob(d){const v=S.ha.dev.find(x=>x.id==d.id),p=issue(v);edit('jobs',{id:uid(),room:room(v.area)?.id||'',titel:v.naam+': '+p[1],prio:1,status:'idee',min:15,wie:'',notitie:'',foto:'',af:'',dev:v.id,mat:p[2]=='bat'?[{id:uid(),t:tx('Batterij voor {t}',{t:v.naam}),ok:false}]:[]},true)}};
 dlg.addEventListener('change',e=>{if(e.target.id=='room')$('#devl').innerHTML=devKeuze(e.target.value,'')});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.go)location.hash=d.go;else if(d.f){F[d.f]=d.f=='kamers'?(!d.v?[]:F.kamers.includes(d.v)?F.kamers.filter(x=>x!=d.v):[...F.kamers,d.v]):d.f=='tijd'||d.f=='prio'?+d.v:d.v;saveF();draw()}else if(d.do)DO[d.do](d,b)});
+ if(d.go)location.hash=d.go;else if(d.f){F[d.f]=d.f=='kamers'?(!d.v?[]:F.kamers.includes(d.v)?F.kamers.filter(x=>x!=d.v):[...F.kamers,d.v]):d.f=='tijd'||d.f=='prio'?+d.v:d.v;saveF();draw();if(d.f=='toon')scrollTo(0,0)}else if(d.do)DO[d.do](d,b)});
 document.addEventListener('input',e=>{if(e.target.id=='zoek'){F.zoek=e.target.value;draw()}
  const kn=e.target.dataset.k;if(kn!=null){K=K.map((c,x)=>x==kn?e.target.value:c);saveK();document.querySelectorAll('.thema button').forEach(b=>b.setAttribute('aria-pressed',THEMA.find(t=>t[0]==b.dataset.v).slice(1).join()==K.join()))}});
 dlg.addEventListener('close',()=>form=null);
@@ -496,8 +511,11 @@ dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=re
   const file=$('#foto').files[0];
   if(file){const b=dlg.querySelector('form .act .main');b.disabled=true;b.textContent=tx('Foto opslaan…');try{x.foto=await shrink(file)}catch{b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}}
  dlg.close();save(f.k,x,true)});
-let terug=0;
-addEventListener('hashchange',e=>{const was=new URL(e.oldURL).hash.startsWith('#kamer-'),nu=location.hash.startsWith('#kamer-');if(nu&&!was)terug=scrollY;draw();if(nu)$('.x')?.focus({preventScroll:true});else scrollTo(0,was&&location.hash=='#huis'?terug:0)});
+let terug=0,toenF;
+const laag=h=>/^#(kamer-|filters$)/.test(h);
+addEventListener('hashchange',e=>{const oud=new URL(e.oldURL).hash,was=laag(oud),nu=laag(location.hash);if(nu&&!was){terug=scrollY;toenF=JSON.stringify(F)}
+ draw();if(nu)$('.x')?.focus({preventScroll:true});else scrollTo(0,was&&toenF==JSON.stringify(F)?terug:0)});
+addEventListener('scroll',()=>document.documentElement.classList.toggle('vast',scrollY>50),{passive:true});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!dlg.open&&$('.ov'))location.hash='huis'});
 app.addEventListener('click',e=>{if(e.target.matches('[data-ov]'))location.hash='huis'});
 const melding=(a,b)=>app.innerHTML=`<div class="w"><div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`;
