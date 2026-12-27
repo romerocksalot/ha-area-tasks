@@ -77,9 +77,9 @@ input,select,textarea{width:100%;min-height:46px;font-size:17px;padding:10px 14p
 .verf{display:flex;gap:12px;align-items:center;font-weight:550}.verf i{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 2px 3px #fff8,inset 0 -3px 5px #0004;flex:none}
 dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dt{color:var(--sub);font-size:14px}dd{margin:0;overflow-wrap:anywhere}
 .ov{position:fixed;inset:0;z-index:5;background:#000000a0;overflow:auto;padding-top:28px}
-.pop{max-width:600px;min-height:calc(100dvh - 28px);margin:auto;border-radius:34px 34px 0 0;background:var(--vlak);box-shadow:inset 0 1px 0 #ffffff70;padding:2px 18px 60px}
+.pop{max-width:600px;min-height:calc(100dvh - 28px);margin:auto;border-radius:34px 34px 0 0;background:var(--vlak);box-shadow:inset 0 1px 0 #ffffff70;padding:2px 18px 60px;border:1.5px solid #ffffff6b;border-bottom:0}
 .pop .p{-webkit-backdrop-filter:none;backdrop-filter:none}
-dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;border:0;padding:0;color:var(--ink);border-radius:32px;background:var(--vlak);box-shadow:inset 0 1px 0 #ffffff70,0 20px 60px #000a}
+dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;border:1.5px solid #ffffff6b;padding:0;color:var(--ink);border-radius:32px;background:var(--vlak);box-shadow:inset 0 1px 0 #ffffff70,0 20px 60px #000a}
 dialog::backdrop{background:#000000b0}
 .lim{display:flex;align-items:center;gap:12px}.lim label{flex:1;gap:0}.lim input{width:84px;text-align:end;flex:none}.lim input:disabled{opacity:.45}.een{width:38px;color:var(--sub);font-size:15px}
 .sw{flex:none;width:52px;min-height:32px;height:32px;border-radius:16px;padding:3px;background:#0005;box-shadow:inset 0 0 0 1px #ffffff4d}.sw i{display:block;width:26px;height:26px;border-radius:50%;background:#ffffffb0;transition:transform .15s}.sw[aria-checked=true]{background:#ffffffd9}.sw[aria-checked=true] i{background:var(--deep);transform:translateX(20px)}
@@ -88,11 +88,11 @@ label,fieldset{display:grid;gap:6px;font-weight:500;border:0;padding:0;margin:0}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mat{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .act{display:flex;gap:8px;flex-wrap:wrap}.act .del{margin-inline-end:auto;color:var(--red)}
-input[type=color]{padding:5px}input[type=date]{-webkit-appearance:none;appearance:none;text-align:start}
+input[type=color]{padding:5px}input[type=date]{-webkit-appearance:none;appearance:none;text-align:start}input::-webkit-date-and-time-value{text-align:start;margin:0}.veld{display:grid;gap:6px;align-content:start}.g>label{align-content:start}.datum{display:flex;gap:6px;align-items:center}.datum input{flex:1;padding-inline:12px 8px}.wd{flex:none;width:38px;min-height:38px;padding:0;font-size:22px;font-weight:400;line-height:1}
 form img{width:100%;max-height:220px;object-fit:cover;border-radius:18px}
 #toast:popover-open{position:fixed;inset:auto 16px 16px;margin:auto;border:0;width:fit-content;max-width:calc(100% - 32px);background:#fff;color:var(--deep);border-radius:28px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;min-height:54px;box-shadow:0 10px 30px #0008}
 #toast button{background:var(--deep);color:#fff;box-shadow:none}
-@media(max-width:600px){.w{padding-inline:14px}.balk{padding-top:8px}.strook{margin-inline:-14px;padding-inline:14px}.rol{margin-left:-14px;padding-left:14px}h1{font-size:30px}.chip{padding-inline:13px}dialog{margin:auto 0 0;border-radius:32px 32px 0 0}}
+@media(max-width:600px){input::-webkit-calendar-picker-indicator{display:none}.datum input{font-size:16px;padding-inline:10px 4px}.w{padding-inline:14px}.balk{padding-top:8px}.strook{margin-inline:-14px;padding-inline:14px}.rol{margin-left:-14px;padding-left:14px}h1{font-size:30px}.chip{padding-inline:13px}dialog{margin:auto 0 0;border-radius:32px 32px 0 0}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -271,13 +271,17 @@ const TALEN={en:{
  "Uit": "Off",
  "Nu 1 apparaat": "1 device right now",
  "Nu {n} apparaten": "{n} devices right now",
- "Mijn HA-thema": "My HA theme",
  "Te laat": "Overdue",
  "Te laat, deadline {d}": "Overdue, due {d}",
  "Deadline vandaag": "Due today",
  "Deadline {d}": "Due {d}",
  "Deadline": "Deadline",
- "Deadline eerst": "Deadline first"
+ "Deadline eerst": "Deadline first",
+ "Deadline wissen": "Clear deadline",
+ "Verberg afgeronde klussen": "Hide completed tasks",
+ "Toon afgeronde klussen ({n})": "Show completed tasks ({n})",
+ "Gebruik mijn Home Assistant-thema": "Use my Home Assistant theme",
+ "Of kies hieronder een andere achtergrond.": "Or choose another background below."
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -349,7 +353,7 @@ const issue=d=>issues(d)[0]||null;
 // Lege batterijen bovenaan (leegste eerst), daarna op belang. Klimaat telt alleen in een bekende ruimte.
 const aandacht=()=>{const o=SOORT().map(x=>x[1]);return S.ha.dev.map(d=>[d,issue(d)]).filter(([d,p])=>p&&(S.rooms.some(x=>x.id==d.area)||p[2]=='bat')).sort(([a,p],[b,q])=>o.indexOf(p[2])-o.indexOf(q[2])||(p[2]=='bat'?(a.bat??0)-(b.bat??0):0)).map(x=>x[0])};
 let P,S={rooms:[],jobs:[],people:[],mute:[],limits:{},ha:{dev:[]}},F={toon:'open',kamers:[],wie:'',prio:-1,zoek:'',orde:'ruimte',alleDev:false},form=null,timer;
-try{F={...F,...JSON.parse(localStorage.getItem('ha-area-tasks-filter')||'{}'),zoek:''};if(!['ruimte','urgent','deadline','nieuw'].includes(F.orde))F.orde='ruimte'}catch{}
+try{F={...F,...JSON.parse(localStorage.getItem('ha-area-tasks-filter')||'{}'),zoek:'',toon:'open',afZicht:false};if(!['ruimte','urgent','deadline','nieuw'].includes(F.orde))F.orde='ruimte'}catch{}
 const room=id=>S.rooms.find(r=>r.id==id),open=j=>j.status!='af';
 // Vandaag volgens de tijdzone van Home Assistant, als jjjj-mm-dd.
 const vandaag=()=>{const o={year:'numeric',month:'2-digit',day:'2-digit'};try{return new Date().toLocaleDateString('sv-SE',{...o,timeZone:P.hass.config.time_zone})}catch{return new Date().toLocaleDateString('sv-SE',o)}};
@@ -460,13 +464,13 @@ bouwmarkt(){
  return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>${n?tx(n==1?tx('Nog 1 ding te halen'):tx('Nog {n} dingen te halen'),{n}):tx('Alles is in huis')}</h2>${n?`<button data-do="copy">${tx('Lijst kopiëren')}</button>`:''}</div>${js.length?`<div class="p"><ul>`+js.flatMap(j=>j.mat.map(m=>[m,j])).sort((a,b)=>a[0].ok-b[0].ok).map(([m,j])=>`<li class="job ${m.ok?'done':''}"><button class="tick" role="checkbox" aria-checked="${!!m.ok}" aria-label="${esc(tx('{t} in huis',{t:m.t}))}" data-do="mat" data-id="${esc(j.id)}" data-m="${esc(m.id)}"><i></i></button><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(m.t)}</b><small>${esc(room(j.room)?.naam||'')} · ${esc(j.titel)}</small></button></li>`).join('')+`</ul></div>`:`<div class="p"><p class="leeg">${tx('Zet materiaal bij een klus, dan verschijnt het hier vanzelf.')}</p></div>`}</section>`},
 kamer(id){
  const r=room(id);if(!r)return V.huis();
- const a=sort(S.jobs.filter(j=>j.room==id));
+ const alles=sort(S.jobs.filter(j=>j.room==id)),a=alles.filter(j=>F.afZicht||open(j)),af=alles.filter(j=>!open(j)).length;
  return`<div inert>${V.huis()}</div><div class="ov" data-ov><div class="pop" role="dialog" aria-label="${esc(r.naam)}"><div class="top">${ico(r)}<h2>${esc(r.naam)}</h2><button class="x" data-go="huis" aria-label="${tx('Sluiten')}">×</button></div>
- <div class="p">${a.length?`<ul>${a.map(j=>row(j,false)).join('')}</ul>`:`<p class="leeg">${tx('Nog geen klussen in deze ruimte.')}</p>`}</div><button class="breed" data-do="new" data-room="${esc(id)}">${tx('Klus in deze ruimte')}</button>
+ <div class="p">${a.length?`<ul>${a.map(j=>row(j,false)).join('')}</ul>`:`<p class="leeg">${af?tx('Alles is af.'):tx('Nog geen klussen in deze ruimte.')}</p>`}${af?`<div><button data-do="afzicht">${F.afZicht?tx('Verberg afgeronde klussen'):tx('Toon afgeronde klussen ({n})',{n:af})}</button></div>`:''}</div><button class="breed" data-do="new" data-room="${esc(id)}">${tx('Klus in deze ruimte')}</button>
  ${devs(r).length?`<div class="p"><h3>${tx('Slimme apparaten')}</h3>${devList(devs(r))}</div>`:''}
  <aside class="p" aria-label="${tx('Ruimtepaspoort')}"><div class="verf"><i style="background:${hex(r.kleur)}"></i><span>${esc(r.verf||tx('Muurkleur'))}</span></div><dl>${[['afm',tx('Afmetingen')],['vloer',tx('Vloer')],['lamp',tx('Lampen')],['notitie',tx('Notitie')]].map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(r[k]||tx('Nog niet ingevuld'))}</dd></div>`).join('')}</dl><div><button data-do="room" data-id="${esc(id)}">${tx('Ruimte bewerken')}</button></div></aside></div></div>`},
 instellingen(){if(!beheer())return V.huis();return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>${tx('Instellingen')}</h2></div>
- <div class="p">${vak(tx('Taal'),[['auto',tx('Zoals Home Assistant')],['nl','Nederlands'],['en','English']].map(([v,t])=>`<button class="chip" data-do="taal" data-v="${v}" aria-pressed="${keuze==v}">${t}</button>`).join(''))}<div><h3>${tx('Achtergrond')}</h3><div class="thema" style="margin-top:12px"><button data-do="thema" data-v="ha" aria-pressed="${haThema}" style="background:${(([k,b])=>`radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),${b}`)(themaKleur())}">${tx('Mijn HA-thema')}</button>${THEMA.map(([n,...k])=>`<button data-do="thema" data-v="${n}" aria-pressed="${!haThema&&k.join()==K.join()}" style="background:radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),radial-gradient(90% 90% at 100% 90%,${k[2]},transparent),#0b0e14">${tx(n)}</button>`).join('')}</div></div>
+ <div class="p">${vak(tx('Taal'),[['auto',tx('Zoals Home Assistant')],['nl','Nederlands'],['en','English']].map(([v,t])=>`<button class="chip" data-do="taal" data-v="${v}" aria-pressed="${keuze==v}">${t}</button>`).join(''))}<div><h3>${tx('Achtergrond')}</h3><div class="lim" style="margin-top:12px"><button class="sw" role="switch" aria-checked="${haThema}" aria-label="${tx('Gebruik mijn Home Assistant-thema')}" data-do="thema" data-v="${haThema?'uit':'ha'}"><i></i></button><div><b>${tx('Gebruik mijn Home Assistant-thema')}</b><br><small class="sub">${tx('Of kies hieronder een andere achtergrond.')}</small></div></div><div class="thema" style="margin-top:12px">${THEMA.map(([n,...k])=>`<button data-do="thema" data-v="${n}" aria-pressed="${!haThema&&k.join()==K.join()}" style="background:radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),radial-gradient(90% 90% at 100% 90%,${k[2]},transparent),#0b0e14">${tx(n)}</button>`).join('')}</div></div>
  <div><h3>${tx('Eigen kleuren')}</h3><div class="kleur" style="margin-top:12px">${[tx('Bovenaan'),tx('Links'),tx('Rechtsonder')].map((t,i)=>`<label>${t}<input type="color" id="k${i}" data-k="${i}" value="${K[i]}"></label>`).join('')}</div><p class="sub" style="margin-top:12px">${tx('Heel lichte kleuren worden iets donkerder gemaakt, zodat de tekst leesbaar blijft.')}</p></div></div>
  <div class="p"><div><h3>${tx('Apparaten die aandacht vragen')}</h3><p class="sub">${tx('Geldt voor iedereen in huis.')}</p></div>${SOORT().map(([k,soort,t,e])=>{const g=S.limits[k],n=S.ha.dev.filter(d=>issues(d).some(p=>p[2]==soort)).length;
   return`<div class="lim"><button class="sw" role="switch" aria-checked="${g.enabled}" aria-label="${esc(t)}" data-do="lim" data-id="${k}"><i></i></button><label for="lim-${k}"><span>${t}</span><small class="sub">${!g.enabled?tx('Uit'):n==1?tx('Nu 1 apparaat'):tx('Nu {n} apparaten',{n})}</small></label><input id="lim-${k}" data-lim="${k}" type="number" inputmode="decimal" step="any" value="${g.value}" ${g.enabled?'':'disabled'}><span class="een">${esc(e)}</span></div>`}).join('')}</div>
@@ -491,9 +495,9 @@ const show=()=>{const{k,x}=form,isNew=form.isNew;
  dlg.innerHTML=k=='jobs'?`<form><h2 id="dt">${isNew?tx('Nieuwe klus'):tx('Klus bewerken')}</h2>
  <label>${tx('Wat moet er gebeuren?')}<input id="titel" required maxlength="120" value="${esc(x.titel)}"></label>
  <div class="g"><label>${tx('Ruimte')}<select id="room">${opt([...S.rooms.map(r=>[r.id,r.naam]),['',tx('Zonder ruimte')]],x.room)}</select></label><label>${tx('Wie')}<select id="wie">${opt([['',tx('Maakt niet uit')],...[...new Set([...who(),...(x.wie?[x.wie]:[])])].map(p=>[p,wieNaam(p)])],x.wie)}</select></label>
- <label>${tx('Prioriteit')}<select id="prio">${opt(PRIO.map((p,i)=>[i,tx(p)]),x.prio)}</select></label><label>${tx('Status')}<select id="status">${opt(tl(Object.entries(STATUS)),x.status)}</select></label></div>
- <label>${tx('Deadline')}<input id="due" type="date" value="${esc(x.due||'')}"></label>
- <label id="devl">${devKeuze(x.room,x.dev)}</label>
+ <label>${tx('Prioriteit')}<select id="prio">${opt(PRIO.map((p,i)=>[i,tx(p)]),x.prio)}</select></label><label>${tx('Status')}<select id="status">${opt(tl(Object.entries(STATUS)),x.status)}</select></label>
+ <div class="veld"><label for="due">${tx('Deadline')}</label><div class="datum"><input id="due" type="date" value="${esc(x.due||'')}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx('Deadline wissen')}" ${x.due?'':'hidden'}>×</button></div></div>
+ <label id="devl">${devKeuze(x.room,x.dev)}</label></div>
  <fieldset><legend>${tx('Materiaal')}</legend><div id="mats">${x.mat.map(matRow).join('')}</div><button type="button" data-do="matadd">${tx('Materiaal toevoegen')}</button></fieldset>
  <label>${tx('Notitie')}<textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></label>
  ${x.foto?`<img ${foto(x.foto)} alt="${tx('Foto van de klus')}">`:''}<label>${x.foto?tx('Andere foto'):tx('Foto')}<input id="foto" type="file" accept="image/*"></label>
@@ -527,6 +531,7 @@ const DO={
   if(all&&j.status=='materiaal'){j.status='klaar';toast(tx('Alles in huis. {t} is klaar om te doen.',{t:j.titel}))}else if(!all&&j.status=='klaar')j.status='materiaal';save('jobs',j)},
  matadd(){$('#mats').insertAdjacentHTML('beforeend',matRow({id:uid(),t:'',ok:false}));$('#mats').lastChild.querySelector('input').focus()},
  matx(d,b){b.closest('.mat').remove()},
+ geendatum(d,b){$('#due').value='';b.hidden=true},
  close(){dlg.close()},
  async del(){const{k,x}=form;const old=S[k].find(y=>y.id==x.id);dlg.close();if(!await drop(k,x.id))return;toast(tx('Verwijderd: {t}',{t:old.titel||old.naam}),()=>save(k,old))},
  undo(){hush();undo?.()},hush(){hush()},
@@ -534,20 +539,23 @@ const DO={
  taal(d){keuze=d.v;zetTaal();saveK();draw()},
  menu(){P.toggleMenu()},
  ruimtes(){P.navigate('/config/areas/dashboard')},
- thema(d){haThema=d.v=='ha';if(!haThema)K=THEMA.find(t=>t[0]==d.v).slice(1);saveK();draw()},
+ thema(d){haThema=d.v=='ha';if(!haThema&&d.v!='uit')K=THEMA.find(t=>t[0]==d.v).slice(1);saveK();draw()},
+ afzicht(){F.afZicht=!F.afZicht;draw()},
  alleDev(){F.alleDev=!F.alleDev;saveF();draw()},
  wis(d){F={...F,toon:d.v?'open':F.toon,kamers:[],wie:'',prio:-1,zoek:''};saveF();draw()},
  async copy(){const t=S.jobs.filter(open).flatMap(j=>j.mat.filter(m=>!m.ok).map(m=>`- ${m.t} (${j.titel})`)).join('\n');try{await kopieer(t);toast(tx('Lijst gekopieerd.'))}catch{toast(tx('Kopiëren mag niet in deze browser.'))}},
  async mute(d){const uit=!S.mute.includes(d.id);S.mute=uit?[...S.mute,d.id]:S.mute.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/mute_device',device_id:d.id,muted:uit}))}catch(e){fail(e)}},
  devjob(d){const v=S.ha.dev.find(x=>x.id==d.id),p=issue(v);edit('jobs',{id:uid(),room:room(v.area)?.id||'',titel:v.naam+': '+p[1],prio:1,status:'idee',wie:'',notitie:'',foto:'',af:'',dev:v.id,mat:p[2]=='bat'?[{id:uid(),t:tx('Batterij voor {t}',{t:v.naam}),ok:false}]:[]},true)}};
-dlg.addEventListener('change',e=>{if(e.target.id=='room')$('#devl').innerHTML=devKeuze(e.target.value,'')});
+dlg.addEventListener('change',e=>{if(e.target.id=='due')dlg.querySelector('[data-do=geendatum]').hidden=!e.target.value;if(e.target.id=='room')$('#devl').innerHTML=devKeuze(e.target.value,'')});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go)location.hash=d.go;else if(d.f){F[d.f]=d.f=='kamers'?(!d.v?[]:F.kamers.includes(d.v)?F.kamers.filter(x=>x!=d.v):[...F.kamers,d.v]):d.f=='prio'?+d.v:d.v;saveF();draw();if(d.f=='toon')scrollTo(0,0)}else if(d.do)DO[d.do](d,b)});
 document.addEventListener('input',e=>{if(e.target.id=='zoek'){F.zoek=e.target.value;draw()}
- const kn=e.target.dataset.k;if(kn!=null){haThema=false;K=K.map((c,x)=>x==kn?e.target.value:c);saveK();document.querySelectorAll('.thema button').forEach(b=>b.setAttribute('aria-pressed',THEMA.find(t=>t[0]==b.dataset.v)?.slice(1).join()==K.join()))}});
+ const kn=e.target.dataset.k;if(kn!=null){haThema=false;const sw=document.querySelector('.sw[data-do=thema]');if(sw){sw.setAttribute('aria-checked',false);sw.dataset.v='ha'}K=K.map((c,x)=>x==kn?e.target.value:c);saveK();document.querySelectorAll('.thema button').forEach(b=>b.setAttribute('aria-pressed',THEMA.find(t=>t[0]==b.dataset.v)?.slice(1).join()==K.join()))}});
 app.addEventListener('change',e=>{const k=e.target.dataset.lim;if(!k)return;const v=e.target.valueAsNumber;if(isFinite(v)&&v>=-50&&v<=10000)grens(k,{value:v});else e.target.value=S.limits[k].value});
 app.addEventListener('focusout',()=>setTimeout(bouw));
 dlg.addEventListener('close',()=>form=null);
+// Op een telefoon is er geen plek voor het kalendericoon; tikken op het veld opent de kalender.
+dlg.addEventListener('click',e=>{if(e.target.id=='due')try{e.target.showPicker()}catch{}});
 dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=read();
  if(f.k=='jobs'){x.mat=x.mat.filter(m=>m.t);if(f.isNew){x.door=ik();x.gemaakt=Date.now()}const old=f.isNew?null:f.x;
   if(x.status=='idee'&&f.isNew&&x.mat.some(m=>!m.ok))x.status='materiaal';
