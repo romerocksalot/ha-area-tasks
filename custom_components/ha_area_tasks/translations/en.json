@@ -32,6 +32,10 @@
       "active_tasks": {
         "name": "Area tasks in progress",
         "unit_of_measurement": "tasks"
+      },
+      "overdue_tasks": {
+        "name": "Overdue area tasks",
+        "unit_of_measurement": "tasks"
       }
     }
   }

@@ -52,6 +52,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
             "version": str(version),
         },
     )
+    # Shows the number of overdue tasks at the panel in the sidebar.
+    badge = f"{STATIC_URL}/badge.js?v={version}"
+    frontend.add_extra_js_url(hass, badge)
+    entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, badge))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_changed))
     return True

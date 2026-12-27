@@ -6,10 +6,10 @@ Household tasks per Home Assistant area, for everyone in the house. The panel in
 - Every task shows who created it and when, and who is working on it right now. This follows from the Home Assistant login.
 - Changes appear immediately on every open screen.
 - Shopping list with the materials for all tasks.
-- Photos, notes and priority per task. Paint colour, floor and bulbs per area.
+- Deadline, priority, photos and notes per task. The number of overdue tasks shows in the sidebar. Paint colour, floor and bulbs per area.
 - Devices that need attention (low battery, unreachable, humidity, CO2, temperature) can be turned into a task. Admins set the limits.
 - Dutch and English. Background colours can follow your Home Assistant theme. The settings are visible to admins only.
-- Sensors for the number of open tasks and tasks in progress.
+- Sensors for the number of open tasks, tasks in progress and overdue tasks.
 
 HA Area Tasks reads your devices but never switches anything.
 

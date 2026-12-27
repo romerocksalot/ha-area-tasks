@@ -35,6 +35,9 @@ TASK = vol.Schema(
         vol.Optional("device_id", default=None): vol.Any(None, text(255)),
         vol.Optional("priority", default=1): vol.All(int, vol.Range(min=0, max=2)),
         vol.Required("status"): vol.In(STATUSES),
+        vol.Optional("due", default=None): vol.Any(
+            None, vol.All(cv.date, lambda value: value.isoformat())
+        ),
         vol.Optional("assignee", default=""): text(200),
         vol.Optional("note", default=""): text(5000),
         vol.Optional("photo", default=None): vol.Any(

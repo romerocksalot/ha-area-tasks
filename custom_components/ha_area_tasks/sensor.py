@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from collections import Counter
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
 
 from . import AreaTasksConfigEntry
 from .const import DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS
@@ -23,7 +26,11 @@ async def async_setup_entry(
     """Add the sensors."""
     store = entry.runtime_data
     async_add_entities(
-        [OpenTasks(store, "open_tasks"), ActiveTasks(store, "active_tasks")]
+        [
+            OpenTasks(store, "open_tasks"),
+            ActiveTasks(store, "active_tasks"),
+            OverdueTasks(store, "overdue_tasks"),
+        ]
     )
 
 
@@ -77,3 +84,32 @@ class ActiveTasks(TaskSensor):
         return [
             t for t in self._store.tasks.values() if t["status"] == STATUS_IN_PROGRESS
         ]
+
+
+class OverdueTasks(TaskSensor):
+    """Number of open tasks whose deadline has passed."""
+
+    async def async_added_to_hass(self) -> None:
+        """Follow changes, and count again when a new day starts."""
+        await super().async_added_to_hass()
+
+        @callback
+        def new_day(_now: datetime) -> None:
+            self.async_write_ha_state()
+
+        self.async_on_remove(
+            async_track_time_change(self.hass, new_day, hour=0, minute=0, second=1)
+        )
+
+    def _tasks(self) -> list[dict[str, Any]]:
+        today = dt_util.now().date().isoformat()
+        return [
+            t
+            for t in self._store.tasks.values()
+            if t["status"] != STATUS_DONE and t.get("due") and t["due"] < today
+        ]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the titles, for use in notifications."""
+        return {"tasks": [task["title"] for task in self._tasks()[:20]]}

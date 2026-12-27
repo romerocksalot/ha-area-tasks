@@ -32,6 +32,10 @@
       "active_tasks": {
         "name": "Klussen bezig",
         "unit_of_measurement": "klussen"
+      },
+      "overdue_tasks": {
+        "name": "Klussen over tijd",
+        "unit_of_measurement": "klussen"
       }
     }
   }
