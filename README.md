@@ -1,30 +1,61 @@
 # HA Area Tasks
 
-Household tasks per Home Assistant area, for everyone in the house. The panel in the sidebar shows all tasks in one overview, with filters.
+Household tasks per Home Assistant area, for everyone in the house. One overview in the sidebar shows what needs doing, where, and who is working on it.
 
-- Areas, icons, people and devices come straight from Home Assistant.
-- Every task shows who created it and when, and who is working on it right now. This follows from the Home Assistant login.
-- Changes appear immediately on every open screen.
-- Shopping list with the materials for all tasks.
-- Deadline, priority, photos and notes per task. The number of overdue tasks shows in the sidebar. Paint colour, floor and bulbs per area.
-- Devices that need attention (low battery, unreachable, humidity, CO2, temperature) can be turned into a task. Admins see these, and tasks about Home Assistant itself, in the settings of the panel.
-- Dutch and English. Background colours can follow your Home Assistant theme. The settings are visible to admins only.
-- Sensors for the number of open tasks, tasks in progress and overdue tasks.
+[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=romerocksalot&repository=ha-area-tasks&category=integration)
+
+![Overview with overdue tasks, tasks in progress and tasks per area](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/overview.jpg)
+
+## Features
+
+- **Uses what you already have.** Areas, icons, people and devices come straight from Home Assistant.
+- **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
+- **Deadlines.** The number of overdue tasks shows in the sidebar.
+- **Shopping list** with the materials for all tasks.
+- **Details per task:** priority, status, person, photo and note.
+- **Details per area:** paint colour, dimensions, floor covering and light bulbs.
+- **Device alerts for admins.** Turn a low battery, an unreachable device, or a humidity, CO2 or temperature reading into a task. You set the limits.
+- **Your look.** Choose a background or follow your Home Assistant theme. In English and Dutch.
 
 HA Area Tasks reads your devices but never switches anything.
+
+### Everything about one area
+
+![Area with its tasks, smart devices and paint colour](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
+
+### On your phone
+
+<img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="Overview and task form on a phone" width="600">
+
+### Settings, for admins only
+
+Tasks about Home Assistant itself and device alerts stay out of the household overview.
+
+![Settings with Home Assistant tasks and devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 
 ## Installation
 
 Requires Home Assistant 2026.12 or newer.
 
-**HACS:** add this repository as a custom repository (type: integration), download it and restart Home Assistant.
+### HACS
 
-**Manual:** copy `custom_components/ha_area_tasks` to the `custom_components` folder in your configuration folder and restart Home Assistant.
+1. Select the button at the top of this page. Or add `https://github.com/romerocksalot/ha-area-tasks` in HACS as a custom repository of the type integration.
+2. Download **HA Area Tasks** and restart Home Assistant.
+3. Go to **Settings > Devices & services > Add integration** and choose **HA Area Tasks**.
 
-Then go to Settings > Devices & services > Add integration > **HA Area Tasks**.
+### Manual
 
-## Data
+Copy `custom_components/ha_area_tasks` to the `custom_components` folder in your configuration folder, restart Home Assistant and follow step 3 above.
 
-Tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
+## Sensors
 
-Every user who can log in to Home Assistant can see and change all tasks.
+The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Tasks that only show in the settings are not counted.
+
+## Good to know
+
+- **Access:** every user who can log in to Home Assistant can see and change the household tasks. The panel shows its settings, and the tasks in them, to admins only. This keeps the overview tidy; it is not a security boundary.
+- **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
+
+## Questions and problems
+
+Please [open an issue](https://github.com/romerocksalot/ha-area-tasks/issues) and mention your version of Home Assistant and of HA Area Tasks.
