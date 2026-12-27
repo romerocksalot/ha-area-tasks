@@ -20,6 +20,16 @@ STATUSES = [
     STATUS_DONE,
 ]
 
+# Alerts for devices: type -> on or off, and the limit. Admins can change them.
+DEFAULT_LIMITS = {
+    "battery": {"enabled": True, "value": 20},
+    "offline": {"enabled": True, "value": 24},
+    "humidity": {"enabled": True, "value": 75},
+    "co2": {"enabled": False, "value": 1200},
+    "cold": {"enabled": False, "value": 5},
+    "warm": {"enabled": False, "value": 30},
+}
+
 
 def default_title(language: str) -> str:
     """Return the default sidebar title for a language."""

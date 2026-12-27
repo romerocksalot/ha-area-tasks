@@ -15,7 +15,7 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 
-from .const import DOMAIN, MAX_PHOTO_BYTES, PHOTO_URL, STATUSES
+from .const import DEFAULT_LIMITS, DOMAIN, MAX_PHOTO_BYTES, PHOTO_URL, STATUSES
 from .store import ConflictError, TaskStore
 
 PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg")
@@ -35,7 +35,6 @@ TASK = vol.Schema(
         vol.Optional("device_id", default=None): vol.Any(None, text(255)),
         vol.Optional("priority", default=1): vol.All(int, vol.Range(min=0, max=2)),
         vol.Required("status"): vol.In(STATUSES),
-        vol.Optional("minutes", default=0): vol.All(int, vol.Range(min=0, max=10000)),
         vol.Optional("assignee", default=""): text(200),
         vol.Optional("note", default=""): text(5000),
         vol.Optional("photo", default=None): vol.Any(
@@ -85,7 +84,14 @@ def user_name(hass: HomeAssistant, connection: websocket_api.ActiveConnection) -
 @callback
 def async_register(hass: HomeAssistant) -> None:
     """Register all commands and views."""
-    for command in (ws_subscribe, ws_save_task, ws_delete_task, ws_save_area, ws_mute):
+    for command in (
+        ws_subscribe,
+        ws_save_task,
+        ws_delete_task,
+        ws_save_area,
+        ws_mute,
+        ws_save_limit,
+    ):
         websocket_api.async_register_command(hass, command)
     hass.http.register_view(PhotoUploadView)
     hass.http.register_view(PhotoView)
@@ -171,6 +177,27 @@ async def ws_mute(hass, connection, msg) -> None:
     """Turn alerts for a device off or on."""
     if store := _store_or_error(hass, connection, msg):
         await store.async_mute(msg["device_id"], msg["muted"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_limit",
+        vol.Required("kind"): vol.In(DEFAULT_LIMITS),
+        vol.Required("enabled"): bool,
+        vol.Required("value"): vol.All(
+            vol.Any(int, float), vol.Range(min=-50, max=10000)
+        ),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_save_limit(hass, connection, msg) -> None:
+    """Change when devices ask for attention; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_save_limit(
+            msg["kind"], {"enabled": msg["enabled"], "value": msg["value"]}
+        )
         connection.send_result(msg["id"])
 
 

@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS
+from .const import DEFAULT_LIMITS, DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS
 
 # Stamped by the server. Values sent by a client are ignored.
 STAMPS = (
@@ -43,6 +43,7 @@ class TaskStore:
         self.tasks: dict[str, dict[str, Any]] = {}
         self.areas: dict[str, dict[str, Any]] = {}
         self.muted: list[str] = []
+        self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
 
     async def async_load(self) -> None:
         """Load everything from disk."""
@@ -50,6 +51,7 @@ class TaskStore:
             self.tasks = {task["id"]: task for task in data["tasks"]}
             self.areas = data["areas"]
             self.muted = data["muted"]
+            self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {task["photo"] for task in self.tasks.values() if task["photo"]}
         await self.hass.async_add_executor_job(self._clean_photos, used)
 
@@ -66,6 +68,7 @@ class TaskStore:
             "tasks": list(self.tasks.values()),
             "areas": self.areas,
             "muted": self.muted,
+            "limits": self.limits,
         }
 
     @callback
@@ -126,4 +129,9 @@ class TaskStore:
         self.muted = [item for item in self.muted if item != device_id]
         if muted:
             self.muted.append(device_id)
+        await self._changed()
+
+    async def async_save_limit(self, kind: str, limit: dict[str, Any]) -> None:
+        """Change when devices of a kind ask for attention."""
+        self.limits = {**self.limits, kind: limit}
         await self._changed()
