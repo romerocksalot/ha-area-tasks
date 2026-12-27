@@ -53,6 +53,8 @@ TASK = vol.Schema(
             ],
             vol.Length(max=100),
         ),
+        # A task about Home Assistant itself; shown in the settings, not the overview.
+        vol.Optional("settings_only", default=False): bool,
         vol.Optional("rev", default=0): int,
     },
     extra=vol.REMOVE_EXTRA,

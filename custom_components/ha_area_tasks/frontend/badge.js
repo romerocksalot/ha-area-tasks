@@ -12,7 +12,11 @@ const show = () => {
   const entity = Object.values(hass.entities).find(
     (e) => e.platform === "ha_area_tasks" && e.translation_key === "overdue_tasks"
   );
-  const count = Number(hass.states[entity?.entity_id]?.state) || 0;
+  const state = hass.states[entity?.entity_id];
+  // Only admins can open the settings, so only they see those tasks counted.
+  const count =
+    (Number(state?.state) || 0) +
+    (hass.user?.is_admin ? Number(state?.attributes.settings_only) || 0 : 0);
   let badges = item.querySelectorAll(".badge");
   if (!count) {
     badges.forEach((badge) => badge.remove());

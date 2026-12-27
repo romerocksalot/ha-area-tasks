@@ -51,6 +51,10 @@ class TaskSensor(SensorEntity):
         """Follow changes."""
         self.async_on_remove(self._store.async_listen(self.async_write_ha_state))
 
+    def _household(self) -> list[dict[str, Any]]:
+        """Return all tasks, except those that only show in the settings."""
+        return [t for t in self._store.tasks.values() if not t.get("settings_only")]
+
     def _tasks(self) -> list[dict[str, Any]]:
         raise NotImplementedError
 
@@ -64,7 +68,7 @@ class OpenTasks(TaskSensor):
     """Number of tasks that are not done, with the number per area."""
 
     def _tasks(self) -> list[dict[str, Any]]:
-        return [t for t in self._store.tasks.values() if t["status"] != STATUS_DONE]
+        return [t for t in self._household() if t["status"] != STATUS_DONE]
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -81,9 +85,7 @@ class ActiveTasks(TaskSensor):
     """Number of tasks in progress."""
 
     def _tasks(self) -> list[dict[str, Any]]:
-        return [
-            t for t in self._store.tasks.values() if t["status"] == STATUS_IN_PROGRESS
-        ]
+        return [t for t in self._household() if t["status"] == STATUS_IN_PROGRESS]
 
 
 class OverdueTasks(TaskSensor):
@@ -101,15 +103,23 @@ class OverdueTasks(TaskSensor):
             async_track_time_change(self.hass, new_day, hour=0, minute=0, second=1)
         )
 
-    def _tasks(self) -> list[dict[str, Any]]:
+    def _overdue(self, tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
         today = dt_util.now().date().isoformat()
         return [
             t
-            for t in self._store.tasks.values()
+            for t in tasks
             if t["status"] != STATUS_DONE and t.get("due") and t["due"] < today
         ]
 
+    def _tasks(self) -> list[dict[str, Any]]:
+        return self._overdue(self._household())
+
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the titles, for use in notifications."""
-        return {"tasks": [task["title"] for task in self._tasks()[:20]]}
+        """Return the titles for notifications, and the number in the settings."""
+        every = self._overdue(list(self._store.tasks.values()))
+        tasks = self._tasks()
+        return {
+            "tasks": [task["title"] for task in tasks[:20]],
+            "settings_only": len(every) - len(tasks),
+        }
