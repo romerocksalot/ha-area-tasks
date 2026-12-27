@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>HA Area Tasks</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--k1:#1f7a78;--k2:#2f5f9e;--k3:#46357f;--bg:color-mix(in srgb,var(--k3),#05070c 78%);--ink:#fff;--sub:#ffffffc9;--line:#ffffff21;--red:#ffb9a8;--deep:color-mix(in srgb,var(--k1),#05070c 66%);--vlak:radial-gradient(90% 300px at 70% 0,color-mix(in srgb,var(--k1),#05070c 25%),transparent),radial-gradient(80% 400px at 100% 75%,color-mix(in srgb,var(--k3),#05070c 30%),transparent),var(--bg);
+--glass:linear-gradient(160deg,#ffffff24,#ffffff0d 55%,#ffffff12);--edge:inset 0 1px 0 #ffffff66,inset 0 0 0 1px #ffffff21,0 14px 34px #0005}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(62% 36% at 62% 12%,var(--k1),transparent),radial-gradient(56% 34% at 4% 38%,var(--k2),transparent),radial-gradient(64% 38% at 100% 66%,var(--k3),transparent),linear-gradient(color-mix(in srgb,var(--k1),#05070c 55%),var(--bg) 70%)}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.6px;text-align:center}
+h2{font-size:22px;line-height:1.15;font-weight:700}h3{font-size:17px;font-weight:500}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:42px;border:0;border-radius:21px;padding:8px 17px;font-size:16px;font-weight:500;background:linear-gradient(#ffffff38,#ffffff17);box-shadow:inset 0 1px 0 #ffffff70,inset 0 0 0 1px #ffffff1c,0 4px 10px #0003;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{max-width:620px;margin:auto;padding:0 18px 20px}
+.held{padding:18px 0 10px;position:relative}.tand{position:absolute;right:0;top:18px;width:46px;min-height:46px;padding:0;border-radius:50%;display:grid;place-items:center}.menu{right:auto;left:0}.tand svg,.held .tand svg{width:24px;height:24px;margin:0;filter:none;fill:#fff}
+.thema{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.thema button{height:92px;border-radius:20px;display:flex;align-items:end;padding:10px 12px;font-size:15px;font-weight:600;color:#fff}.thema button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 6px 14px #0005}
+.kleur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.kleur input{height:56px}.held svg{display:block;height:150px;margin:0 auto 8px;filter:drop-shadow(0 14px 14px #0006)}
+.p{background:var(--glass);box-shadow:var(--edge);border-radius:28px;-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);margin-top:14px;overflow:hidden}
+.p>*{margin-inline-start:18px;padding-block:14px;padding-inline-end:18px}
+.p>*+*{border-top:1px solid var(--line)}
+.p h3+.chips{margin-top:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.over{display:flex;align-items:center;gap:16px}.over svg{width:66px;height:66px;flex:none}.over b{display:block;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding-inline:13px}.chip small{font-size:14px;opacity:.75;margin-inline-start:5px}
+.chip[aria-pressed=true]{background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-weight:650;box-shadow:0 5px 12px #0005}
+.bad[aria-pressed=true]{background:#ffb09c}
+.meer{display:flex;width:calc(100% - 18px);align-items:center;background:none;box-shadow:none;border-radius:0;font-size:17px;text-align:start;padding-inline-start:0;min-height:52px}
+.meer:active{transform:none}
+.meer span{flex:1}.meer em{font-style:normal;color:var(--sub);font-size:15px;margin-inline-end:10px}
+.meer::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-inline-end:4px;flex:none}
+.meer[aria-expanded=false]::after{transform:rotate(135deg) translate(-3px,3px)}.meer[aria-expanded=true]::after{transform:rotate(-45deg) translate(-3px,3px)}
+.som{display:flex;align-items:center;gap:10px;margin:22px 4px -2px;min-height:42px}.som p{flex:1;font-size:20px;font-weight:650}
+.kop{display:flex;align-items:center;gap:10px;padding-block:8px}
+.kop .naam{flex:1;display:flex;align-items:center;gap:11px;background:none;box-shadow:none;padding:0;text-align:start;font-size:18px;font-weight:650;border-radius:12px}
+.kop em{font-style:normal;color:var(--sub);font-size:15px;font-weight:400}
+.vk{width:42px;padding:0;border-radius:14px;font-size:24px;font-weight:400;line-height:1;flex:none}
+.ico{display:grid;place-items:center;flex:none}.ico svg{width:25px;height:25px;fill:#fff}
+ul{list-style:none;margin:0;padding:0}.p>ul{padding:0}
+.job{display:flex;gap:10px;align-items:center;padding:5px 18px 5px 0;min-height:62px}
+li+li{border-top:1px solid var(--line)}
+.job .open{flex:1;background:none;box-shadow:none;text-align:start;padding:5px 0;border-radius:10px;font-weight:400}
+.job .open:active{transform:none}
+.job b,.dev b{font-size:17px;font-weight:550;display:block;line-height:1.25}
+.job small,.sub{color:var(--sub);font-size:15px}
+.job img{width:48px;height:48px;object-fit:cover;border-radius:13px;flex:none}
+.job .mk{display:block;font-size:14px;opacity:.85}.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
+.tick{flex:none;width:44px;min-height:44px;padding:0;background:none;box-shadow:none;display:grid;place-items:center;margin-inline-start:-8px}
+.tick i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0003;box-shadow:inset 0 0 0 2px #ffffffa6,inset 0 3px 5px #0004}
+.tick[aria-checked=true] i{background:linear-gradient(#fff,#e3e8ee);box-shadow:0 3px 8px #0005}
+.tick[aria-checked=true] i::after{content:"";width:6px;height:12px;border:solid var(--deep);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done b{text-decoration:line-through;color:var(--sub)}
+.dev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px 10px 0;min-height:60px}
+.dev>div{flex:1 1 170px}.dev select,.dev input{width:auto;flex:1 1 120px}
+.main{background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-weight:650}
+.breed{width:100%;margin-top:14px;min-height:50px;border-radius:25px}
+.leeg{text-align:center;color:var(--sub);padding-block:26px!important}.leeg button{margin-top:12px;color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar input,.bar select{width:auto;flex:1 1 150px}
+input,select,textarea{width:100%;min-height:46px;font-size:17px;padding:10px 14px;border:0;border-radius:15px;background:#0000004d;box-shadow:inset 0 2px 5px #0006,inset 0 0 0 1px #ffffff4d}
+::placeholder{color:#ffffffb8}option{background:#14181f}
+.top{display:flex;gap:12px;align-items:center;padding-block:18px 4px}.top h2{flex:1}
+.x{width:44px;min-height:44px;padding:0;font-size:26px;font-weight:400;line-height:1}
+.verf{display:flex;gap:12px;align-items:center;font-weight:550}.verf i{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 2px 3px #fff8,inset 0 -3px 5px #0004;flex:none}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}dt{color:var(--sub);font-size:14px}dd{margin:0;overflow-wrap:anywhere}
+.ov{position:fixed;inset:0;z-index:5;background:#000000a0;overflow:auto;padding-top:28px}
+.pop{max-width:600px;min-height:calc(100dvh - 28px);margin:auto;border-radius:34px 34px 0 0;background:var(--vlak);box-shadow:inset 0 1px 0 #ffffff70;padding:2px 18px 60px}
+.pop .p{-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;border:0;padding:0;color:var(--ink);border-radius:32px;background:var(--vlak);box-shadow:inset 0 1px 0 #ffffff70,0 20px 60px #000a}
+dialog::backdrop{background:#000000b0}
+form{padding:22px;display:grid;gap:15px}
+label,fieldset{display:grid;gap:6px;font-weight:500;border:0;padding:0;margin:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mat{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.act{display:flex;gap:8px;flex-wrap:wrap}.act .del{margin-inline-end:auto;color:var(--red)}
+input[type=color]{padding:5px}
+form img{width:100%;max-height:220px;object-fit:cover;border-radius:18px}
+#toast:popover-open{position:fixed;inset:auto 16px 16px;margin:auto;border:0;width:fit-content;max-width:calc(100% - 32px);background:#fff;color:var(--deep);border-radius:28px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;min-height:54px;box-shadow:0 10px 30px #0008}
+#toast button{background:var(--deep);color:#fff;box-shadow:none}
+@media(max-width:600px){.w{padding-inline:14px}.held{padding:10px 0 4px}.held>svg{height:104px;margin-bottom:4px}h1{font-size:30px}.chip{padding-inline:13px}dialog{margin:auto 0 0;border-radius:32px 32px 0 0}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Teksten staan in het Nederlands in de code; hier staat de Engelse vertaling. Een taal erbij is een lijst erbij.
+const TALEN={en:{
+ "nog 1 ding kopen": "1 item to buy",
+ "nog {n} dingen kopen": "{n} items to buy",
+ "{t} afvinken": "Mark {t} as done",
+ "Af op {d}": "Done on {d}",
+ "Af": "Done",
+ "Samen": "Together",
+ "Niet bereikbaar": "Unavailable",
+ "controleren: niet bereikbaar": "check why it is unavailable",
+ "Batterij {n}%": "Battery {n}%",
+ "batterij vervangen": "replace battery",
+ "Vochtig, {n}%": "Humid, {n}%",
+ "ventilatie nakijken": "check ventilation",
+ "{n}% vocht": "{n}% humidity",
+ "batterij {n}%": "battery {n}%",
+ "Batterij voor {t}": "Battery for {t}",
+ "Uit of niet bereikbaar, meldingen uit": "Off or unavailable, alerts off",
+ "meldingen uit": "alerts off",
+ "Klus toevoegen in {t}": "Add task in {t}",
+ "Nog {n}…": "{n} more…",
+ "{n} actief": "{n} active",
+ "1 klus": "1 task",
+ "{n} klussen": "{n} tasks",
+ "{n} te halen": "{n} to buy",
+ "alles in huis": "nothing to buy",
+ "Nog 1 ding te halen": "1 item to buy",
+ "Nog {n} dingen te halen": "{n} items to buy",
+ "{t} in huis": "Got {t}",
+ "Af: {t}": "Done: {t}",
+ "Alles in huis. {t} is klaar om te doen.": "You have everything. {t} is ready to do.",
+ "Verwijderd: {t}": "Deleted: {t}",
+ "Idee": "Idea",
+ "Materiaal nodig": "Needs materials",
+ "Klaar om te doen": "Ready to do",
+ "Boven": "Upstairs",
+ "Begane grond": "Ground floor",
+ "Buiten": "Outside",
+ "halve dag": "half a day",
+ "hele dag": "full day",
+ "15 min": "15 min",
+ "30 min": "30 min",
+ "1 uur": "1 hour",
+ "2 uur": "2 hours",
+ "Zolder": "Attic",
+ "Kelder": "Basement",
+ "Petrol": "Teal",
+ "Bos": "Forest",
+ "Bloementuin": "Flower garden",
+ "Lavendel": "Lavender",
+ "Avondrood": "Sunset",
+ "Bordeaux": "Burgundy",
+ "Oceaan": "Ocean",
+ "Grafiet": "Graphite",
+ "Kan nu": "Can do now",
+ "Ideeën": "Ideas",
+ "Niet opgeslagen. Controleer de verbinding.": "Not saved. Check the connection.",
+ "Ongedaan maken": "Undo",
+ "Sluiten": "Close",
+ "Urgent": "Urgent",
+ "Zonder ruimte": "No area",
+ "Klus staat open": "View task",
+ "Maak klus": "Create task",
+ "Weer melden": "Turn on alerts",
+ "Niet melden": "Mute alerts",
+ "Geen klussen met deze filters.": "No tasks match these filters.",
+ "Instellingen": "Settings",
+ "Toon": "Show",
+ "Ruimte": "Area",
+ "Alles": "All",
+ "Minder": "Less",
+ "Meer filters": "More filters",
+ "Zoek op klus, ruimte of materiaal": "Search tasks, areas or materials",
+ "Zoeken": "Search",
+ "Wie": "Who",
+ "Iedereen": "Everyone",
+ "Tijd die je hebt": "Time you have",
+ "Maakt niet uit": "Any",
+ "Halve dag": "Half a day",
+ "Prioriteit": "Priority",
+ "Normaal": "Normal",
+ "Kan wachten": "Can wait",
+ "Volgorde": "Order",
+ "Per ruimte": "By area",
+ "Urgent eerst": "Urgent first",
+ "Kortste eerst": "Shortest first",
+ "Filters wissen": "Clear filters",
+ "+ Klus": "+ Task",
+ "Alles is af.": "Everything is done.",
+ "Apparaten die aandacht vragen": "Devices that need attention",
+ "Bouwmarktlijst": "Shopping list",
+ "Terug": "Back",
+ "Alles is in huis": "Nothing to buy",
+ "Lijst kopiëren": "Copy list",
+ "Zet materiaal bij een klus, dan verschijnt het hier vanzelf.": "Add materials to a task and they show up here.",
+ "Nog geen klussen in deze ruimte.": "No tasks in this area yet.",
+ "Klus in deze ruimte": "Add task in this area",
+ "Slimme apparaten": "Smart devices",
+ "Ruimtepaspoort": "Area details",
+ "Muurkleur": "Wall colour",
+ "Afmetingen": "Dimensions",
+ "Vloer": "Floor covering",
+ "Lampen": "Light bulbs",
+ "Notitie": "Note",
+ "Nog niet ingevuld": "Not filled in yet",
+ "Ruimte bewerken": "Edit area",
+ "Taal": "Language",
+ "Achtergrond": "Background",
+ "Eigen kleuren": "Custom colours",
+ "Bovenaan": "Top",
+ "Links": "Left",
+ "Rechtsonder": "Bottom right",
+ "Heel lichte kleuren worden iets donkerder gemaakt, zodat de tekst leesbaar blijft.": "Very light colours are darkened slightly to keep the text readable.",
+ "Weg": "Remove",
+ "Materiaal": "Materials",
+ "Bijv. afplaktape": "E.g. masking tape",
+ "Nieuwe klus": "New task",
+ "Klus bewerken": "Edit task",
+ "Wat moet er gebeuren?": "What needs doing?",
+ "Tijd": "Time",
+ "Weet ik niet": "Not sure",
+ "Status": "Status",
+ "Slim apparaat": "Smart device",
+ "Geen": "None",
+ "Materiaal toevoegen": "Add material",
+ "Foto van de klus": "Photo of the task",
+ "Andere foto": "Replace photo",
+ "Foto": "Photo",
+ "Verwijderen": "Delete",
+ "Annuleren": "Cancel",
+ "Opslaan": "Save",
+ "Verf en kleurcode": "Paint and colour code",
+ "Lijst gekopieerd.": "List copied.",
+ "Kopiëren mag niet in deze browser.": "This browser does not allow copying.",
+ "Foto opslaan…": "Saving photo…",
+ "Deze foto kan niet worden gelezen of opgeslagen.": "This photo cannot be read or saved.",
+ "HA Area Tasks is niet bereikbaar": "HA Area Tasks is unavailable",
+ "Aangemaakt door {t}, {d}": "Created by {t}, {d}",
+ "Niet bekend wie deze klus heeft aangemaakt.": "It is not known who created this task.",
+ "Nieuwste eerst": "Newest first",
+ "Bezig": "In progress",
+ "Mee bezig": "In progress",
+ "Bezig: {t}, sinds {d}": "In progress: {t}, since {d}",
+ "Start": "Start",
+ "{t} starten": "Start {t}",
+ "Begonnen: {t}": "Started: {t}",
+ "Klussen per ruimte, voor Home Assistant.": "Tasks per area, for Home Assistant.",
+ "Batterij bijna leeg": "Battery almost empty",
+ "nu niet bereikbaar": "unavailable right now",
+ "Zijmenu": "Sidebar",
+ "Maak eerst ruimtes aan in Home Assistant.": "Create areas in Home Assistant first.",
+ "Naar ruimtes": "Go to areas",
+ "Nog geen klussen. Voeg de eerste toe met + Klus.": "No tasks yet. Add the first one with + Task.",
+ "Zoals Home Assistant": "Same as Home Assistant",
+ "Versie {v}": "Version {v}",
+ "Naam en icoon komen uit Home Assistant.": "Name and icon come from Home Assistant.",
+ "Iemand anders heeft deze klus net aangepast. Kijk even en probeer het opnieuw.": "Someone else just changed this task. Have a look and try again.",
+ "Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.": "Check under Settings, Devices and services, whether the integration is loaded."
+}};
+let taal='en',keuze='auto';
+const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
+const zetTaal=()=>{const t=keuze=='auto'?P?.hass.language||'en':keuze;taal=t.split('-')[0]=='nl'?'nl':'en';document.documentElement.lang=taal};
+const STATUS={idee:'Idee',materiaal:'Materiaal nodig',klaar:'Klaar om te doen',bezig:'Mee bezig',af:'Af'};
+const PRIO=['Kan wachten','Normaal','Urgent'];
+const TIME=[[15,'15 min'],[30,'30 min'],[60,'1 uur'],[120,'2 uur'],[240,'halve dag'],[480,'hele dag']];
+const FLOORS=[[2,'Zolder'],[1,'Boven'],[0,'Begane grond'],[-1,'Kelder'],[9,'Buiten']];
+const POT=`<svg viewBox="-10 -34 190 186" aria-hidden="true"><defs><linearGradient id="m"><stop stop-color="#7d7078"/><stop offset=".22" stop-color="#f4ecee"/><stop offset=".5" stop-color="#b3a6ad"/><stop offset=".8" stop-color="#e2d8dc"/><stop offset="1" stop-color="#62565d"/></linearGradient><linearGradient id="e"><stop style="stop-color:color-mix(in srgb,var(--k1),#000 35%)"/><stop offset=".25" style="stop-color:color-mix(in srgb,var(--k1),#fff 38%)"/><stop offset=".6" style="stop-color:var(--k1)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--k1),#000 50%)"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#e0a05a"/><stop offset="1" stop-color="#8a4a1f"/></linearGradient><linearGradient id="q" x2="0" y2="1"><stop stop-color="#fbe3a4"/><stop offset="1" stop-color="#eaae3e"/></linearGradient></defs><path d="M38 52Q85 -26 132 52" fill="none" stroke="#d9cdd2" stroke-width="3"/><path d="M34 48v84q0 14 51 14t51-14V48z" fill="url(#m)"/><path d="M34 66v56q0 14 51 14t51-14V66q0 13-51 13T34 66z" fill="url(#e)"/><ellipse cx="85" cy="48" rx="51" ry="13" fill="url(#m)"/><ellipse cx="85" cy="48" rx="45" ry="10" fill="#7d5a1c"/><ellipse cx="85" cy="50" rx="43" ry="8.500" fill="url(#q)"/><path d="M50 54q0 10 1 25t7 14q6 0 6-13t5-9q2 2 2 9t5 7q5-1 5-15l1-14q-20 1-32-4z" fill="url(#q)"/><path d="M54 62q0 14 2 24" stroke="#fff" stroke-opacity=".7" stroke-width="2.500" stroke-linecap="round" fill="none"/><g transform="rotate(38 118 40)"><path d="M113-26q5-6 10 0l2 40h-14z" fill="url(#h)"/><circle cx="118" cy="-20" r="2" fill="#5c2b10"/><path d="M104 14h28v13h-28z" fill="url(#m)"/><path d="M104 27h28l-2 20q-12 6-24 0z" fill="#5b3a2a"/><path d="M106 38h25l-1 10q-12 7-23 0z" fill="url(#q)"/></g></svg>`;
+const PAL=['#e9b8a0','#9fc4b7','#f0dca8','#a9bfe0','#d9a9b8','#c9c58f','#e6e0d2'];
+// Iconen: Material Design Icons, Apache-licentie 2.0.
+const ICON={
+bank:'M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z',
+tv:'M21,17H3V5H21M21,3H3A2,2 0 0,0 1,5V17A2,2 0 0,0 3,19H8V21H16V19H21A2,2 0 0,0 23,17V5A2,2 0 0,0 21,3Z',
+keuken:'M6,14H8L11,17H9L6,14M4,4H5V3A1,1 0 0,1 6,2H10A1,1 0 0,1 11,3V4H13V3A1,1 0 0,1 14,2H18A1,1 0 0,1 19,3V4H20A2,2 0 0,1 22,6V19A2,2 0 0,1 20,21V22H17V21H7V22H4V21A2,2 0 0,1 2,19V6A2,2 0 0,1 4,4M18,7A1,1 0 0,1 19,8A1,1 0 0,1 18,9A1,1 0 0,1 17,8A1,1 0 0,1 18,7M14,7A1,1 0 0,1 15,8A1,1 0 0,1 14,9A1,1 0 0,1 13,8A1,1 0 0,1 14,7M20,6H4V10H20V6M4,19H20V12H4V19M6,7A1,1 0 0,1 7,8A1,1 0 0,1 6,9A1,1 0 0,1 5,8A1,1 0 0,1 6,7M13,14H15L18,17H16L13,14Z',
+bijkeuken:'M14.83,11.17C16.39,12.73 16.39,15.27 14.83,16.83C13.27,18.39 10.73,18.39 9.17,16.83L14.83,11.17M6,2H18A2,2 0 0,1 20,4V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V4A2,2 0 0,1 6,2M7,4A1,1 0 0,0 6,5A1,1 0 0,0 7,6A1,1 0 0,0 8,5A1,1 0 0,0 7,4M10,4A1,1 0 0,0 9,5A1,1 0 0,0 10,6A1,1 0 0,0 11,5A1,1 0 0,0 10,4M12,8A6,6 0 0,0 6,14A6,6 0 0,0 12,20A6,6 0 0,0 18,14A6,6 0 0,0 12,8Z',
+serre:'M4 6H20V9H18L18.22 11H23V13H18.44L19 18H16.5L15.94 13H8.06L7.5 18H5L5.56 13H1V11H5.78L6 9H4M15.5 9H8.5L8.29 11H15.71Z',
+bed:'M6 5C5.47 5 5 5.21 4.59 5.6S4 6.45 4 7V10C3.45 10 3 10.19 2.6 10.59S2 11.47 2 12V17H3.33L4 19H5L5.67 17H18.33L19 19H20L20.67 17H22V12C22 11.47 21.79 11 21.4 10.59C21 10.19 20.55 10 20 10V7C20 6.45 19.81 6 19.41 5.6S18.53 5 18 5M6 7H11V10H6M13 7H18V10H13Z',
+bad:'M7 5C8.11 5 9 5.9 9 7S8.11 9 7 9 5 8.11 5 7 5.9 5 7 5M20 13V4.83C20 3.27 18.73 2 17.17 2C16.42 2 15.7 2.3 15.17 2.83L13.92 4.08C13.76 4.03 13.59 4 13.41 4C13 4 12.64 4.12 12.33 4.32L15.09 7.08C15.29 6.77 15.41 6.4 15.41 6C15.41 5.82 15.38 5.66 15.34 5.5L16.59 4.24C16.74 4.09 16.95 4 17.17 4C17.63 4 18 4.37 18 4.83V13H11.15C10.85 12.79 10.58 12.55 10.33 12.28L8.93 10.73C8.74 10.5 8.5 10.35 8.24 10.23C7.93 10.08 7.59 10 7.24 10C6 10 5 11 5 12.25V13H2V19C2 20.1 2.9 21 4 21C4 21.55 4.45 22 5 22H19C19.55 22 20 21.55 20 21C21.1 21 22 20.1 22 19V13H20Z',
+bureau:'M10.85,2L9.18,4.5L10.32,5.25L7.14,10C7.1,10 7.05,10 7,10A2,2 0 0,0 5,12C5,12.94 5.66,13.75 6.58,13.95L10.62,20H7V22H17V20H13L8.53,13.28C8.83,12.92 9,12.47 9,12C9,11.7 8.93,11.4 8.8,11.13L12,6.37C11.78,8.05 12.75,9.89 14.45,11L18.89,4.37C17.2,3.24 15.12,3.04 13.65,3.87L10.85,2M18.33,7L16.67,9.5C17.35,9.95 18.29,9.77 18.75,9.08C19.21,8.39 19,7.46 18.33,7Z',
+deur:'M8,3C6.89,3 6,3.89 6,5V21H18V5C18,3.89 17.11,3 16,3H8M8,5H16V19H8V5M13,11V13H15V11H13Z',
+trapop:'M15 6H22V9H18V13H14V17H10V21H3V18H7V14H11V10H15V6M10.17 6.66L4.66 12.17L2.83 10.34L8.34 4.83L6.5 3H12V8.5L10.17 6.66Z',
+trapaf:'M15 6H22V9H18V13H14V17H10V21H3V18H7V14H11V10H15V6M4.83 8.34L10.34 2.83L12.17 4.66L6.66 10.17L8.5 12H3V6.5L4.83 8.34Z',
+dak:'M19 16H22L12 7L2 16H5L12 9.69L19 16M7 8.81V7H4V11.5L7 8.81Z',
+kelder:'M12,3L2,12H5V20H19V12H22L12,3M11,15H7V13H11V15M15,18H13V10H11V8H15V18Z',
+doos:'M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5M12,4.15L10.11,5.22L16,8.61L17.96,7.5L12,4.15M6.04,7.5L12,10.85L13.96,9.75L8.08,6.35L6.04,7.5M5,15.91L11,19.29V12.58L5,9.21V15.91M19,15.91V9.21L13,12.58V19.29L19,15.91Z',
+boom:'M3,13A9,9 0 0,0 12,22A9,9 0 0,0 3,13M12,22A9,9 0 0,0 21,13A9,9 0 0,0 12,22M18,3V8A6,6 0 0,1 12,14A6,6 0 0,1 6,8V3C6.74,3 7.47,3.12 8.16,3.39C8.71,3.62 9.2,3.96 9.61,4.39L12,2L14.39,4.39C14.8,3.96 15.29,3.62 15.84,3.39C16.53,3.12 17.26,3 18,3Z',
+kas:'M12 3L4 9V21H20V9L12 3M10 10H14V19H10V10M16 10H18V13H16V10M15.33 8H8.67L12 5.5L15.33 8M8 10V13H6V10H8M6 15H8V19H6V15M16 19V15H18V19H16Z',
+anker:'M12 2A3 3 0 0 0 9 5A3 3 0 0 0 11 7.83V9H8V11H11V19.92C10.26 19.79 9.5 19.58 8.79 19.27C8.05 18.95 7.4 18.56 6.82 18.09C6.24 17.62 5.78 17.11 5.44 16.55L7 15L3 12V15C3 15.97 3.27 16.88 3.82 17.72C4.37 18.56 5.09 19.31 6 19.95C6.87 20.59 7.84 21.09 8.88 21.45C9.93 21.81 10.97 22 12 22C13.03 22 14.07 21.8 15.12 21.44C16.16 21.08 17.13 20.58 18 19.95C18.92 19.31 19.63 18.57 20.18 17.72C20.73 16.88 21 15.97 21 15V12L17 15L18.56 16.55C18.22 17.11 17.76 17.62 17.18 18.09C16.6 18.56 15.95 18.95 15.21 19.27C14.5 19.58 13.74 19.79 13 19.92V11H16V9H13V7.82A3 3 0 0 0 15 5A3 3 0 0 0 12 2M12 4A1 1 0 0 1 13 5A1 1 0 0 1 12 6A1 1 0 0 1 11 5A1 1 0 0 1 12 4Z',
+vliegtuig:'M20.56 3.91C21.15 4.5 21.15 5.45 20.56 6.03L16.67 9.92L18.79 19.11L17.38 20.53L13.5 13.1L9.6 17L9.96 19.47L8.89 20.53L7.13 17.35L3.94 15.58L5 14.5L7.5 14.87L11.37 11L3.94 7.09L5.36 5.68L14.55 7.8L18.44 3.91C19 3.33 20 3.33 20.56 3.91Z',
+kat:'M12,8L10.67,8.09C9.81,7.07 7.4,4.5 5,4.5C5,4.5 3.03,7.46 4.96,11.41C4.41,12.24 4.07,12.67 4,13.66L2.07,13.95L2.28,14.93L4.04,14.67L4.18,15.38L2.61,16.32L3.08,17.21L4.53,16.32C5.68,18.76 8.59,20 12,20C15.41,20 18.32,18.76 19.47,16.32L20.92,17.21L21.39,16.32L19.82,15.38L19.96,14.67L21.72,14.93L21.93,13.95L20,13.66C19.93,12.67 19.59,12.24 19.04,11.41C20.97,7.46 19,4.5 19,4.5C16.6,4.5 14.19,7.07 13.33,8.09L12,8M9,11A1,1 0 0,1 10,12A1,1 0 0,1 9,13A1,1 0 0,1 8,12A1,1 0 0,1 9,11M15,11A1,1 0 0,1 16,12A1,1 0 0,1 15,13A1,1 0 0,1 14,12A1,1 0 0,1 15,11M11,14H13L12.3,15.39C12.5,16.03 13.06,16.5 13.75,16.5A1.5,1.5 0 0,0 15.25,15H15.75A2,2 0 0,1 13.75,17C13,17 12.35,16.59 12,16V16H12C11.65,16.59 11,17 10.25,17A2,2 0 0,1 8.25,15H8.75A1.5,1.5 0 0,0 10.25,16.5C10.94,16.5 11.5,16.03 11.7,15.39L11,14Z'};
+// Het icoon dat in Home Assistant bij de ruimte staat; anders een gok op basis van de naam.
+const paden={};let delen;
+const haalIcoon=async n=>{delen??=fetch('/static/mdi/iconMetadata.json').then(r=>r.json()).then(d=>d.parts);let deel;for(const p of await delen){if(p.start!==undefined&&n<p.start)break;deel=p}
+ const d=await fetch(`/static/mdi/${deel.file}.json`).then(r=>r.json());if(d[n]){paden[n]=d[n];vraagDraw()}};
+const ico=q=>{const n=q.icon?.startsWith('mdi:')?q.icon.slice(4):'';if(n&&!(n in paden)){paden[n]='';haalIcoon(n).catch(()=>{})}
+ return`<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(paden[n]||ICON[q.soort]||ICON.bank)}"/></svg></span>`};
+const guess=(r,i)=>{const n=r.naam.toLowerCase(),h=(...a)=>a.some(x=>n.includes(x));
+ const s=h('bijkeuken','wasruimte','washok','utility','laundry')?'bijkeuken':h('keuken','kitchen')?'keuken':h('tv')?'tv':h('serre','veranda','conservatory','sunroom')?'serre':h('zolder','attic','loft')?'dak':h('kelder','basement','cellar')?'kelder':h('slaap','kinderkamer','babykamer','logeer','bedroom','nursery')?'bed':h('bad','wc','toilet','douche','bathroom','shower')?'bad':h('werk','kantoor','studeer','office','study')?'bureau':h('gang boven','overloop','landing','upstairs')?'trapop':h('gang beneden')?'trapaf':h('hal','gang','entree','entrance')?'deur':n=='kas'||h('greenhouse')?'kas':h('tuin','balkon','terras','oprit','garden','yard','balcony','terrace','patio','driveway')?'boom':h('berging','schuur','garage','shed','storage')?'doos':'bank';
+ const v=s=='dak'?2:s=='kelder'?-1:h('slaap','kinderkamer','babykamer','logeer','badkamer','overloop','werk','boven','bedroom','nursery','bathroom','landing','upstairs')?1:s=='kas'||s=='boom'||h('schuur','garage','shed')?9:0;
+ return{verd:v,soort:s,kleur:s=='boom'?'#8fc46f':PAL[i%PAL.length],...r}};
+// Drie gloedkleuren: boven, links en rechtsonder.
+const THEMA=[['Petrol','#1f7a78','#2f5f9e','#46357f'],['Bos','#3f7a45','#6b7a2c','#1f5a5a'],['Bloementuin','#6059a8','#b0522a','#3c6b3f'],['Lavendel','#7a5bb5','#4a5fae','#8a3f7d'],['Avondrood','#b04a34','#9a3560','#4d3a8c'],['Bordeaux','#a83259','#983a38','#5a2070'],['Oceaan','#2268b0','#1b7f94','#2b3f92'],['Grafiet','#59616e','#434b58','#4f4a5c']];
+let K=THEMA[0].slice(1);
+// Maak een kleur donkerder tot witte tekst er goed op leesbaar is (contrast 4,5 of meer), ook met het glas eroverheen.
+const donker=h=>{let c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const L=c=>c.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);while(L(c)>.16)c=c.map(v=>v*.96);return'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')};
+const kleur=()=>K.forEach((c,i)=>document.documentElement.style.setProperty('--k'+(i+1),donker(c)));
+// Taal en kleuren horen bij de gebruiker en gelden op al zijn schermen.
+let bewaarT;const saveK=()=>{kleur();clearTimeout(bewaarT);bewaarT=setTimeout(()=>P.hass.callWS({type:'frontend/set_user_data',key:'ha_area_tasks',value:{language:keuze,colors:K}}).catch(()=>toast(tx('Niet opgeslagen. Controleer de verbinding.'))),400)};
+const haalK=async()=>{try{const v=(await P.hass.callWS({type:'frontend/get_user_data',key:'ha_area_tasks'})).value;if(!v)return;
+ if(['auto','nl','en'].includes(v.language))keuze=v.language;if(Array.isArray(v.colors)&&v.colors.length==3&&v.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)))K=v.colors}catch{}};
+kleur();
+const devs=q=>S.ha.dev.filter(d=>q?d.area&&d.area==q.area:!S.rooms.some(x=>x.area&&x.area==d.area));
+const issue=d=>{if(S.mute.includes(d.id))return null;const buiten=S.rooms.find(x=>x.area&&x.area==d.area)?.verd==9;return d.weg?[tx('Niet bereikbaar'),tx('controleren: niet bereikbaar'),'weg']:d.leeg||d.bat!=null&&d.bat<=15?[d.bat==null?tx('Batterij bijna leeg'):tx('Batterij {n}%',{n:d.bat}),tx('batterij vervangen'),'bat']:d.rv>=75&&!buiten?[tx('Vochtig, {n}%',{n:d.rv}),tx('ventilatie nakijken'),'rv']:null};
+let P,S={rooms:[],jobs:[],people:[],mute:[],ha:{dev:[]}},F={toon:'open',kamers:[],wie:'',tijd:0,prio:-1,zoek:'',orde:'ruimte',meer:false,alle:false,alleDev:false},form=null,timer;
+try{F={...F,...JSON.parse(localStorage.getItem('ha-area-tasks-filter')||'{}'),zoek:''}}catch{}
+const room=id=>S.rooms.find(r=>r.id==id),open=j=>j.status!='af';
+const sort=a=>[...a].sort((x,y)=>(x.status=='af')-(y.status=='af')||(y.status=='bezig')-(x.status=='bezig')||(y.status=='af'?(y.af||0)-(x.af||0):y.prio-x.prio)||x.titel.localeCompare(y.titel));
+const mins=m=>tx(TIME.find(t=>t[0]==m)?.[1]||'');
+const datum=d=>{return new Date(d).toLocaleDateString(taal=='nl'?'nl-NL':'en-GB',{day:'numeric',month:'short',year:'numeric'})};
+// Wanneer en door wie een klus is aangemaakt; het jaar alleen als het niet dit jaar is.
+const tijdstip=ms=>{const d=new Date(ms),o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};if(d.getFullYear()!=new Date().getFullYear())o.year='numeric';return d.toLocaleString(taal=='nl'?'nl-NL':'en-GB',o)};
+const maker=j=>j.door&&j.gemaakt?tx('Aangemaakt door {t}, {d}',{t:j.door,d:tijdstip(j.gemaakt)}):'';
+// Alleen om meteen iets te tonen: de server bepaalt zelf wie er is ingelogd.
+const ik=()=>{const u=P.hass.user;return Object.values(P.hass.states).find(x=>x.entity_id.startsWith('person.')&&x.attributes.user_id==u.id)?.attributes.friendly_name||u.name};
+const wieNaam=w=>w=='Samen'?tx('Samen'):w,num=v=>v.toLocaleString(taal);
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#e6e0d2';
+const saveF=()=>{try{localStorage.setItem('ha-area-tasks-filter',JSON.stringify(F))}catch{}};
+
+// Vertaling tussen de velden van de server en die van dit scherm.
+const ST={idea:'idee',materials:'materiaal',ready:'klaar',in_progress:'bezig',done:'af'},TS=Object.fromEntries(Object.entries(ST).map(([a,b])=>[b,a]));
+const ms=t=>t?Date.parse(t):0;
+const vanServer=t=>({id:t.id,room:t.area_id||'',dev:t.device_id||'',titel:t.title,prio:t.priority,status:ST[t.status],min:t.minutes,wie:t.assignee=='together'?'Samen':t.assignee,notitie:t.note,foto:t.photo||'',
+ mat:t.materials.map(m=>({id:m.id,t:m.name,ok:m.have})),door:t.created_by,gemaakt:ms(t.created_at),bezigDoor:t.started_by,bezigSinds:ms(t.started_at),af:ms(t.completed_at),rev:t.rev});
+const naarServer=j=>({id:j.id,area_id:j.room||null,device_id:j.dev||null,title:j.titel,priority:j.prio,status:TS[j.status],minutes:j.min,assignee:j.wie=='Samen'?'together':j.wie,note:j.notitie,photo:j.foto||null,materials:j.mat.map(m=>({id:m.id,name:m.t,have:!!m.ok})),rev:j.rev||0});
+const DETAIL={kleur:'color',verf:'paint',afm:'size',vloer:'floor',lamp:'bulbs',notitie:'note'};
+
+// Apparaten uit Home Assistant, met batterij, temperatuur en bereikbaarheid.
+const DAG=864e5;
+const apparaten=h=>{const per={};for(const e of Object.values(h.entities))if(e.device_id)(per[e.device_id]??=[]).push(e);
+ return Object.values(h.devices).flatMap(d=>{const es=per[d.id]||[];if(d.entry_type=='service'||es.some(e=>e.platform=='mobile_app'))return[];
+  const st=es.map(e=>h.states[e.entity_id]).filter(Boolean);if(!st.length)return[];
+  const meet=c=>{const x=st.find(x=>x.entity_id.startsWith('sensor.')&&x.attributes.device_class==c&&x.state!==''&&isFinite(x.state));return x?+x.state:null};
+  const leeg=st.some(x=>x.entity_id.startsWith('binary_sensor.')&&x.attributes.device_class=='battery'&&x.state=='on');
+  // Pas na een dag melden: een tv of spelcomputer die uit staat, is geen probleem.
+  const weg=st.every(x=>x.state=='unavailable'),lang=weg&&st.every(x=>Date.now()-Date.parse(x.last_changed)>DAG);
+  const bat=meet('battery');
+  return[{id:d.id,naam:d.name_by_user||d.name||'?',merk:d.manufacturer||'',area:d.area_id||es.find(e=>e.area_id)?.area_id||'',bat:bat==null?null:Math.round(bat),leeg,uit:weg,weg:lang,t:weg?null:meet('temperature'),eenheid:st.find(x=>x.attributes.device_class=='temperature')?.attributes.unit_of_measurement||'°C',rv:weg?null:meet('humidity')}]}).sort((a,b)=>a.naam.localeCompare(b.naam))};
+let data,last='',wacht;
+const bouw=()=>{const h=P.hass;if(!data||!h)return;
+ const n={jobs:data.tasks.map(vanServer),mute:data.muted,ha:{dev:apparaten(h)},
+  people:Object.values(h.states).filter(x=>x.entity_id.startsWith('person.')).map(x=>x.attributes.friendly_name||x.entity_id).sort((a,b)=>a.localeCompare(b)),
+  rooms:Object.values(h.areas).map((a,i)=>{const q=guess({naam:a.name},i),d=data.areas[a.area_id]||{};for(const[k,v]of Object.entries(DETAIL))if(d[v]||k!='kleur')q[k]=d[v]||'';return{...q,id:a.area_id,area:a.area_id,icon:a.icon||''}})};
+ const t=JSON.stringify(n)+taal;if(t==last)return;last=t;S=n;F.kamers=F.kamers.filter(room);if(F.wie&&!S.people.includes(F.wie))F.wie='';draw()};
+let drawT;const vraagDraw=()=>{clearTimeout(drawT);drawT=setTimeout(draw,60)};
+const fail=e=>{last='';toast(tx(e?.code=='conflict'?'Iemand anders heeft deze klus net aangepast. Kijk even en probeer het opnieuw.':'Niet opgeslagen. Controleer de verbinding.'));bouw()};
+// Een voor een opslaan, zodat snel achter elkaar tikken niet botst.
+let rij_=Promise.resolve();const na=f=>rij_=rij_.catch(()=>{}).then(f);
+const save=async(k,x,streng)=>{const i=S[k].findIndex(y=>y.id==x.id);i<0?S[k].push(x):S[k][i]=x;last='';draw();
+ try{if(k=='rooms')await na(()=>P.hass.callWS({type:'ha_area_tasks/save_area',area_id:x.id,details:Object.fromEntries(Object.entries(DETAIL).map(([a,b])=>[b,x[a]||'']))}));
+  else await na(()=>{const t=naarServer(x);if(!streng)t.rev=data.tasks.find(y=>y.id==x.id)?.rev||0;return P.hass.callWS({type:'ha_area_tasks/save_task',task:t})})}catch(e){return fail(e)}return true};
+const drop=async(k,id)=>{S[k]=S[k].filter(y=>y.id!=id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/delete_task',task_id:id}))}catch(e){return fail(e)}return true};
+// Foto's zijn alleen met inlog op te halen; daarom via Home Assistant en niet met een gewone link.
+const FOTO='/api/ha_area_tasks/photo',fotos={};
+const foto=n=>{if(!(n in fotos)){fotos[n]='';P.hass.fetchWithAuth(FOTO+'/'+n).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{fotos[n]=URL.createObjectURL(b);document.querySelectorAll(`img[data-foto="${n}"]`).forEach(i=>i.src=fotos[n])}).catch(()=>delete fotos[n])}
+ return`data-foto="${esc(n)}"${fotos[n]?` src="${fotos[n]}"`:''}`};
+const kopieer=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0}};
+let undo;const hush=()=>$('#toast').matches(':popover-open')&&$('#toast').hidePopover();
+const toast=(t,u)=>{clearTimeout(timer);undo=u;$('#toast').innerHTML=`<span>${esc(t)}</span>`+(u?`<button data-do="undo">${tx('Ongedaan maken')}</button>`:`<button data-do="hush">${tx('Sluiten')}</button>`);hush();$('#toast').showPopover();timer=setTimeout(hush,7000)};
+
+const row=(j,where=true)=>{const r=room(j.room),need=j.mat.filter(m=>!m.ok).length;
+ return`<li class="job ${open(j)?'':'done'}"><button class="tick" role="checkbox" aria-checked="${!open(j)}" aria-label="${esc(tx('{t} afvinken',{t:j.titel}))}" data-do="done" data-id="${esc(j.id)}"><i></i></button>
+ <button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${[where&&r?`${esc(r.naam)}`:'',open(j)&&j.prio==2?`<span class="hot">${tx('Urgent')}</span>`:'',j.status=='bezig'?`<span class="nu">${esc(j.bezigDoor?tx('Bezig: {t}, sinds {d}',{t:j.bezigDoor,d:tijdstip(j.bezigSinds)}):tx('Mee bezig'))}</span>`:open(j)?(j.status=='materiaal'&&need?tx(need==1?tx('nog 1 ding kopen'):tx('nog {n} dingen kopen'),{n:need}):tx(STATUS[j.status])):j.af?tx('Af op {d}',{d:datum(j.af)}):tx('Af'),mins(j.min),esc(wieNaam(j.wie)),esc(S.ha.dev.find(d=>d.id==j.dev)?.naam)].filter(Boolean).join(' · ')}</small>${maker(j)?`<small class="mk">${esc(maker(j))}</small>`:''}</button>${j.status=='klaar'?`<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx('{t} starten',{t:j.titel}))}">${tx('Start')}</button>`:''}
+ ${j.foto?`<img ${foto(j.foto)} alt="">`:''}</li>`};
+const devRow=(d,waar)=>{const p=issue(d),j=S.jobs.find(x=>x.dev==d.id&&open(x));
+ const stil=S.mute.includes(d.id);
+ return`<li class="dev"><div><b>${esc(d.naam)}</b><small class="sub">${[p&&`<span class="hot">${p[0]}</span>`,!stil&&!p&&d.uit&&tx('nu niet bereikbaar'),stil&&tx(d.uit?tx('Uit of niet bereikbaar, meldingen uit'):tx('meldingen uit')),waar===true&&esc(S.rooms.find(x=>x.area&&x.area==d.area)?.naam||tx('Zonder ruimte')),esc(d.merk),!d.weg&&d.t!=null&&num(d.t)+' '+esc(d.eenheid),!d.weg&&d.rv!=null&&p?.[2]!='rv'&&tx('{n}% vocht',{n:d.rv}),d.bat!=null&&p?.[2]!='bat'&&tx('batterij {n}%',{n:d.bat})].filter(Boolean).join(' · ')}</small></div>${j?`<button data-do="job" data-id="${esc(j.id)}">${tx('Klus staat open')}</button>`:p?`<button data-do="devjob" data-id="${esc(d.id)}">${tx('Maak klus')}</button>`:''}${p||stil?`<button data-do="mute" data-id="${esc(d.id)}">${stil?tx('Weer melden'):tx('Niet melden')}</button>`:''}</li>`};
+const devList=a=>`<ul>${[...a].sort((x,y)=>!!issue(y)-!!issue(x)).map(x=>devRow(x)).join('')}</ul>`;
+const who=()=>[...S.people,...(S.people.length>1?['Samen']:[])];
+const mine=j=>!F.wie||j.wie==F.wie||j.wie=='Samen'||!j.wie;
+const TOON=[['open','Alles'],['klaar','Kan nu'],['bezig','Bezig'],['materiaal','Materiaal'],['idee','Ideeën'],['af','Af']];
+const isT=(j,t)=>t=='open'?open(j):j.status==t;
+// Alle filters behalve die in 'zonder', zodat tellers op de knoppen kloppen met wat je krijgt.
+const pas=(j,zonder)=>{const q=F.zoek.toLowerCase();return(zonder=='toon'||isT(j,F.toon))&&(zonder=='kamers'||!F.kamers.length||F.kamers.includes(j.room))&&mine(j)&&(!F.tijd||j.min&&j.min<=F.tijd)&&(F.prio<0||j.prio==F.prio)&&(!q||(j.titel+' '+(room(j.room)?.naam||'')+' '+j.notitie+' '+j.mat.map(m=>m.t).join(' ')).toLowerCase().includes(q))};
+const chip=(k,v,t,on,n)=>`<button class="chip" aria-pressed="${on}" data-f="${k}" data-v="${esc(v)}">${esc(t)}${n!=null?`<small>${n}</small>`:''}</button>`;
+const vak=(t,c)=>`<div><h3>${t}</h3><div class="chips">${c}</div></div>`;
+const extra=()=>[F.wie,F.tijd,F.prio>=0,F.zoek,F.orde!='ruimte'].filter(Boolean).length;
+const gefilterd=()=>F.toon!='open'||F.kamers.length||F.wie||F.tijd||F.prio>=0||F.zoek;
+
+const V={
+huis(){
+ const res=S.jobs.filter(j=>pas(j)),tel=id=>S.jobs.filter(j=>j.room==id&&pas(j,'kamers')).length;
+ const los=S.rooms.filter(q=>!S.jobs.some(j=>j.room==q.id&&open(j))&&!F.kamers.includes(q.id)),zicht=F.alle?S.rooms:S.rooms.filter(q=>!los.includes(q));
+ const koop=S.jobs.filter(open).flatMap(j=>j.mat).filter(m=>!m.ok).length,let_=S.ha.dev.filter(d=>{const p=issue(d);return p&&(S.rooms.some(x=>x.id==d.area)||p[2]=='bat')});
+ const rij=j=>row(j,F.orde!='ruimte'),kaart=q=>{const a=sort(res.filter(j=>j.room==q.id));return a.length||F.kamers.includes(q.id)?`<section class="p" aria-label="${esc(q.naam)}"><div class="kop"><button class="naam" data-go="kamer-${esc(q.id)}">${ico(q)}<span>${esc(q.naam)} <em>${a.length||''}</em></span></button><button class="vk" data-do="new" data-room="${esc(q.id)}" aria-label="${esc(tx('Klus toevoegen in {t}',{t:q.naam}))}">+</button></div>${a.length?`<ul>${a.map(rij).join('')}</ul>`:`<p class="sub">${tx('Geen klussen met deze filters.')}</p>`}</section>`:''};
+ const wees=res.filter(j=>!room(j.room)),n=extra();
+ return`<div class="w"><div class="held">${POT}<h1 class="vh">HA Area Tasks</h1>${P.narrow||P.hass.dockedSidebar=='always_hidden'?`<button class="tand menu" data-do="menu" aria-label="${tx('Zijmenu')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/></svg></button>`:''}<button class="tand" data-go="instellingen" aria-label="${tx('Instellingen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button></div>
+ <div class="p">${vak(tx('Toon'),TOON.map(([v,t])=>chip('toon',v,tx(t),F.toon==v,S.jobs.filter(j=>pas(j,'toon')&&isT(j,v)).length||null)).join(''))}
+ ${vak(tx('Ruimte'),chip('kamers','',tx('Alles'),!F.kamers.length)+zicht.map(q=>chip('kamers',q.id,q.naam,F.kamers.includes(q.id),tel(q.id)||null)).join('')+(F.alle?`<button data-do="alle">${tx('Minder')}</button>`:los.length?`<button data-do="alle">${tx('Nog {n}…',{n:los.length})}</button>`:''))}
+ <button class="meer" data-do="meer" aria-expanded="${F.meer}"><span>${tx('Meer filters')}</span>${n?`<em>${tx('{n} actief',{n})}</em>`:''}</button>
+ ${F.meer?`<div><input id="zoek" type="search" placeholder="${tx('Zoek op klus, ruimte of materiaal')}" aria-label="${tx('Zoeken')}" value="${esc(F.zoek)}"></div>
+ ${S.people.length>1?vak(tx('Wie'),[['',tx('Iedereen')],...S.people.map(p=>[p,p])].map(([v,t])=>chip('wie',v,t,F.wie==v)).join('')):''}
+ ${vak(tx('Tijd die je hebt'),[[0,tx('Maakt niet uit')],[30,tx('30 min')],[60,tx('1 uur')],[120,tx('2 uur')],[240,tx('Halve dag')]].map(([v,t])=>chip('tijd',v,t,F.tijd==v)).join(''))}
+ ${vak(tx('Prioriteit'),[[-1,tx('Alles')],[2,tx('Urgent')],[1,tx('Normaal')],[0,tx('Kan wachten')]].map(([v,t])=>chip('prio',v,t,F.prio==v)).join(''))}
+ ${vak(tx('Volgorde'),[['ruimte',tx('Per ruimte')],['urgent',tx('Urgent eerst')],['kort',tx('Kortste eerst')],['nieuw',tx('Nieuwste eerst')]].map(([v,t])=>chip('orde',v,t,F.orde==v)).join(''))}`:''}</div>
+ <div class="som" role="status"><p>${tx(res.length==1?tx('1 klus'):tx('{n} klussen'),{n:res.length})}</p>${gefilterd()?`<button data-do="wis">${tx('Filters wissen')}</button>`:''}<button data-do="new">${tx('+ Klus')}</button></div>
+ ${F.orde=='ruimte'?S.rooms.map(kaart).join('')+(wees.length?`<div class="p"><div class="kop"><b>${tx('Zonder ruimte')}</b></div><ul>${sort(wees).map(rij).join('')}</ul></div>`:''):res.length?`<div class="p"><ul>${(F.orde=='nieuw'?[...res].sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0)):F.orde=='kort'?[...res].sort((a,b)=>(a.min||1e4)-(b.min||1e4)):sort(res)).map(rij).join('')}</ul></div>`:''}
+ ${res.length||F.orde=='ruimte'&&F.kamers.length?'':`<div class="p"><div class="leeg">${!S.rooms.length&&!S.jobs.length?`${tx('Maak eerst ruimtes aan in Home Assistant.')}<br><button data-do="ruimtes">${tx('Naar ruimtes')}</button>`:!S.jobs.length?tx('Nog geen klussen. Voeg de eerste toe met + Klus.'):S.jobs.some(open)||gefilterd()?tx('Geen klussen met deze filters.'):tx('Alles is af.')}</div></div>`}
+ ${let_.length?`<div class="p"><h3>${tx('Apparaten die aandacht vragen')}</h3><ul>${let_.slice(0,F.alleDev?1e3:4).map(d=>devRow(d,true)).join('')}</ul>${let_.length>4?`<div><button data-do="alleDev">${F.alleDev?tx('Minder'):tx('Nog {n}…',{n:let_.length-4})}</button></div>`:''}</div>`:''}
+ <div class="p"><button class="meer" data-go="bouwmarkt"><span>${tx('Bouwmarktlijst')}</span><em>${koop?tx('{n} te halen',{n:koop}):tx('alles in huis')}</em></button></div></div>`},
+bouwmarkt(){
+ const js=S.jobs.filter(j=>open(j)&&j.mat.length),n=js.flatMap(j=>j.mat).filter(m=>!m.ok).length;
+ return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>${n?tx(n==1?tx('Nog 1 ding te halen'):tx('Nog {n} dingen te halen'),{n}):tx('Alles is in huis')}</h2>${n?`<button data-do="copy">${tx('Lijst kopiëren')}</button>`:''}</div>${js.length?`<div class="p"><ul>`+js.flatMap(j=>j.mat.map(m=>[m,j])).sort((a,b)=>a[0].ok-b[0].ok).map(([m,j])=>`<li class="job ${m.ok?'done':''}"><button class="tick" role="checkbox" aria-checked="${!!m.ok}" aria-label="${esc(tx('{t} in huis',{t:m.t}))}" data-do="mat" data-id="${esc(j.id)}" data-m="${esc(m.id)}"><i></i></button><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(m.t)}</b><small>${esc(room(j.room)?.naam||'')} · ${esc(j.titel)}</small></button></li>`).join('')+`</ul></div>`:`<div class="p"><p class="leeg">${tx('Zet materiaal bij een klus, dan verschijnt het hier vanzelf.')}</p></div>`}</section>`},
+kamer(id){
+ const r=room(id);if(!r)return V.huis();
+ const a=sort(S.jobs.filter(j=>j.room==id));
+ return`<div inert>${V.huis()}</div><div class="ov" data-ov><div class="pop" role="dialog" aria-label="${esc(r.naam)}"><div class="top">${ico(r)}<h2>${esc(r.naam)}</h2><button class="x" data-go="huis" aria-label="${tx('Sluiten')}">×</button></div>
+ <div class="p">${a.length?`<ul>${a.map(j=>row(j,false)).join('')}</ul>`:`<p class="leeg">${tx('Nog geen klussen in deze ruimte.')}</p>`}</div><button class="breed" data-do="new" data-room="${esc(id)}">${tx('Klus in deze ruimte')}</button>
+ ${devs(r).length?`<div class="p"><h3>${tx('Slimme apparaten')}</h3>${devList(devs(r))}</div>`:''}
+ <aside class="p" aria-label="${tx('Ruimtepaspoort')}"><div class="verf"><i style="background:${hex(r.kleur)}"></i><span>${esc(r.verf||tx('Muurkleur'))}</span></div><dl>${[['afm',tx('Afmetingen')],['vloer',tx('Vloer')],['lamp',tx('Lampen')],['notitie',tx('Notitie')]].map(([k,t])=>`<div><dt>${t}</dt><dd>${esc(r[k]||tx('Nog niet ingevuld'))}</dd></div>`).join('')}</dl><div><button data-do="room" data-id="${esc(id)}">${tx('Ruimte bewerken')}</button></div></aside></div></div>`},
+instellingen(){return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>${tx('Instellingen')}</h2></div>
+ <div class="p">${vak(tx('Taal'),[['auto',tx('Zoals Home Assistant')],['nl','Nederlands'],['en','English']].map(([v,t])=>`<button class="chip" data-do="taal" data-v="${v}" aria-pressed="${keuze==v}">${t}</button>`).join(''))}<div><h3>${tx('Achtergrond')}</h3><div class="thema" style="margin-top:12px">${THEMA.map(([n,...k])=>`<button data-do="thema" data-v="${n}" aria-pressed="${k.join()==K.join()}" style="background:radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),radial-gradient(90% 90% at 100% 90%,${k[2]},transparent),#0b0e14">${tx(n)}</button>`).join('')}</div></div>
+ <div><h3>${tx('Eigen kleuren')}</h3><div class="kleur" style="margin-top:12px">${[tx('Bovenaan'),tx('Links'),tx('Rechtsonder')].map((t,i)=>`<label>${t}<input type="color" id="k${i}" data-k="${i}" value="${K[i]}"></label>`).join('')}</div><p class="sub" style="margin-top:12px">${tx('Heel lichte kleuren worden iets donkerder gemaakt, zodat de tekst leesbaar blijft.')}</p></div></div>
+ <div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx('Klussen per ruimte, voor Home Assistant.')}<br>${tx('Versie {v}',{v:esc(P.version)})}</span></p></div></div></section>`}};
+const draw=()=>{
+ if(!P||!data)return;
+ const y=app.querySelector('.ov')?.scrollTop||0;
+ const h=decodeURIComponent(location.hash.slice(1)),act=document.activeElement,z=act?.id=='zoek'&&act.selectionStart;
+ const k=act?.dataset&&app.contains(act)?['do','id','m','f','v','go','room'].filter(x=>act.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(act.dataset[x])}"]`).join(''):'';
+ app.innerHTML=h.startsWith('kamer-')?V.kamer(h.slice(6)):(V[['bouwmarkt','instellingen'].includes(h)?h:'huis'])();
+ const ov=app.querySelector('.ov');document.documentElement.style.overflow=ov?'hidden':'';if(ov)ov.scrollTop=y;
+ if(typeof z=='number'){$('#zoek')?.focus();$('#zoek')?.setSelectionRange(z,z)}else if(k)app.querySelector(k)?.focus()};
+
+const opt=(o,v)=>o.map(([a,b])=>`<option value="${esc(a)}"${String(a)==String(v)?' selected':''}>${esc(b)}</option>`).join('');
+const matRow=m=>`<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok?1:''}"><input value="${esc(m.t)}" aria-label="${tx('Materiaal')}" placeholder="${tx('Bijv. afplaktape')}"><button type="button" data-do="matx">${tx('Weg')}</button></div>`;
+// Alleen apparaten in de gekozen ruimte, anders wordt de lijst te lang.
+const devKeuze=(kamer,nu)=>`${tx('Slim apparaat')}<select id="dev">${opt([['',tx('Geen')],...S.ha.dev.filter(d=>d.id==nu||d.area&&d.area==kamer).map(d=>[d.id,d.naam])],nu||'')}</select>`;
+const show=()=>{const{k,x}=form,isNew=form.isNew;
+ dlg.innerHTML=k=='jobs'?`<form><h2 id="dt">${isNew?tx('Nieuwe klus'):tx('Klus bewerken')}</h2>
+ <label>${tx('Wat moet er gebeuren?')}<input id="titel" required maxlength="120" value="${esc(x.titel)}"></label>
+ <div class="g"><label>${tx('Ruimte')}<select id="room">${opt([...S.rooms.map(r=>[r.id,r.naam]),['',tx('Zonder ruimte')]],x.room)}</select></label><label>${tx('Wie')}<select id="wie">${opt([['',tx('Maakt niet uit')],...[...new Set([...who(),...(x.wie?[x.wie]:[])])].map(p=>[p,wieNaam(p)])],x.wie)}</select></label>
+ <label>${tx('Prioriteit')}<select id="prio">${opt(PRIO.map((p,i)=>[i,tx(p)]),x.prio)}</select></label><label>${tx('Tijd')}<select id="min">${opt([[0,tx('Weet ik niet')],...tl(TIME)],x.min)}</select></label></div>
+ <label>${tx('Status')}<select id="status">${opt(tl(Object.entries(STATUS)),x.status)}</select></label>
+ <label id="devl">${devKeuze(x.room,x.dev)}</label>
+ <fieldset><legend>${tx('Materiaal')}</legend><div id="mats">${x.mat.map(matRow).join('')}</div><button type="button" data-do="matadd">${tx('Materiaal toevoegen')}</button></fieldset>
+ <label>${tx('Notitie')}<textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></label>
+ ${x.foto?`<img ${foto(x.foto)} alt="${tx('Foto van de klus')}">`:''}<label>${x.foto?tx('Andere foto'):tx('Foto')}<input id="foto" type="file" accept="image/*"></label>
+ ${isNew?'':`<p class="sub">${esc(maker(x)||tx('Niet bekend wie deze klus heeft aangemaakt.'))}</p>`}
+ <div class="act">${isNew?'':`<button type="button" class="del" data-do="del">${tx('Verwijderen')}</button>`}<button type="button" data-do="close">${tx('Annuleren')}</button><button class="main">${tx('Opslaan')}</button></div></form>`
+ :`<form><h2 id="dt">${esc(x.naam)}</h2><p class="sub">${tx('Naam en icoon komen uit Home Assistant.')}</p>
+ <div class="g"><label>${tx('Muurkleur')}<input id="kleur" type="color" value="${hex(x.kleur)}"></label><label>${tx('Verf en kleurcode')}<input id="verf" value="${esc(x.verf)}"></label>
+ <label>${tx('Afmetingen')}<input id="afm" value="${esc(x.afm)}"></label><label>${tx('Vloer')}<input id="vloer" value="${esc(x.vloer)}"></label></div><label>${tx('Lampen')}<input id="lamp" value="${esc(x.lamp)}"></label><label>${tx('Notitie')}<textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></label>
+ <div class="act"><button type="button" data-do="close">${tx('Annuleren')}</button><button class="main">${tx('Opslaan')}</button></div></form>`;
+ if(!dlg.open)dlg.showModal()};
+const read=()=>{const x={...form.x},v=i=>dlg.querySelector('#'+i).value.trim();
+ (form.k=='jobs'?['titel','room','wie','status','notitie']:['kleur','verf','afm','vloer','lamp','notitie']).forEach(i=>x[i]=v(i));
+ (form.k=='jobs'?['prio','min']:[]).forEach(i=>x[i]=+v(i));
+ if(dlg.querySelector('#dev'))x.dev=v('dev');
+ if(form.k=='jobs')x.mat=[...dlg.querySelectorAll('.mat')].map(e=>({id:e.dataset.m,t:e.querySelector('input').value.trim(),ok:!!e.dataset.ok}));
+ return x};
+const edit=(k,x,isNew)=>{form={k,x:structuredClone(x),isNew};show()};
+// Verklein foto's in de browser, zodat de Green er geen werk aan heeft.
+const shrink=async f=>{const b=await createImageBitmap(f),s=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));const r=await P.hass.fetchWithAuth(FOTO,{method:'POST',body:blob});if(!r.ok)throw 0;return(await r.json()).photo};
+const finish=(j,s)=>({...j,status:s,bezigDoor:s!='bezig'?'':j.status=='bezig'?j.bezigDoor:ik(),bezigSinds:s!='bezig'?0:j.status=='bezig'?j.bezigSinds:Date.now(),af:s=='af'?(j.status=='af'&&j.af||Date.now()):0});
+
+const DO={
+ new(d){const h=location.hash;edit('jobs',{id:uid(),room:d.room||(h.startsWith('#kamer-')?h.slice(7):F.kamers.find(room)||S.rooms[0]?.id||''),titel:'',prio:1,status:'idee',min:0,wie:'',notitie:'',foto:'',af:'',mat:[]},true)},
+ job(d){edit('jobs',S.jobs.find(j=>j.id==d.id))},
+ room(d){edit('rooms',room(d.id))},
+ async begin(d){const j=S.jobs.find(x=>x.id==d.id);if(await save('jobs',finish(j,'bezig')))toast(tx('Begonnen: {t}',{t:j.titel}),()=>save('jobs',j))},
+ async done(d){const j=S.jobs.find(x=>x.id==d.id);if(await save('jobs',finish(j,open(j)?'af':'klaar'))&&open(j))toast(tx('Af: {t}',{t:j.titel}),()=>save('jobs',j))},
+ mat(d){const j=structuredClone(S.jobs.find(x=>x.id==d.id)),m=j.mat.find(x=>x.id==d.m);m.ok=!m.ok;const all=j.mat.every(x=>x.ok);
+  if(all&&j.status=='materiaal'){j.status='klaar';toast(tx('Alles in huis. {t} is klaar om te doen.',{t:j.titel}))}else if(!all&&j.status=='klaar')j.status='materiaal';save('jobs',j)},
+ matadd(){$('#mats').insertAdjacentHTML('beforeend',matRow({id:uid(),t:'',ok:false}));$('#mats').lastChild.querySelector('input').focus()},
+ matx(d,b){b.closest('.mat').remove()},
+ close(){dlg.close()},
+ async del(){const{k,x}=form;const old=S[k].find(y=>y.id==x.id);dlg.close();if(!await drop(k,x.id))return;toast(tx('Verwijderd: {t}',{t:old.titel||old.naam}),()=>save(k,old))},
+ undo(){hush();undo?.()},hush(){hush()},
+ taal(d){keuze=d.v;zetTaal();saveK();draw()},
+ menu(){P.toggleMenu()},
+ ruimtes(){P.navigate('/config/areas/dashboard')},
+ thema(d){K=THEMA.find(t=>t[0]==d.v).slice(1);saveK();draw()},
+ meer(){F.meer=!F.meer;saveF();draw()},
+ alleDev(){F.alleDev=!F.alleDev;saveF();draw()},
+ alle(){F.alle=!F.alle;saveF();draw()},
+ wis(){F={...F,toon:'open',kamers:[],wie:'',tijd:0,prio:-1,zoek:''};saveF();draw()},
+ async copy(){const t=S.jobs.filter(open).flatMap(j=>j.mat.filter(m=>!m.ok).map(m=>`- ${m.t} (${j.titel})`)).join('\n');try{await kopieer(t);toast(tx('Lijst gekopieerd.'))}catch{toast(tx('Kopiëren mag niet in deze browser.'))}},
+ async mute(d){const uit=!S.mute.includes(d.id);S.mute=uit?[...S.mute,d.id]:S.mute.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/mute_device',device_id:d.id,muted:uit}))}catch(e){fail(e)}},
+ devjob(d){const v=S.ha.dev.find(x=>x.id==d.id),p=issue(v);edit('jobs',{id:uid(),room:room(v.area)?.id||'',titel:v.naam+': '+p[1],prio:1,status:'idee',min:15,wie:'',notitie:'',foto:'',af:'',dev:v.id,mat:p[2]=='bat'?[{id:uid(),t:tx('Batterij voor {t}',{t:v.naam}),ok:false}]:[]},true)}};
+dlg.addEventListener('change',e=>{if(e.target.id=='room')$('#devl').innerHTML=devKeuze(e.target.value,'')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)location.hash=d.go;else if(d.f){F[d.f]=d.f=='kamers'?(!d.v?[]:F.kamers.includes(d.v)?F.kamers.filter(x=>x!=d.v):[...F.kamers,d.v]):d.f=='tijd'||d.f=='prio'?+d.v:d.v;saveF();draw()}else if(d.do)DO[d.do](d,b)});
+document.addEventListener('input',e=>{if(e.target.id=='zoek'){F.zoek=e.target.value;draw()}
+ const kn=e.target.dataset.k;if(kn!=null){K=K.map((c,x)=>x==kn?e.target.value:c);saveK();document.querySelectorAll('.thema button').forEach(b=>b.setAttribute('aria-pressed',THEMA.find(t=>t[0]==b.dataset.v).slice(1).join()==K.join()))}});
+dlg.addEventListener('close',()=>form=null);
+dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=read();
+ if(f.k=='jobs'){x.mat=x.mat.filter(m=>m.t);if(f.isNew){x.door=ik();x.gemaakt=Date.now()}const old=f.isNew?null:f.x;
+  if(x.status=='idee'&&f.isNew&&x.mat.some(m=>!m.ok))x.status='materiaal';
+  x=finish({...x,status:old?.status,af:old?.af},x.status);
+  const file=$('#foto').files[0];
+  if(file){const b=dlg.querySelector('form .act .main');b.disabled=true;b.textContent=tx('Foto opslaan…');try{x.foto=await shrink(file)}catch{b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}}
+ dlg.close();save(f.k,x,true)});
+let terug=0;
+addEventListener('hashchange',e=>{const was=new URL(e.oldURL).hash.startsWith('#kamer-'),nu=location.hash.startsWith('#kamer-');if(nu&&!was)terug=scrollY;draw();if(nu)$('.x')?.focus({preventScroll:true});else scrollTo(0,was&&location.hash=='#huis'?terug:0)});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!dlg.open&&$('.ov'))location.hash='huis'});
+app.addEventListener('click',e=>{if(e.target.matches('[data-ov]'))location.hash='huis'});
+const melding=(a,b)=>app.innerHTML=`<div class="w"><div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`;
+// Aangeroepen door panel.js.
+window.haStart=async p=>{P=p;await haalK();zetTaal();kleur();window.haData()};
+window.haData=()=>{if(!P)return;if(P.error&&!P.data)return melding('HA Area Tasks is niet bereikbaar','Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.');data=P.data;bouw()};
+// Home Assistant meldt elke verandering in huis; hooguit eens per 2 seconden kijken of er voor dit scherm iets anders is.
+window.haUpdate=()=>{if(P&&!wacht)wacht=setTimeout(()=>{wacht=0;const t=taal;zetTaal();bouw();if(t!=taal||nauw!=P.narrow){nauw=P.narrow;draw()}},2000)};
+let nauw;
+}
+</script>
+</body>
+</html>

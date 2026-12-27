@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Adds an overview of household tasks per area to the sidebar.",
+        "data": {
+          "sidebar_title": "Name in the sidebar"
+        },
+        "data_description": {
+          "sidebar_title": "You can change this later in the options."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HA Area Tasks",
+        "data": {
+          "sidebar_title": "Name in the sidebar"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Open area tasks",
+        "unit_of_measurement": "tasks"
+      },
+      "active_tasks": {
+        "name": "Area tasks in progress",
+        "unit_of_measurement": "tasks"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# HA Area Tasks
+
+Household tasks per Home Assistant area, for everyone in the house. The panel in the sidebar shows all tasks in one overview, with filters.
+
+- Areas, icons, people and devices come straight from Home Assistant.
+- Every task shows who created it and when, and who is working on it right now. This follows from the Home Assistant login.
+- Changes appear immediately on every open screen.
+- Shopping list with the materials for all tasks.
+- Photos, notes, priority and time per task. Paint colour, floor and bulbs per area.
+- Devices with a low battery, or unreachable for more than a day, can be turned into a task.
+- Dutch and English. Language and background colours are set per user.
+- Sensors for the number of open tasks and tasks in progress.
+
+HA Area Tasks reads your devices but never switches anything.
+
+## Installation
+
+Requires Home Assistant 2026.12 or newer.
+
+**HACS:** add this repository as a custom repository (type: integration), download it and restart Home Assistant.
+
+**Manual:** copy `custom_components/ha_area_tasks` to the `custom_components` folder in your configuration folder and restart Home Assistant.
+
+Then go to Settings > Devices & services > Add integration > **HA Area Tasks**.
+
+## Data
+
+Tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
+
+Every user who can log in to Home Assistant can see and change all tasks.

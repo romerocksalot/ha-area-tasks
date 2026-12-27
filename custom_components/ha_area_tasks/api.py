@@ -1,0 +1,215 @@
+"""WebSocket commands and the photo endpoint used by the panel."""
+
+from __future__ import annotations
+
+from http import HTTPStatus
+import re
+from typing import Any
+import uuid
+
+from aiohttp import web
+import voluptuous as vol
+
+from homeassistant.components import websocket_api
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
+
+from .const import DOMAIN, MAX_PHOTO_BYTES, PHOTO_URL, STATUSES
+from .store import ConflictError, TaskStore
+
+PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg")
+ID = vol.All(cv.string, vol.Match(r"^[A-Za-z0-9_-]{1,64}$"))
+
+
+def text(limit: int) -> vol.All:
+    """Return a validator for text up to a length."""
+    return vol.All(cv.string, vol.Length(max=limit))
+
+
+TASK = vol.Schema(
+    {
+        vol.Required("id"): ID,
+        vol.Required("title"): vol.All(cv.string, vol.Length(min=1, max=200)),
+        vol.Optional("area_id", default=None): vol.Any(None, text(255)),
+        vol.Optional("device_id", default=None): vol.Any(None, text(255)),
+        vol.Optional("priority", default=1): vol.All(int, vol.Range(min=0, max=2)),
+        vol.Required("status"): vol.In(STATUSES),
+        vol.Optional("minutes", default=0): vol.All(int, vol.Range(min=0, max=10000)),
+        vol.Optional("assignee", default=""): text(200),
+        vol.Optional("note", default=""): text(5000),
+        vol.Optional("photo", default=None): vol.Any(
+            None, vol.All(cv.string, vol.Match(r"^[0-9a-f]{32}\.jpg$"))
+        ),
+        vol.Optional("materials", default=list): vol.All(
+            [
+                {
+                    vol.Required("id"): ID,
+                    vol.Required("name"): text(200),
+                    vol.Optional("have", default=False): bool,
+                }
+            ],
+            vol.Length(max=100),
+        ),
+        vol.Optional("rev", default=0): int,
+    },
+    extra=vol.REMOVE_EXTRA,
+)
+AREA = vol.Schema(
+    {
+        vol.Optional("color", default=""): vol.Any("", vol.Match(r"^#[0-9a-fA-F]{6}$")),
+        vol.Optional("paint", default=""): text(500),
+        vol.Optional("size", default=""): text(500),
+        vol.Optional("floor", default=""): text(500),
+        vol.Optional("bulbs", default=""): text(500),
+        vol.Optional("note", default=""): text(5000),
+    },
+    extra=vol.REMOVE_EXTRA,
+)
+
+
+def get_store(hass: HomeAssistant) -> TaskStore | None:
+    """Return the store, or None while the integration is not loaded."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    return entries[0].runtime_data if entries else None
+
+
+def user_name(hass: HomeAssistant, connection: websocket_api.ActiveConnection) -> str:
+    """Return the person name of the logged-in user, or else the user name."""
+    for state in hass.states.async_all("person"):
+        if state.attributes.get("user_id") == connection.user.id:
+            return state.name
+    return connection.user.name or "?"
+
+
+@callback
+def async_register(hass: HomeAssistant) -> None:
+    """Register all commands and views."""
+    for command in (ws_subscribe, ws_save_task, ws_delete_task, ws_save_area, ws_mute):
+        websocket_api.async_register_command(hass, command)
+    hass.http.register_view(PhotoUploadView)
+    hass.http.register_view(PhotoView)
+
+
+@callback
+def _store_or_error(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> TaskStore | None:
+    if (store := get_store(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "HA Area Tasks is not loaded")
+    return store
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe"})
+@callback
+def ws_subscribe(hass, connection, msg) -> None:
+    """Send the full state now and after every change."""
+    if (store := _store_or_error(hass, connection, msg)) is None:
+        return
+
+    @callback
+    def send() -> None:
+        connection.send_event(msg["id"], store.as_dict())
+
+    connection.subscriptions[msg["id"]] = store.async_listen(send)
+    connection.send_result(msg["id"])
+    send()
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/save_task", vol.Required("task"): TASK}
+)
+@websocket_api.async_response
+async def ws_save_task(hass, connection, msg) -> None:
+    """Create or change a task."""
+    if store := _store_or_error(hass, connection, msg):
+        try:
+            task = await store.async_save_task(
+                dict(msg["task"]), user_name(hass, connection)
+            )
+        except ConflictError as err:
+            connection.send_error(msg["id"], "conflict", str(err))
+        else:
+            connection.send_result(msg["id"], task)
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/delete_task", vol.Required("task_id"): ID}
+)
+@websocket_api.async_response
+async def ws_delete_task(hass, connection, msg) -> None:
+    """Delete a task."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_delete_task(msg["task_id"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_area",
+        vol.Required("area_id"): text(255),
+        vol.Required("details"): AREA,
+    }
+)
+@websocket_api.async_response
+async def ws_save_area(hass, connection, msg) -> None:
+    """Save the details of an area."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_save_area(msg["area_id"], msg["details"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/mute_device",
+        vol.Required("device_id"): text(255),
+        vol.Required("muted"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_mute(hass, connection, msg) -> None:
+    """Turn alerts for a device off or on."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_mute(msg["device_id"], msg["muted"])
+        connection.send_result(msg["id"])
+
+
+class PhotoUploadView(HomeAssistantView):
+    """Receive a photo as a JPEG body."""
+
+    url = PHOTO_URL
+    name = "api:ha_area_tasks:photo_upload"
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Store the photo and return its name."""
+        hass: HomeAssistant = request.app["hass"]
+        if (store := get_store(hass)) is None:
+            return self.json_message("Not loaded", HTTPStatus.SERVICE_UNAVAILABLE)
+        if (request.content_length or 0) > MAX_PHOTO_BYTES:
+            return self.json_message("Too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        data = await request.read()
+        if len(data) > MAX_PHOTO_BYTES or data[:3] != b"\xff\xd8\xff":
+            return self.json_message("Only JPEG up to 8 MB", HTTPStatus.BAD_REQUEST)
+        name = f"{uuid.uuid4().hex}.jpg"
+        await hass.async_add_executor_job((store.photo_dir / name).write_bytes, data)
+        return self.json({"photo": name})
+
+
+class PhotoView(HomeAssistantView):
+    """Serve a photo to logged-in users only."""
+
+    url = PHOTO_URL + "/{name}"
+    name = "api:ha_area_tasks:photo"
+
+    async def get(self, request: web.Request, name: str) -> web.StreamResponse:
+        """Return the photo."""
+        hass: HomeAssistant = request.app["hass"]
+        store = get_store(hass)
+        if store is None or not PHOTO_NAME.fullmatch(name):
+            return web.Response(status=HTTPStatus.NOT_FOUND)
+        path = store.photo_dir / name
+        if not await hass.async_add_executor_job(path.is_file):
+            return web.Response(status=HTTPStatus.NOT_FOUND)
+        return web.FileResponse(
+            path, headers={"Cache-Control": "private, max-age=604800"}
+        )

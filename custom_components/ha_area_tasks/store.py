@@ -1,0 +1,129 @@
+"""Storage for HA Area Tasks: the single source of truth for all tasks."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+import time
+from typing import Any
+
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .const import DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS
+
+# Stamped by the server. Values sent by a client are ignored.
+STAMPS = (
+    "created_by",
+    "created_at",
+    "started_by",
+    "started_at",
+    "completed_by",
+    "completed_at",
+)
+
+
+class ConflictError(HomeAssistantError):
+    """The task was changed by someone else in the meantime."""
+
+
+class TaskStore:
+    """Keep tasks, area details and muted devices."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Initialize the store."""
+        self.hass = hass
+        self.photo_dir = Path(hass.config.path(DOMAIN, "photos"))
+        self._store: Store[dict[str, Any]] = Store(hass, 1, DOMAIN)
+        self._listeners: set[Callable[[], None]] = set()
+        # Deleted tasks, kept until restart so that an undo restores the stamps.
+        self._deleted: dict[str, dict[str, Any]] = {}
+        self.tasks: dict[str, dict[str, Any]] = {}
+        self.areas: dict[str, dict[str, Any]] = {}
+        self.muted: list[str] = []
+
+    async def async_load(self) -> None:
+        """Load everything from disk."""
+        if data := await self._store.async_load():
+            self.tasks = {task["id"]: task for task in data["tasks"]}
+            self.areas = data["areas"]
+            self.muted = data["muted"]
+        used = {task["photo"] for task in self.tasks.values() if task["photo"]}
+        await self.hass.async_add_executor_job(self._clean_photos, used)
+
+    def _clean_photos(self, used: set[str]) -> None:
+        """Create the photo folder and remove photos unused for over a day."""
+        self.photo_dir.mkdir(parents=True, exist_ok=True)
+        for file in self.photo_dir.glob("*.jpg"):
+            if file.name not in used and time.time() - file.stat().st_mtime > 86400:
+                file.unlink()
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the full state."""
+        return {
+            "tasks": list(self.tasks.values()),
+            "areas": self.areas,
+            "muted": self.muted,
+        }
+
+    @callback
+    def async_listen(self, listener: Callable[[], None]) -> Callable[[], None]:
+        """Call listener after every change; returns a function to stop."""
+        self._listeners.add(listener)
+        return lambda: self._listeners.discard(listener)
+
+    async def _changed(self) -> None:
+        for listener in list(self._listeners):
+            listener()
+        await self._store.async_save(self.as_dict())
+
+    async def async_save_task(self, task: dict[str, Any], user: str) -> dict[str, Any]:
+        """Create or change a task, and stamp who did what and when."""
+        now = dt_util.utcnow().isoformat()
+        rev = task.pop("rev", 0)
+        old = self.tasks.get(task["id"])
+        if old and old["rev"] != rev:
+            raise ConflictError("Task was changed by someone else")
+        # An undone delete comes back with its original stamps.
+        base = old or self._deleted.pop(task["id"], None)
+        if base:
+            stamps = {key: base[key] for key in STAMPS}
+        else:
+            stamps = dict.fromkeys(STAMPS)
+            stamps.update(created_by=user, created_at=now)
+
+        status, before = task["status"], base["status"] if base else None
+        if status != before:
+            if status == STATUS_DONE:
+                stamps.update(completed_by=user, completed_at=now)
+            else:
+                stamps.update(completed_by=None, completed_at=None)
+                if status != STATUS_IN_PROGRESS:
+                    stamps.update(started_by=None, started_at=None)
+                elif before != STATUS_DONE or not stamps["started_by"]:
+                    stamps.update(started_by=user, started_at=now)
+
+        new = {**task, **stamps, "rev": (base["rev"] if base else 0) + 1}
+        self.tasks[new["id"]] = new
+        await self._changed()
+        return new
+
+    async def async_delete_task(self, task_id: str) -> None:
+        """Delete a task."""
+        if task := self.tasks.pop(task_id, None):
+            self._deleted[task_id] = task
+            await self._changed()
+
+    async def async_save_area(self, area_id: str, details: dict[str, Any]) -> None:
+        """Save paint, floor and other details of an area."""
+        self.areas[area_id] = details
+        await self._changed()
+
+    async def async_mute(self, device_id: str, muted: bool) -> None:
+        """Turn alerts for a device off or on."""
+        self.muted = [item for item in self.muted if item != device_id]
+        if muted:
+            self.muted.append(device_id)
+        await self._changed()

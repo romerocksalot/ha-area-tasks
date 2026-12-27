@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Voegt een overzicht van klussen per ruimte toe aan het zijmenu.",
+        "data": {
+          "sidebar_title": "Naam in het zijmenu"
+        },
+        "data_description": {
+          "sidebar_title": "Je kunt dit later aanpassen bij de opties."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HA Area Tasks",
+        "data": {
+          "sidebar_title": "Naam in het zijmenu"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Open klussen",
+        "unit_of_measurement": "klussen"
+      },
+      "active_tasks": {
+        "name": "Klussen bezig",
+        "unit_of_measurement": "klussen"
+      }
+    }
+  }
+}
