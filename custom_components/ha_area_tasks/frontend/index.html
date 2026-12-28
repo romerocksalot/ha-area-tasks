@@ -16,7 +16,7 @@ h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:700;letter-sp
 h2{font-size:22px;line-height:1.15;font-weight:700}h3{font-size:17px;font-weight:500}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:42px;border:0;border-radius:21px;padding:8px 17px;font-size:16px;font-weight:500;background:linear-gradient(#ffffff38,#ffffff17);box-shadow:inset 0 1px 0 #ffffff70,inset 0 0 0 1px #ffffff1c,0 4px 10px #0003;-webkit-tap-highlight-color:transparent}
-button{text-transform:capitalize}.open,.naam,.meer em,[data-f=kamers],[data-f=wie],[data-f=zoek],[data-id=room],[data-id=wie],[data-id=dev]{text-transform:none}
+button{text-transform:capitalize}.open,.naam,.meer em,[data-f=kamers],[data-f=wie],[data-f=zoek],[data-id=room],[data-id=wie]{text-transform:none}
 button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .w{max-width:620px;margin:auto;padding:0 18px 20px}
@@ -29,7 +29,7 @@ button:active{transform:scale(.97)}
 .actief{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}.actief button{font-size:15px;padding-inline:14px}.actief .chip::after{content:"×";margin-inline-start:7px;font-size:18px;line-height:0;opacity:.75}
 .p>ul+div:empty{display:none}.strook+.p,.actief+.p{margin-top:8px}
 .vel{display:flex;flex-direction:column}.vel .pop{min-height:0;width:100%;margin:auto auto 0;padding-bottom:0}.vel .p{margin-top:10px}
-.voet{position:sticky;bottom:0;display:flex;gap:10px;margin:14px -18px 0;padding:12px 18px max(16px,env(safe-area-inset-bottom));background:var(--bg)}.voet .main{flex:1;min-height:50px;border-radius:25px}.voet button{min-height:50px;border-radius:25px}
+.voet{position:sticky;bottom:0;display:flex;gap:10px;margin:14px -18px 0;padding:12px 18px 16px;background:var(--bg)}.voet .main{flex:1;min-height:50px;border-radius:25px}.voet button{min-height:50px;border-radius:25px}
 .thema{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}.thema button{height:92px;border-radius:20px;display:flex;align-items:end;padding:10px 12px;font-size:15px;font-weight:600;color:#fff}.thema button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 6px 14px #0005}
 .kleur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.kleur input{height:56px}.held svg{display:block;height:150px;margin:0 auto 8px;filter:drop-shadow(0 14px 14px #0006)}
 .p{background:var(--glass);box-shadow:var(--edge);border-radius:28px;-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);margin-top:14px;overflow:hidden}
@@ -57,8 +57,7 @@ li+li{border-top:1px solid var(--line)}
 .job .open:active{transform:none}
 .job b,.dev b{font-size:17px;font-weight:550;display:block;line-height:1.25}
 .job small,.sub{color:var(--sub);font-size:15px}
-.job img{width:48px;height:48px;object-fit:cover;border-radius:13px;flex:none}
-.job .mk{display:block;font-size:14px;opacity:.85}.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
+.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
 .tick{flex:none;width:44px;min-height:44px;padding:0;background:none;box-shadow:none;display:grid;place-items:center;margin-inline-start:-8px}
 .tick i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0003;box-shadow:inset 0 0 0 2px #ffffffa6,inset 0 3px 5px #0004}
 .tick[aria-checked=true] i{background:linear-gradient(#fff,#e3e8ee);box-shadow:0 3px 8px #0005}
@@ -83,11 +82,11 @@ dialog{width:min(560px,100%);max-width:100%;max-height:100dvh;border:1.5px solid
 dialog::backdrop{background:#000000b0}
 .lim{display:flex;align-items:center;gap:12px}.lim label{flex:1;gap:0}.lim input{width:84px;text-align:end;flex:none}.lim input:disabled{opacity:.45}.een{width:38px;color:var(--sub);font-size:15px}
 .sw{flex:none;width:52px;min-height:32px;height:32px;border-radius:16px;padding:3px;background:#0005;box-shadow:inset 0 0 0 1px #ffffff4d}.sw i{display:block;width:26px;height:26px;border-radius:50%;background:#ffffffb0;transition:transform .15s}.sw[aria-checked=true]{background:#ffffffd9}.sw[aria-checked=true] i{background:var(--deep);transform:translateX(20px)}
-form{padding:22px 18px 0;display:grid;gap:14px}form h2{padding-inline:4px}form>label,form>.sub{padding-inline:4px}dialog .p{margin:0;-webkit-backdrop-filter:none;backdrop-filter:none}dialog .p h3{margin-bottom:10px}.velden{display:grid;gap:14px}#devl:has(>input){display:none}#devl:has(>input)+*{border:0}dialog .p:not(:has(h3,label)){display:none}#devl{padding:0;margin:0}#devl>*{margin-inline-start:18px;padding-block:14px;padding-inline-end:18px}
+form{padding:22px 18px 0;display:grid;gap:14px}form h2{padding-inline:4px}form>label,form>.sub{padding-inline:4px}dialog .p{margin:0;-webkit-backdrop-filter:none;backdrop-filter:none}dialog .p h3{margin-bottom:10px}.velden{display:grid;gap:14px}
 label,fieldset{display:grid;gap:6px;font-weight:500;border:0;padding:0;margin:0}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .mat{display:flex;gap:6px;align-items:center;margin-bottom:6px}
-.act{position:sticky;bottom:0;z-index:1;display:flex;gap:8px;margin:0 -18px;padding:12px 18px max(16px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.act button{min-height:50px;border-radius:25px}.act .main{flex:1}.del{color:var(--red)}
+.act{position:sticky;bottom:0;z-index:1;display:flex;gap:8px;margin:0 -18px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line)}.act button{min-height:50px;border-radius:25px}.act .main{flex:1}.del{color:var(--red)}
 input[type=color]{padding:5px}input[type=date]{-webkit-appearance:none;appearance:none;text-align:start}input::-webkit-date-and-time-value{text-align:start;margin:0}.veld{display:grid;gap:6px;align-content:start}.g>label{align-content:start}.datum{display:flex;gap:6px;align-items:center}.datum input{flex:0 1 210px;padding-inline:14px 8px}.wd{flex:none;width:38px;min-height:38px;padding:0;font-size:22px;font-weight:400;line-height:1}
 form img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:18px;margin-bottom:12px}
 #toast:popover-open{position:fixed;inset:auto 16px 16px;margin:auto;border:0;width:fit-content;max-width:calc(100% - 32px);background:#fff;color:var(--deep);border-radius:28px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;min-height:54px;box-shadow:0 10px 30px #0008}
@@ -237,8 +236,6 @@ const TALEN={en:{
  "Klus bewerken": "Edit task",
  "Wat moet er gebeuren?": "What needs doing?",
  "Status": "Status",
- "Slim apparaat": "Smart device",
- "Geen": "None",
  "Materiaal toevoegen": "Add material",
  "Foto van de klus": "Photo of the task",
  "Andere foto": "Replace photo",
@@ -309,9 +306,6 @@ const TALEN={en:{
  "Alles in orde.": "Everything is fine.",
  "Verberg apparaten zonder meldingen": "Hide muted devices",
  "Meldingen uit ({n})": "Muted devices ({n})",
- "Tonen in": "Show in",
- "Overzicht": "Overview",
- "Alleen instellingen": "Settings only",
  "Meldingen van apparaten": "Device alerts",
  "{n} aan": "{n} on",
  "Foto toevoegen": "Add photo",
@@ -462,8 +456,7 @@ const toast=(t,u)=>{clearTimeout(timer);undo=u;$('#toast').innerHTML=`<span>${es
 
 const row=(j,where=true)=>{const r=room(j.room),need=j.mat.filter(m=>!m.ok).length;
  return`<li class="job ${open(j)?'':'done'}"><button class="tick" role="checkbox" aria-checked="${!open(j)}" aria-label="${esc(tx('{t} afvinken',{t:j.titel}))}" data-do="done" data-id="${esc(j.id)}"><i></i></button>
- <button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${[where&&r?`${esc(r.naam)}`:'',open(j)&&j.prio==2?`<span class="hot">${tx('Urgent')}</span>`:'',deadline(j),j.status=='bezig'?`<span class="nu">${esc(j.bezigDoor?tx('Bezig: {t}, sinds {d}',{t:j.bezigDoor,d:tijdstip(j.bezigSinds)}):tx('Mee bezig'))}</span>`:open(j)?(j.status=='materiaal'&&need?tx(need==1?tx('nog 1 ding kopen'):tx('nog {n} dingen kopen'),{n:need}):tx(STATUS[j.status])):j.af?tx('Af op {d}',{d:datum(j.af)}):tx('Af'),esc(wieNaam(j.wie)),esc(S.ha.dev.find(d=>d.id==j.dev)?.naam)].filter(Boolean).join(' · ')}</small>${maker(j)?`<small class="mk">${esc(maker(j))}</small>`:''}</button>${j.status=='klaar'?`<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx('{t} starten',{t:j.titel}))}">${tx('Start')}</button>`:''}
- ${j.foto?`<img ${foto(j.foto)} alt="">`:''}</li>`};
+ <button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${[where&&r?`${esc(r.naam)}`:'',open(j)&&j.prio==2?`<span class="hot">${tx('Urgent')}</span>`:'',deadline(j),j.status=='bezig'?`<span class="nu">${esc(j.bezigDoor?tx('Bezig: {t}, sinds {d}',{t:j.bezigDoor,d:tijdstip(j.bezigSinds)}):tx('Mee bezig'))}</span>`:open(j)?(j.status=='materiaal'&&need?tx(need==1?tx('nog 1 ding kopen'):tx('nog {n} dingen kopen'),{n:need}):tx(STATUS[j.status])):j.af?tx('Af op {d}',{d:datum(j.af)}):tx('Af'),esc(wieNaam(j.wie))].filter(Boolean).join(' · ')}</small></button>${j.status=='klaar'?`<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx('{t} starten',{t:j.titel}))}">${tx('Start')}</button>`:''}</li>`};
 const devRow=d=>{const p=issue(d),fout=issues(d),j=S.jobs.find(x=>x.dev==d.id&&open(x));
  const stil=S.mute.includes(d.id);
  return`<li class="dev"><div><b>${esc(d.naam)}</b><small class="sub">${[...fout.map(p=>`<span class="hot">${p[0]}</span>`),!stil&&!p&&d.uit&&tx('nu niet bereikbaar'),stil&&tx(d.uit?tx('Uit of niet bereikbaar, meldingen uit'):tx('meldingen uit')),esc(S.rooms.find(x=>x.area&&x.area==d.area)?.naam||tx('Zonder ruimte')),esc(d.merk),!d.weg&&d.t!=null&&!['koud','warm'].includes(p?.[2])&&num(d.t)+' '+esc(d.eenheid),!d.weg&&d.rv!=null&&!fout.some(p=>p[2]=='rv')&&tx('{n}% vocht',{n:d.rv}),d.bat!=null&&!fout.some(p=>p[2]=='bat')&&tx('batterij {n}%',{n:d.bat})].filter(Boolean).join(' · ')}</small></div>${j?`<button data-do="job" data-id="${esc(j.id)}">${tx('Klus staat open')}</button>`:p?`<button data-do="devjob" data-id="${esc(d.id)}">${tx('Maak klus')}</button>`:''}${p||stil?`<button data-do="mute" data-id="${esc(d.id)}">${stil?tx('Weer melden'):tx('Niet melden')}</button>`:''}</li>`};
@@ -549,9 +542,6 @@ const draw=()=>{
 const knoppen=(id,o,v)=>o.map(([a,b])=>`<button type="button" class="chip" data-do="kies" data-id="${id}" data-v="${esc(a)}" aria-pressed="${String(a)==String(v)}">${esc(b)}</button>`).join('');
 const keus=(id,t,o,v)=>`<div role="group" aria-label="${t}"><h3>${t}</h3><input type="hidden" id="${id}" value="${esc(v)}"><div class="chips">${knoppen(id,o,v)}</div></div>`;
 const matRow=m=>`<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok?1:''}"><input value="${esc(m.t)}" aria-label="${tx('Materiaal')}" placeholder="${tx('Bijv. afplaktape')}"><button type="button" data-do="matx">${tx('Weg')}</button></div>`;
-// Alleen apparaten in de gekozen ruimte, anders wordt de lijst te lang.
-const devKeuze=(kamer,nu,alle)=>{const l=S.ha.dev.filter(d=>d.id==nu||d.area&&d.area==kamer).sort((a,b)=>(b.id==nu)-(a.id==nu)),n=alle||l.length<8?l.length:6;
- return l.length?keus('dev',tx('Slim apparaat'),[['',tx('Geen')],...l.slice(0,n).map(d=>[d.id,d.naam])],nu||'').replace(/<\/div><\/div>$/,n<l.length?`<button type="button" data-do="devmeer">${tx('Nog {n}…',{n:l.length-n})}</button></div></div>`:'</div></div>'):'<input type="hidden" id="dev" value="">'};
 const fotoVak=(x,url)=>`<h3>${tx('Foto')}</h3>${url||x.foto?`<img ${url?`src="${url}"`:foto(x.foto)} alt="${tx('Foto van de klus')}">`:''}<div class="chips"><button type="button" data-do="fotokies">${url||x.foto?tx('Andere foto'):tx('Foto toevoegen')}</button>${url||x.foto?`<button type="button" class="del" data-do="fotoweg">${tx('Foto verwijderen')}</button>`:''}</div>`;
 const show=()=>{const{k,x}=form,isNew=form.isNew;
  dlg.innerHTML=k=='jobs'?`<form><h2 id="dt">${isNew?tx('Nieuwe klus'):tx('Klus bewerken')}</h2>
@@ -564,8 +554,6 @@ const show=()=>{const{k,x}=form,isNew=form.isNew;
  <div class="p"><div><h3>${tx('Materiaal')}</h3><div id="mats">${x.mat.map(matRow).join('')}</div><button type="button" data-do="matadd">${tx('Materiaal toevoegen')}</button></div>
  <div><h3><label for="notitie">${tx('Notitie')}</label></h3><textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></div>
  <div><div id="fotos">${fotoVak(x)}</div><input id="foto" type="file" accept="image/*" hidden></div></div>
- <div class="p"><div id="devl">${devKeuze(x.room,x.dev)}</div>
- ${beheer()?keus('plek',tx('Tonen in'),[['',tx('Overzicht')],['1',tx('Alleen instellingen')]],x.ha?'1':''):''}</div>
  ${isNew?'':`<p class="sub">${esc(maker(x)||tx('Niet bekend wie deze klus heeft aangemaakt.'))}</p>`}
  <div class="act">${isNew?'':`<button type="button" class="del" data-do="del">${tx('Verwijderen')}</button>`}<button type="button" data-do="close">${tx('Annuleren')}</button><button class="main">${tx('Opslaan')}</button></div></form>`
  :`<form><h2 id="dt">${esc(x.naam)}</h2><p class="sub">${tx('Naam en icoon komen uit Home Assistant.')}</p>
@@ -576,8 +564,6 @@ const show=()=>{const{k,x}=form,isNew=form.isNew;
 const read=()=>{const x={...form.x},v=i=>dlg.querySelector('#'+i).value.trim();
  (form.k=='jobs'?['titel','room','wie','status','due','notitie']:['kleur','verf','afm','vloer','lamp','notitie']).forEach(i=>x[i]=v(i));
  (form.k=='jobs'?['prio']:[]).forEach(i=>x[i]=+v(i));
- if(dlg.querySelector('#plek'))x.ha=!!v('plek');
- if(dlg.querySelector('#dev'))x.dev=v('dev');
  if(form.k=='jobs')x.mat=[...dlg.querySelectorAll('.mat')].map(e=>({id:e.dataset.m,t:e.querySelector('input').value.trim(),ok:!!e.dataset.ok}));
  return x};
 const edit=(k,x,isNew)=>{form={k,x:structuredClone(x),isNew};show()};
@@ -596,8 +582,7 @@ const DO={
  mat(d){const j=structuredClone(S.jobs.find(x=>x.id==d.id)),m=j.mat.find(x=>x.id==d.m);m.ok=!m.ok;const all=j.mat.every(x=>x.ok);
   if(all&&j.status=='materiaal'){j.status='klaar';toast(tx('Alles in huis. {t} is klaar om te doen.',{t:j.titel}))}else if(!all&&j.status=='klaar')j.status='materiaal';save('jobs',j)},
  matadd(){$('#mats').insertAdjacentHTML('beforeend',matRow({id:uid(),t:'',ok:false}));$('#mats').lastChild.querySelector('input').focus()},
- kies(d,b){$('#'+d.id).value=d.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c==b));if(d.id=='room')$('#devl').innerHTML=devKeuze(d.v,'')},
- devmeer(){$('#devl').innerHTML=devKeuze($('#room').value,$('#dev').value,true)},
+ kies(d,b){$('#'+d.id).value=d.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c==b))},
  fotokies(){$('#foto').click()},
  fotoweg(){$('#foto').value='';form.x.foto='';$('#fotos').innerHTML=fotoVak(form.x);$('[data-do=fotokies]').focus()},
  matx(d,b){b.closest('.mat').remove()},
