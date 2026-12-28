@@ -4,7 +4,7 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 
 [![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=romerocksalot&repository=ha-area-tasks&category=integration)
 
-![Overview with overdue tasks, tasks in progress and tasks per area](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/overview.jpg)
+![Overview with all tasks per area and filters at the top](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/overview.jpg)
 
 ## Features
 
