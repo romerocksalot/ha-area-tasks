@@ -15,7 +15,14 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 
-from .const import DEFAULT_LIMITS, DOMAIN, MAX_PHOTO_BYTES, PHOTO_URL, STATUSES
+from .const import (
+    DEFAULT_LIMITS,
+    DOMAIN,
+    MAX_PHOTO_BYTES,
+    PHOTO_URL,
+    STATUSES,
+    TOGETHER,
+)
 from .store import ConflictError, TaskStore
 
 PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg")
@@ -53,7 +60,7 @@ TASK = vol.Schema(
             ],
             vol.Length(max=100),
         ),
-        # A task about Home Assistant itself; shown in the settings, not the overview.
+        # A task about Home Assistant itself; shown to admins, not in the overview.
         vol.Optional("settings_only", default=False): bool,
         vol.Optional("rev", default=0): int,
     },
@@ -86,6 +93,16 @@ def user_name(hass: HomeAssistant, connection: websocket_api.ActiveConnection) -
     return connection.user.name or "?"
 
 
+async def is_admin_name(hass: HomeAssistant, name: str) -> bool:
+    """Return whether a person with this name is linked to an admin user."""
+    for state in hass.states.async_all("person"):
+        if state.name == name and (user_id := state.attributes.get("user_id")):
+            user = await hass.auth.async_get_user(user_id)
+            if user and user.is_admin:
+                return True
+    return False
+
+
 @callback
 def async_register(hass: HomeAssistant) -> None:
     """Register all commands and views."""
@@ -96,6 +113,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_save_area,
         ws_mute,
         ws_save_limit,
+        ws_hide_person,
     ):
         websocket_api.async_register_command(hass, command)
     hass.http.register_view(PhotoUploadView)
@@ -134,6 +152,18 @@ def ws_subscribe(hass, connection, msg) -> None:
 async def ws_save_task(hass, connection, msg) -> None:
     """Create or change a task."""
     if store := _store_or_error(hass, connection, msg):
+        new, old = msg["task"], store.tasks.get(msg["task"]["id"])
+        # Only admins see these tasks. An older assignment does not block other changes.
+        if (
+            new["settings_only"]
+            and new["assignee"] not in ("", TOGETHER)
+            and not (
+                old and old["settings_only"] and old["assignee"] == new["assignee"]
+            )
+            and not await is_admin_name(hass, new["assignee"])
+        ):
+            connection.send_error(msg["id"], "not_admin", "Assignee is not an admin")
+            return
         try:
             task = await store.async_save_task(
                 dict(msg["task"]), user_name(hass, connection)
@@ -203,6 +233,22 @@ async def ws_save_limit(hass, connection, msg) -> None:
         await store.async_save_limit(
             msg["kind"], {"enabled": msg["enabled"], "value": msg["value"]}
         )
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/hide_person",
+        vol.Required("person_id"): text(255),
+        vol.Required("hidden"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_hide_person(hass, connection, msg) -> None:
+    """Choose who is offered when assigning a task; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_hide_person(msg["person_id"], msg["hidden"])
         connection.send_result(msg["id"])
 
 

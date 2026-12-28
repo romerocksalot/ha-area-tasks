@@ -30,7 +30,7 @@ class ConflictError(HomeAssistantError):
 
 
 class TaskStore:
-    """Keep tasks, area details and muted devices."""
+    """Keep tasks, area details and the settings that everyone shares."""
 
     def __init__(self, hass: HomeAssistant) -> None:
         """Initialize the store."""
@@ -43,6 +43,8 @@ class TaskStore:
         self.tasks: dict[str, dict[str, Any]] = {}
         self.areas: dict[str, dict[str, Any]] = {}
         self.muted: list[str] = []
+        # Persons that are not offered when assigning a task.
+        self.hidden_people: list[str] = []
         self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
 
     async def async_load(self) -> None:
@@ -51,6 +53,7 @@ class TaskStore:
             self.tasks = {task["id"]: task for task in data["tasks"]}
             self.areas = data["areas"]
             self.muted = data["muted"]
+            self.hidden_people = data.get("hidden_people", [])
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {task["photo"] for task in self.tasks.values() if task["photo"]}
         await self.hass.async_add_executor_job(self._clean_photos, used)
@@ -68,6 +71,7 @@ class TaskStore:
             "tasks": list(self.tasks.values()),
             "areas": self.areas,
             "muted": self.muted,
+            "hidden_people": self.hidden_people,
             "limits": self.limits,
         }
 
@@ -129,6 +133,13 @@ class TaskStore:
         self.muted = [item for item in self.muted if item != device_id]
         if muted:
             self.muted.append(device_id)
+        await self._changed()
+
+    async def async_hide_person(self, person_id: str, hidden: bool) -> None:
+        """Stop or start offering a person when assigning a task."""
+        self.hidden_people = [item for item in self.hidden_people if item != person_id]
+        if hidden:
+            self.hidden_people.append(person_id)
         await self._changed()
 
     async def async_save_limit(self, kind: str, limit: dict[str, Any]) -> None:

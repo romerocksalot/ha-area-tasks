@@ -27,11 +27,11 @@ HA Area Tasks reads your devices but never switches anything.
 
 <img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="Overview and task form on a phone" width="600">
 
-### Settings, for admins only
+### Home Assistant screen, for admins only
 
-Tasks about Home Assistant itself and device alerts stay out of the household overview.
+Tasks about Home Assistant itself and device alerts stay out of the household overview. These tasks can only be assigned to admins. In the settings you choose the language, the appearance, the alert limits and who can be assigned a task.
 
-![Settings with Home Assistant tasks and devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
+![Screen with Home Assistant tasks and devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 
 ## Installation
 
@@ -49,11 +49,11 @@ Copy `custom_components/ha_area_tasks` to the `custom_components` folder in your
 
 ## Sensors
 
-The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Tasks that only show in the settings are not counted.
+The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Home Assistant tasks are not counted.
 
 ## Good to know
 
-- **Access:** every user who can log in to Home Assistant can see and change the household tasks. The panel shows its settings, and the tasks in them, to admins only. This keeps the overview tidy; it is not a security boundary.
+- **Access:** every user who can log in to Home Assistant can see and change the household tasks. The panel shows its settings and the Home Assistant tasks to admins only. This keeps the overview tidy; it is not a security boundary.
 - **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
 
 ## Questions and problems
