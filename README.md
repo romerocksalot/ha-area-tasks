@@ -15,13 +15,13 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 - **Details per task:** priority, status, person, photo and note.
 - **Details per area:** paint colour, dimensions, floor covering and light bulbs.
 - **Device alerts for admins.** Turn a low battery, an unreachable device, or a humidity, CO2 or temperature reading into a task. You set the limits.
-- **Your look.** Choose a background or follow your Home Assistant theme. In English and Dutch.
+- **Your look.** Choose the glass style with your own background, or the Home Assistant style that follows your theme, light or dark. In English and Dutch.
 
 HA Area Tasks reads your devices but never switches anything.
 
 ### Everything about one area
 
-![Area with its tasks, smart devices and paint colour](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
+![Area with its tasks, paint colour and dimensions](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
 
 ### On your phone
 
