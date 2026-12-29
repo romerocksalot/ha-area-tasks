@@ -58,4 +58,4 @@ The integration adds sensors for the number of open tasks, tasks in progress and
 
 ## Questions and problems
 
-Please [open an issue](https://github.com/romerocksalot/ha-area-tasks/issues) and mention your version of Home Assistant and of HA Area Tasks.
+Please [open an issue](https://github.com/romerocksalot/ha-area-tasks/issues) and mention your version of Home Assistant and of HA Area Tasks. Admins can also do this from the app: open the settings and tap the **i**; both versions are then filled in for you.

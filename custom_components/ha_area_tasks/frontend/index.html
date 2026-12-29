@@ -43,7 +43,7 @@ button:active{transform:scale(.97)}button:disabled{cursor:default;transform:none
 .chip[aria-pressed=true]{background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-weight:650;box-shadow:0 5px 12px #0005}
 .bad[aria-pressed=true]{background:#ffb09c}
 .meer{display:flex;width:calc(100% - 18px);align-items:center;background:none;box-shadow:none;border-radius:0;font-size:17px;text-align:start;padding-inline-start:0;min-height:52px}
-.meer:active{transform:none}.klap span{color:var(--sub);font-size:16px}.meer.klap::after{transform:rotate(135deg) translate(-3px,3px)}.meer.klap[aria-expanded=true]::after{transform:rotate(-45deg) translate(-2px,2px)}
+a.meer{color:inherit;text-decoration:none;font-weight:600}.uitleg{padding:4px 18px}.meer:active{transform:none}.klap span{color:var(--sub);font-size:16px}.meer.klap::after{transform:rotate(135deg) translate(-3px,3px)}.meer.klap[aria-expanded=true]::after{transform:rotate(-45deg) translate(-2px,2px)}
 .meer span{flex:1}.meer em{font-style:normal;color:var(--sub);font-size:15px;margin-inline-end:10px}
 .meer::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-inline-end:4px;flex:none}
 .kop{min-height:58px;display:flex;align-items:center;gap:10px;padding-block:8px}
@@ -323,7 +323,12 @@ const TALEN={en:{
  "Gebruiker": "User",
  "Niet te kiezen": "Not offered",
  "Klussen die iemand al heeft, blijven staan. Home Assistant-klussen kun je alleen aan beheerders geven.": "Tasks that someone already has stay as they are. Home Assistant tasks can only go to admins.",
- "{n} van {m}": "{n} of {m}"
+ "{n} van {m}": "{n} of {m}",
+ "Over deze app": "About",
+ "Probleem melden": "Report a Problem",
+ "Wijziging voorstellen": "Suggest a Change",
+ "Bekijk op GitHub": "View on GitHub",
+ "Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.": "You need a GitHub account to post. Posts are public, so leave out private details."
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -497,7 +502,8 @@ const afknop=af=>af?`<div><button data-do="afzicht">${F.afZicht?tx('Verberg afge
 const uit=new Set();
 const huisklus=()=>S.jobs.filter(j=>!j.ha),haklus=()=>S.jobs.filter(j=>j.ha);
 // Een scherm onder de instellingen, met een knop terug.
-const sub=(t,c,naar='opties')=>!beheer()?V.huis():`<section class="w"><div class="top"><button class="x" data-go="${naar}" aria-label="${tx('Terug')}">‹</button><h2>${t}</h2></div>${c}</section>`;
+const GITHUB='https://github.com/romerocksalot/ha-area-tasks';
+const sub=(t,c,naar='opties',knop='')=>!beheer()?V.huis():`<section class="w"><div class="top"><button class="x" data-go="${naar}" aria-label="${tx('Terug')}">‹</button><h2>${t}</h2>${knop}</div>${c}</section>`;
 const V={
 huis(){
  const res=huisklus().filter(j=>pas(j));
@@ -533,8 +539,11 @@ meldingen(){return sub(tx('Meldingen van apparaten'),`<div class="p"><p class="s
   return`<div class="lim"><button class="sw" role="switch" aria-checked="${g.enabled}" aria-label="${esc(t)}" data-do="lim" data-id="${k}"><i></i></button><label for="lim-${k}"><span>${t}</span><small class="sub">${!g.enabled?tx('Uit'):n==1?tx('Nu 1 apparaat'):tx('Nu {n} apparaten',{n})}</small></label><input id="lim-${k}" data-lim="${k}" type="number" inputmode="decimal" step="any" value="${g.value}" ${g.enabled?'':'disabled'}><span class="een">${esc(e)}</span></div>`}).join('')}</div>`)},
 personen(){return sub(tx('Personen'),`<div class="p"><p class="sub">${tx('Kies wie je een klus kunt geven. Geldt voor iedereen in huis.')}</p>${S.pers.map(p=>{const aan=!S.verborgen.includes(p.id);
   return`<div class="lim"><button class="sw" role="switch" aria-checked="${aan}" aria-label="${esc(p.naam)}" data-do="persoon" data-id="${esc(p.id)}"><i></i></button><label><span>${esc(p.naam)}</span><small class="sub">${[admins.includes(p.uid)&&tx('Beheerder'),!aan&&tx('Niet te kiezen')].filter(Boolean).join(' · ')||tx('Gebruiker')}</small></label></div>`}).join('')}<p class="sub">${tx('Klussen die iemand al heeft, blijven staan. Home Assistant-klussen kun je alleen aan beheerders geven.')}</p></div>`)},
-opties(){return sub(tx('Instellingen'),`<nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>
- <div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx('Klussen per ruimte, voor Home Assistant.')}<br>${tx('Versie {v}',{v:esc(P.version)})}</span></p></div></div>`,'instellingen')},
+over(){const link=(t,titel)=>`<a class="meer" target="_blank" rel="noopener" href="${esc(GITHUB+'/issues/new?title='+encodeURIComponent(titel)+'&body='+encodeURIComponent(`\n\nHA Area Tasks ${P.version}\nHome Assistant ${P.hass.config.version}`))}"><span>${t}</span></a>`;
+ return sub(tx('Over deze app'),`<div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx('Klussen per ruimte, voor Home Assistant.')}<br>${tx('Versie {v}',{v:esc(P.version)})}</span></p></div></div>
+ <nav class="p">${link(tx('Probleem melden'),'Problem: ')}${link(tx('Wijziging voorstellen'),'Suggestion: ')}<a class="meer" target="_blank" rel="noopener" href="${GITHUB}"><span>${tx('Bekijk op GitHub')}</span></a></nav>
+ <p class="sub uitleg">${tx('Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.')}</p>`)},
+opties(){return sub(tx('Instellingen'),`<nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'instellingen',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)},
 instellingen(){if(!beheer())return V.huis();
  const hk=sort(haklus()),toon=hk.filter(j=>F.afZicht||open(j)),af=hk.filter(j=>!open(j)).length,let_=aandacht(),stil=S.ha.dev.filter(d=>S.mute.includes(d.id));
  return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>Home Assistant</h2><button class="tand" data-go="opties" aria-label="${tx('Instellingen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button></div>
@@ -638,7 +647,7 @@ dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=re
   if(file){const b=dlg.querySelector('form .act .main');b.disabled=true;b.textContent=tx('Foto opslaan…');try{x.foto=await shrink(file)}catch{b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}}
  dlg.close();save(f.k,x,true)});
 let terug=0,toenF,instY=0;
-const SUB=['personen','opties','taal','achtergrond','meldingen'];
+const SUB=['over','personen','opties','taal','achtergrond','meldingen'];
 const laag=h=>/^#(kamer-|filters$)/.test(h);
 addEventListener('hashchange',e=>{const oud=new URL(e.oldURL).hash,was=laag(oud),nu=laag(location.hash);if(nu&&!was){terug=scrollY;toenF=JSON.stringify(F)}
  if(oud=='#instellingen')instY=scrollY;
