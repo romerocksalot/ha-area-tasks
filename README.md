@@ -29,7 +29,7 @@ HA Area Tasks reads your devices but never switches anything.
 
 ### Home Assistant screen, for admins only
 
-Tasks about Home Assistant itself and device alerts stay out of the household overview. These tasks can only be assigned to admins. In the settings you choose the language, the appearance, the alert limits and who can be assigned a task.
+Tasks about Home Assistant itself and device alerts stay out of the household overview. These tasks can only be assigned to admins. In the settings you choose the language, the appearance, the name and icon in the sidebar, the alert limits and who can be assigned a task.
 
 ![Screen with Home Assistant tasks and devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 

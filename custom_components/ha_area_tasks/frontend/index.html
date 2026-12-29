@@ -106,7 +106,7 @@ html.ha{--bg:var(--hb);--ink:var(--ht);--sub:var(--hs);--line:var(--hd);--red:co
 .ha .p{border-radius:var(--hr);-webkit-backdrop-filter:none;backdrop-filter:none}
 .ha .open,.ha .naam,.ha .meer,.ha .tick,.ha .tand,.ha .x{background:none;color:var(--ht)}
 .ha .kop .naam{font-weight:500}.ha .ico svg{fill:var(--hs)}.ha .tand svg{fill:var(--ht)}.ha .tand small{background:var(--hp);color:var(--hpk);top:3px;right:1px}
-.titel{display:none}.ha .pot{display:none}.ha .titel{display:block;flex:1;font-size:20px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.titel,.hico{display:none}.titel.eigen{display:block;font-size:22px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.balk:has(.titel.eigen) .pot{margin-inline-end:0}.titel.eigen{flex:1;min-width:0}.pot .ico svg{padding:6px}.ha .hico{display:grid}.ha .hico svg{fill:var(--hht);width:24px;height:24px}.ha .pot{display:none}.voorbeeld{display:flex;align-items:center;gap:14px}.voorbeeld .ico svg{width:30px;height:30px}.voorbeeld b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iconen{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-top:12px}.iconen button{padding:0;height:54px;display:grid;place-items:center}.iconen button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:-3px}.ha .titel{display:block;flex:1;font-size:20px;font-weight:400;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ha .balk,.ha .w>.top{position:sticky;top:0;z-index:3;height:56px;margin-inline:calc(50% - 50vw);padding:0 8px 0 20px;background:var(--hh);color:var(--hht);box-shadow:0 1px 0 var(--hd)}.ha .balk:has(.menu){padding-inline-start:6px}.ha .w>.top{padding-inline-start:6px}.ha .w>.top h2{font-size:20px;font-weight:400}
 .ha .balk .tand,.ha .w>.top :is(.x,.tand){color:var(--hht)}.ha :is(.balk,.top) .tand svg{fill:var(--hht)}
 .ha .strook{top:56px;padding-block:12px 8px}.ha .rol .chip{border-radius:10px}.ha.vast .strook{background:var(--hb);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -328,7 +328,16 @@ const TALEN={en:{
  "Probleem melden": "Report a Problem",
  "Wijziging voorstellen": "Suggest a Change",
  "Bekijk op GitHub": "View on GitHub",
- "Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.": "You need a GitHub account to post. Posts are public, so leave out private details."
+ "Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.": "You need a GitHub account to post. Posts are public, so leave out private details.",
+ "Naam en icoon": "Name and icon",
+ "Naam": "Name",
+ "Icoon": "Icon",
+ "Zoek een icoon, in het Engels": "Search for an icon",
+ "Geen icoon gevonden.": "No icon found.",
+ "Iconen laden…": "Loading icons…",
+ "Standaard herstellen": "Restore Default",
+ "Zo staat de app in het zijmenu en bovenin het overzicht. Geldt voor iedereen in huis.": "This is how the app shows in the sidebar and at the top of the overview. Applies to everyone in the house.",
+ "Opgeslagen.": "Saved."
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -446,10 +455,17 @@ const apparaten=h=>{const per={};for(const e of Object.values(h.entities))if(e.d
   const weg=st.every(x=>x.state=='unavailable'),lang=weg&&data.limits.offline.enabled&&st.every(x=>Date.now()-Date.parse(x.last_changed)>data.limits.offline.value*36e5);
   const bat=meet('battery');
   return[{id:d.id,naam:d.name_by_user||d.name||'?',merk:d.manufacturer||'',area:d.area_id||es.find(e=>e.area_id)?.area_id||'',bat:bat==null?null:Math.round(bat),leeg,uit:weg,weg:lang,t:weg?null:meet('temperature'),eenheid:st.find(x=>x.attributes.device_class=='temperature')?.attributes.unit_of_measurement||'°C',rv:weg?null:meet('humidity'),co2:weg?null:meet('carbon_dioxide')}]}).sort((a,b)=>a.naam.localeCompare(b.naam))};
+// Naam en icoon in het zijmenu; Home Assistant bewaart die zelf (frontend/update_panel).
+const PANEEL='area-tasks',kop=()=>{const p=P.hass.panels?.[PANEEL];return{naam:p?.title||P._panel?.title||'HA Area Tasks',icoon:p?.icon||ROLLER}},ROLLER='mdi:format-paint';
+let ontwerp=null,izoek='',lijstIconen;
+const ICONEN=['format-paint','hammer','hammer-wrench','tools','wrench','screwdriver','toolbox','broom','checkbox-marked-circle-outline','clipboard-check-outline','format-list-checks','home-heart','home-edit','sofa','flower','calendar-check'].map(i=>'mdi:'+i);
+const zoekIconen=()=>{const q=izoek.trim().toLowerCase();if(!q)return ICONEN;lijstIconen??=fetch('/static/mdi/iconList.json').then(r=>r.json()).then(l=>{lijstIconen=l;vraagDraw()}).catch(()=>{lijstIconen=undefined});
+ if(!Array.isArray(lijstIconen))return null;const w=q.split(/[\s-]+/),raak=i=>w.every(x=>i.name.includes(x));
+ return[...lijstIconen.filter(raak),...lijstIconen.filter(i=>!raak(i)&&w.every(x=>i.name.includes(x)||i.keywords.some(k=>k.includes(x))))].slice(0,32).map(i=>'mdi:'+i.name)};
 let data,last='',wacht;
 const bouw=()=>{const h=P.hass;if(!data||!h)return;
  const act=document.activeElement?.dataset;if(act&&(act.lim||act.k))return; // Niet tekenen terwijl iemand iets invult.
- const n={dag:vandaag(),jobs:data.tasks.map(vanServer),mute:data.muted,limits:data.limits,ha:{dev:apparaten(h)},
+ const n={dag:vandaag(),jobs:data.tasks.map(vanServer),mute:data.muted,limits:data.limits,kop:kop(),ha:{dev:apparaten(h)},
   verborgen:data.hidden_people,pers:Object.values(h.states).filter(x=>x.entity_id.startsWith('person.')).map(x=>({id:x.attributes.id||x.entity_id,naam:x.attributes.friendly_name||x.entity_id,uid:x.attributes.user_id||''})).sort((a,b)=>a.naam.localeCompare(b.naam)),
   rooms:Object.values(h.areas).map((a,i)=>{const q=guess({naam:a.name},i),d=data.areas[a.area_id]||{};for(const[k,v]of Object.entries(DETAIL))if(d[v]||k!='kleur')q[k]=d[v]||'';return{...q,id:a.area_id,area:a.area_id,icon:a.icon||''}})};
  const t=JSON.stringify(n)+taal;if(t==last)return;last=t;S=n;S.people=S.pers.filter(p=>!S.verborgen.includes(p.id)).map(p=>p.naam);F.kamers=F.kamers.filter(room);if(F.wie&&!S.people.includes(F.wie))F.wie='';draw()};
@@ -502,6 +518,9 @@ const afknop=af=>af?`<div><button data-do="afzicht">${F.afZicht?tx('Verberg afge
 const uit=new Set();
 const huisklus=()=>S.jobs.filter(j=>!j.ha),haklus=()=>S.jobs.filter(j=>j.ha);
 // Een scherm onder de instellingen, met een knop terug.
+// Glas toont de verfpot, en pas een naam of ander icoon als een beheerder die heeft gekozen.
+const eigen=n=>!['Tasks','Klussen'].includes(n);
+const kopHtml=({naam,icoon})=>`<span class="pot">${icoon==ROLLER?POT:ico({icon:icoon})}</span><span class="hico">${ico({icon:icoon})}</span><b class="titel ${eigen(naam)?'eigen':''}" aria-hidden="true">${esc(naam)}</b>`;
 const GITHUB='https://github.com/romerocksalot/ha-area-tasks';
 const sub=(t,c,naar='opties',knop='')=>!beheer()?V.huis():`<section class="w"><div class="top"><button class="x" data-go="${naar}" aria-label="${tx('Terug')}">‹</button><h2>${t}</h2>${knop}</div>${c}</section>`;
 const V={
@@ -510,7 +529,7 @@ huis(){
  const koop=S.jobs.filter(open).flatMap(j=>j.mat).filter(m=>!m.ok).length;
  const rij=j=>row(j,F.orde!='ruimte'),lijst=(id,a)=>{const alles=a.length<=3||uit.has(id);return`<ul>${(alles?a:a.slice(0,3)).map(rij).join('')}</ul>${a.length>3?`<button class="meer klap" data-do="klap" data-id="${esc(id)}" aria-expanded="${alles}"><span>${alles?tx('Minder tonen'):tx('Nog {n} tonen',{n:a.length-3})}</span></button>`:''}`},kaart=q=>{const a=sort(res.filter(j=>j.room==q.id));return a.length||F.kamers.includes(q.id)&&!res.some(j=>j.room==q.id)?`<section class="p" aria-label="${esc(q.naam)}"><div class="kop"><button class="naam" data-go="kamer-${esc(q.id)}">${ico(q)}<span>${esc(q.naam)} <em>${a.length||''}</em></span></button></div>${a.length?lijst(q.id,a):`<p class="sub">${tx('Geen klussen met deze filters.')}</p>`}</section>`:''};
  const wees=res.filter(j=>!room(j.room)),af_=actief();
- return`<div class="w"><div class="balk">${P.narrow||P.hass.dockedSidebar=='always_hidden'?`<button class="tand menu" data-do="menu" aria-label="${tx('Zijmenu')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/></svg></button>`:''}<span class="pot">${POT}</span><b class="titel" aria-hidden="true">${esc(P._panel?.title||'HA Area Tasks')}</b><h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx('Bouwmarktlijst')}, ${koop?tx('{n} te halen',{n:koop}):tx('alles in huis')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z"/></svg>${koop?`<small>${koop}</small>`:''}</button>${beheer()?`<button class="tand" data-go="instellingen" aria-label="Home Assistant${wacht_()?', '+tx('{n} vragen aandacht',{n:wacht_()}):''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8,13H20V21H13V17.67L15.79,14.88L16.5,15C17.66,15 18.6,14.06 18.6,12.9C18.6,11.74 17.66,10.8 16.5,10.8A2.1,2.1 0 0,0 14.4,12.9L14.5,13.61L13,15.13V9.65C13.66,9.29 14.1,8.6 14.1,7.8A2.1,2.1 0 0,0 12,5.7A2.1,2.1 0 0,0 9.9,7.8C9.9,8.6 10.34,9.29 11,9.65V15.13L9.5,13.61L9.6,12.9A2.1,2.1 0 0,0 7.5,10.8A2.1,2.1 0 0,0 5.4,12.9A2.1,2.1 0 0,0 7.5,15L8.21,14.88L11,17.67V21H4V13H2.25C1.83,13 1.42,13 1.42,12.79C1.43,12.57 1.85,12.15 2.28,11.72L11,3C11.33,2.67 11.67,2.33 12,2.33C12.33,2.33 12.67,2.67 13,3L17,7V6H19V9L21.78,11.78C22.18,12.18 22.59,12.59 22.6,12.8C22.6,13 22.2,13 21.8,13M7.5,12A0.9,0.9 0 0,1 8.4,12.9A0.9,0.9 0 0,1 7.5,13.8A0.9,0.9 0 0,1 6.6,12.9A0.9,0.9 0 0,1 7.5,12M16.5,12C17,12 17.4,12.4 17.4,12.9C17.4,13.4 17,13.8 16.5,13.8A0.9,0.9 0 0,1 15.6,12.9A0.9,0.9 0 0,1 16.5,12M12,6.9C12.5,6.9 12.9,7.3 12.9,7.8C12.9,8.3 12.5,8.7 12,8.7C11.5,8.7 11.1,8.3 11.1,7.8C11.1,7.3 11.5,6.9 12,6.9Z"/></svg>${wacht_()?`<small>${wacht_()}</small>`:''}</button>`:''}</div>
+ return`<div class="w"><div class="balk">${P.narrow||P.hass.dockedSidebar=='always_hidden'?`<button class="tand menu" data-do="menu" aria-label="${tx('Zijmenu')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/></svg></button>`:''}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx('Bouwmarktlijst')}, ${koop?tx('{n} te halen',{n:koop}):tx('alles in huis')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z"/></svg>${koop?`<small>${koop}</small>`:''}</button>${beheer()?`<button class="tand" data-go="instellingen" aria-label="Home Assistant${wacht_()?', '+tx('{n} vragen aandacht',{n:wacht_()}):''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8,13H20V21H13V17.67L15.79,14.88L16.5,15C17.66,15 18.6,14.06 18.6,12.9C18.6,11.74 17.66,10.8 16.5,10.8A2.1,2.1 0 0,0 14.4,12.9L14.5,13.61L13,15.13V9.65C13.66,9.29 14.1,8.6 14.1,7.8A2.1,2.1 0 0,0 12,5.7A2.1,2.1 0 0,0 9.9,7.8C9.9,8.6 10.34,9.29 11,9.65V15.13L9.5,13.61L9.6,12.9A2.1,2.1 0 0,0 7.5,10.8A2.1,2.1 0 0,0 5.4,12.9A2.1,2.1 0 0,0 7.5,15L8.21,14.88L11,17.67V21H4V13H2.25C1.83,13 1.42,13 1.42,12.79C1.43,12.57 1.85,12.15 2.28,11.72L11,3C11.33,2.67 11.67,2.33 12,2.33C12.33,2.33 12.67,2.67 13,3L17,7V6H19V9L21.78,11.78C22.18,12.18 22.59,12.59 22.6,12.8C22.6,13 22.2,13 21.8,13M7.5,12A0.9,0.9 0 0,1 8.4,12.9A0.9,0.9 0 0,1 7.5,13.8A0.9,0.9 0 0,1 6.6,12.9A0.9,0.9 0 0,1 7.5,12M16.5,12C17,12 17.4,12.4 17.4,12.9C17.4,13.4 17,13.8 16.5,13.8A0.9,0.9 0 0,1 15.6,12.9A0.9,0.9 0 0,1 16.5,12M12,6.9C12.5,6.9 12.9,7.3 12.9,7.8C12.9,8.3 12.5,8.7 12,8.7C11.5,8.7 11.1,8.3 11.1,7.8C11.1,7.3 11.5,6.9 12,6.9Z"/></svg>${wacht_()?`<small>${wacht_()}</small>`:''}</button>`:''}</div>
  <div class="strook"><div class="rol" role="group" aria-label="${tx('Toon')}">${TOON.map(([v,t])=>chip('toon',v,tx(t),F.toon==v,huisklus().filter(j=>pas(j,'toon')&&isT(j,v)).length||null)).join('')}</div><button class="tand" data-go="filters" aria-label="${tx('Filters')}${af_.length?', '+tx('{n} actief',{n:af_.length}):''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"/></svg>${af_.length?`<small>${af_.length}</small>`:''}</button></div>
  ${af_.length?`<div class="actief">${af_.map(([k,v,t])=>`<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx('Filter {t} wissen',{t}))}">${esc(t)}</button>`).join('')}</div>`:''}<p class="vh" role="status">${aantal(res.length)}</p>
  ${F.orde=='ruimte'?S.rooms.map(kaart).join('')+(wees.length?`<div class="p"><div class="kop"><b>${tx('Zonder ruimte')}</b></div>${lijst('',sort(wees))}</div>`:''):res.length?`<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde=='nieuw'?[...res].sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0)):F.orde=='deadline'?sort(res).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')):sort(res)).map(rij).join('')}</ul></div>`:''}
@@ -543,7 +562,12 @@ over(){const link=(t,titel)=>`<a class="meer" target="_blank" rel="noopener" hre
  return sub(tx('Over deze app'),`<div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx('Klussen per ruimte, voor Home Assistant.')}<br>${tx('Versie {v}',{v:esc(P.version)})}</span></p></div></div>
  <nav class="p">${link(tx('Probleem melden'),'Problem: ')}${link(tx('Wijziging voorstellen'),'Suggestion: ')}<a class="meer" target="_blank" rel="noopener" href="${GITHUB}"><span>${tx('Bekijk op GitHub')}</span></a></nav>
  <p class="sub uitleg">${tx('Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.')}</p>`)},
-opties(){return sub(tx('Instellingen'),`<nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'instellingen',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)},
+naam(){const o=ontwerp??=kop(),l=zoekIconen(),nu=kop(),lijst=l&&!izoek&&!l.includes(o.icoon)?[o.icoon,...l]:l;
+ return sub(tx('Naam en icoon'),`<div class="p"><div class="voorbeeld">${ico({icon:o.icoon})}<b>${esc(o.naam)}</b></div>
+ <div><label>${tx('Naam')}<input id="pnaam" maxlength="40" value="${esc(o.naam)}"></label></div>
+ <div><h3>${tx('Icoon')}</h3><input id="izoek" type="search" placeholder="${tx('Zoek een icoon, in het Engels')}" aria-label="${tx('Zoek een icoon, in het Engels')}" value="${esc(izoek)}">${lijst?.length?`<div class="iconen">${lijst.map(i=>`<button data-do="picoon" data-v="${esc(i)}" aria-pressed="${i==o.icoon}" aria-label="${esc(i.slice(4).replaceAll('-',' '))}">${ico({icon:i})}</button>`).join('')}</div>`:`<p class="sub">${lijst?tx('Geen icoon gevonden.'):tx('Iconen laden…')}</p>`}</div>
+ <div class="chips"><button class="main" data-do="pbewaar" ${o.naam.trim()&&(o.naam.trim()!=nu.naam||o.icoon!=nu.icoon)?'':'disabled'}>${tx('Opslaan')}</button><button data-do="pstandaard">${tx('Standaard herstellen')}</button></div></div><p class="sub uitleg">${tx('Zo staat de app in het zijmenu en bovenin het overzicht. Geldt voor iedereen in huis.')}</p>`)},
+opties(){return sub(tx('Instellingen'),`<nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['naam',tx('Naam en icoon'),kop().naam],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'instellingen',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)},
 instellingen(){if(!beheer())return V.huis();
  const hk=sort(haklus()),toon=hk.filter(j=>F.afZicht||open(j)),af=hk.filter(j=>!open(j)).length,let_=aandacht(),stil=S.ha.dev.filter(d=>S.mute.includes(d.id));
  return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>Home Assistant</h2><button class="tand" data-go="opties" aria-label="${tx('Instellingen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button></div>
@@ -555,12 +579,12 @@ const draw=()=>{
  // Eerst een open invoerveld afronden; anders gebeurt dat halverwege het tekenen.
  if(document.activeElement?.dataset?.lim)document.activeElement.blur();
  const y=app.querySelector('.ov')?.scrollTop||0,rx=app.querySelector('.rol')?.scrollLeft||0;
- const h=decodeURIComponent(location.hash.slice(1)),act=document.activeElement,z=act?.id=='zoek'&&act.selectionStart;
+ const h=decodeURIComponent(location.hash.slice(1)),act=document.activeElement,z=['zoek','izoek','pnaam'].includes(act?.id)&&act.selectionStart,zid='#'+act?.id;
  const k=act?.dataset&&app.contains(act)?['do','id','m','f','v','go','room'].filter(x=>act.dataset[x]!=null).map(x=>`[data-${x}="${CSS.escape(act.dataset[x])}"]`).join(''):'';
  app.innerHTML=h.startsWith('kamer-')?V.kamer(h.slice(6)):(V[['bouwmarkt','instellingen','filters',...SUB].includes(h)?h:'huis'])();
  const ov=app.querySelector('.ov');document.documentElement.style.overflow=ov?'hidden':'';if(ov)ov.scrollTop=y;
  const rol=app.querySelector('.rol');if(rol){rol.scrollLeft=rx;const c=rol.querySelector('[aria-pressed=true]');if(c){const a=c.offsetLeft-rol.offsetLeft;if(a<rol.scrollLeft)rol.scrollLeft=a-18;else if(a+c.offsetWidth>rol.scrollLeft+rol.clientWidth-26)rol.scrollLeft=a+c.offsetWidth-rol.clientWidth+30}}
- if(typeof z=='number'){$('#zoek')?.focus({preventScroll:true});$('#zoek')?.setSelectionRange(z,z)}else if(k)app.querySelector(k)?.focus({preventScroll:true})};
+ if(typeof z=='number'){$(zid)?.focus({preventScroll:true});$(zid)?.setSelectionRange(z,z)}else if(k)app.querySelector(k)?.focus({preventScroll:true})};
 
 // Zelfde keuzeknoppen als bij de filters; de keuze zelf staat in een verborgen veld.
 const knoppen=(id,o,v)=>o.map(([a,b])=>`<button type="button" class="chip" data-do="kies" data-id="${id}" data-v="${esc(a)}" aria-pressed="${String(a)==String(v)}">${esc(b)}</button>`).join('');
@@ -596,6 +620,12 @@ const shrink=async f=>{const b=await createImageBitmap(f),s=Math.min(1,1200/Math
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));const r=await P.hass.fetchWithAuth(FOTO,{method:'POST',body:blob});if(!r.ok)throw 0;return(await r.json()).photo};
 const finish=(j,s)=>({...j,status:s,bezigDoor:s!='bezig'?'':j.status=='bezig'?j.bezigDoor:ik(),bezigSinds:s!='bezig'?0:j.status=='bezig'?j.bezigSinds:Date.now(),af:s=='af'?(j.status=='af'&&j.af||Date.now()):0});
 
+// Home Assistant bouwt het paneel hierna meestal opnieuw op; haStart gaat dan terug naar dit scherm.
+const TERUG='ha-area-tasks-naam';
+const paneel=async w=>{const voor=JSON.stringify(kop());sessionStorage.setItem(TERUG,Date.now());
+ try{await na(()=>P.hass.callWS({type:'frontend/update_panel',url_path:PANEEL,...w}))}catch(e){sessionStorage.removeItem(TERUG);return fail(e)}
+ for(let i=0;i<30&&JSON.stringify(kop())==voor;i++)await new Promise(r=>setTimeout(r,100));
+ if(!P.isConnected)return;ontwerp=null;izoek='';last='';bouw();draw();toast(tx('Opgeslagen.'))};
 const grens=async(k,x)=>{const g={...S.limits[k],...x};S.limits={...S.limits,[k]:g};last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/save_limit',kind:k,...g}))}catch(e){fail(e)}};
 const DO={
  new(d){const h=location.hash;edit('jobs',{id:uid(),ha:!!d.ha,room:d.ha?'':d.room||(h.startsWith('#kamer-')?h.slice(7):F.kamers.find(room)||''),titel:'',prio:1,status:'idee',wie:'',notitie:'',foto:'',af:'',mat:[]},true)},
@@ -614,6 +644,9 @@ const DO={
  close(){dlg.close()},
  async del(){const{k,x}=form;const old=S[k].find(y=>y.id==x.id);dlg.close();if(!await drop(k,x.id))return;toast(tx('Verwijderd: {t}',{t:old.titel||old.naam}),()=>save(k,old))},
  undo(){hush();undo?.()},hush(){hush()},
+ picoon(d){ontwerp.icoon=d.v;draw()},
+ async pbewaar(){const{naam,icoon}=ontwerp,nu=kop(),w={};if(naam.trim()!=nu.naam)w.title=naam.trim();if(icoon!=nu.icoon)w.icon=icoon;await paneel(w)},
+ async pstandaard(){await paneel({title:null,icon:null})},
  async persoon(d){const weg=!S.verborgen.includes(d.id);S.verborgen=weg?[...S.verborgen,d.id]:S.verborgen.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/hide_person',person_id:d.id,hidden:weg}))}catch(e){fail(e)}},
  lim(d){grens(d.id,{enabled:!S.limits[d.id].enabled})},
  taal(d){keuze=d.v;zetTaal();saveK();draw()},
@@ -632,7 +665,8 @@ const DO={
 dlg.addEventListener('change',e=>{if(e.target.id=='due')dlg.querySelector('[data-do=geendatum]').hidden=!e.target.value;if(e.target.id=='foto'){const f=e.target.files[0];$('#fotos').innerHTML=fotoVak(form.x,f&&URL.createObjectURL(f))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go)location.hash=d.go;else if(d.f){F[d.f]=d.f=='kamers'?(!d.v?[]:F.kamers.includes(d.v)?F.kamers.filter(x=>x!=d.v):[...F.kamers,d.v]):d.f=='prio'?+d.v:d.v;saveF();draw();if(d.f=='toon')scrollTo(0,0)}else if(d.do)DO[d.do](d,b)});
-document.addEventListener('input',e=>{if(e.target.id=='zoek'){F.zoek=e.target.value;draw()}
+document.addEventListener('input',e=>{if(e.target.id=='izoek'){izoek=e.target.value;draw()}if(e.target.id=='pnaam'){ontwerp.naam=e.target.value;draw()}
+ if(e.target.id=='zoek'){F.zoek=e.target.value;draw()}
  const kn=e.target.dataset.k;if(kn!=null){K=K.map((c,x)=>x==kn?e.target.value:c);saveK();document.querySelectorAll('.thema button').forEach(b=>b.setAttribute('aria-pressed',THEMA.find(t=>t[0]==b.dataset.v)?.slice(1).join()==K.join()))}});
 app.addEventListener('change',e=>{const k=e.target.dataset.lim;if(!k)return;const v=e.target.valueAsNumber;if(isFinite(v)&&v>=-50&&v<=10000)grens(k,{value:v});else e.target.value=S.limits[k].value});
 app.addEventListener('focusout',()=>setTimeout(bouw));
@@ -647,9 +681,10 @@ dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=re
   if(file){const b=dlg.querySelector('form .act .main');b.disabled=true;b.textContent=tx('Foto opslaan…');try{x.foto=await shrink(file)}catch{b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}}
  dlg.close();save(f.k,x,true)});
 let terug=0,toenF,instY=0;
-const SUB=['over','personen','opties','taal','achtergrond','meldingen'];
+const SUB=['naam','over','personen','opties','taal','achtergrond','meldingen'];
 const laag=h=>/^#(kamer-|filters$)/.test(h);
 addEventListener('hashchange',e=>{const oud=new URL(e.oldURL).hash,was=laag(oud),nu=laag(location.hash);if(nu&&!was){terug=scrollY;toenF=JSON.stringify(F)}
+ if(oud=='#naam'){ontwerp=null;izoek=''}
  if(oud=='#instellingen')instY=scrollY;
  if(location.hash=='#instellingen')haalAdmins();
  draw();if(nu)$('.x')?.focus({preventScroll:true});else scrollTo(0,was&&toenF==JSON.stringify(F)?terug:oud=='#opties'&&location.hash=='#instellingen'?instY:0)});
@@ -658,7 +693,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&!dlg.open&&$('.ov'))location.
 app.addEventListener('click',e=>{if(e.target.matches('[data-ov]'))location.hash='huis'});
 const melding=(a,b)=>app.innerHTML=`<div class="w"><div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`;
 // Aangeroepen door panel.js.
-window.haStart=async p=>{P=p;await haalK();await haalAdmins();zetTaal();kleur();window.haData()};
+window.haStart=async p=>{P=p;await haalK();await haalAdmins();zetTaal();kleur();const t=sessionStorage.getItem(TERUG);sessionStorage.removeItem(TERUG);if(Date.now()-t<1e4){history.replaceState(null,'','#naam');toast(tx('Opgeslagen.'))}window.haData()};
 window.haData=()=>{if(!P)return;if(P.error&&!P.data)return melding('HA Area Tasks is niet bereikbaar','Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.');data=P.data;bouw()};
 // Home Assistant meldt elke verandering in huis; hooguit eens per 2 seconden kijken of er voor dit scherm iets anders is.
 window.haUpdate=()=>{if(P&&!wacht)wacht=setTimeout(()=>{wacht=0;const t=taal;zetTaal();if(haThema)kleur();bouw();if(t!=taal||nauw!=P.narrow){nauw=P.narrow;draw()}},2000)};

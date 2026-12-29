@@ -8,17 +8,7 @@
           "sidebar_title": "Naam in het zijmenu"
         },
         "data_description": {
-          "sidebar_title": "Je kunt dit later aanpassen bij de opties."
-        }
-      }
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "HA Area Tasks",
-        "data": {
-          "sidebar_title": "Naam in het zijmenu"
+          "sidebar_title": "Je kunt dit later aanpassen in de instellingen van de app."
         }
       }
     }

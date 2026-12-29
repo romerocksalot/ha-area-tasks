@@ -38,6 +38,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
     await store.async_load()
     entry.runtime_data = store
 
+    # Admins can change the name and icon in the app; Home Assistant keeps those itself.
     version = (await async_get_integration(hass, DOMAIN)).version
     await panel_custom.async_register_panel(
         hass,
@@ -57,14 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
     frontend.add_extra_js_url(hass, badge)
     entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, badge))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(entry.add_update_listener(_async_options_changed))
     return True
-
-
-async def _async_options_changed(
-    hass: HomeAssistant, entry: AreaTasksConfigEntry
-) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) -> bool:

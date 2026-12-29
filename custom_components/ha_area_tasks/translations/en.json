@@ -8,17 +8,7 @@
           "sidebar_title": "Name in the sidebar"
         },
         "data_description": {
-          "sidebar_title": "You can change this later in the options."
-        }
-      }
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "HA Area Tasks",
-        "data": {
-          "sidebar_title": "Name in the sidebar"
+          "sidebar_title": "You can change this later in the settings of the app."
         }
       }
     }

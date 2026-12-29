@@ -8,7 +8,7 @@ PHOTO_URL = "/api/ha_area_tasks/photo"
 MAX_PHOTO_BYTES = 8_000_000
 
 # Assignee value for a task that everyone does together.
-TOGETHER = "Samen"
+TOGETHER = "together"
 
 STATUS_IDEA = "idea"
 STATUS_MATERIALS = "materials"
