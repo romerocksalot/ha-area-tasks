@@ -1,14 +1,15 @@
-// Shows the number of overdue tasks at the panel in the sidebar, in the same way
-// as Home Assistant does for Settings, and the name in the language of the user. Home Assistant has no official way to do
-// this for a custom panel. If its sidebar changes, only these two things disappear.
+// Shows two things at the panel in the sidebar: the number of overdue tasks, in the
+// same way as Home Assistant does for Settings, and the name in the language of the
+// user. Home Assistant has no official way to do this for a custom panel. If its
+// sidebar changes, only these two things disappear.
 let names, seenPanels, language;
 const label = async (hass, item) => {
   if (hass.panels !== seenPanels) {
     seenPanels = hass.panels;
     try {
       names = await hass.callWS({ type: "ha_area_tasks/names" });
-      language = (await hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" }))
-        .value?.language;
+      language = (await hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" })).value
+        ?.language;
     } catch {
       names = undefined;
     }
@@ -42,13 +43,12 @@ const show = () => {
   if (!hass || !item) return;
   label(hass, item);
   const entity = Object.values(hass.entities).find(
-    (e) => e.platform === "ha_area_tasks" && e.translation_key === "overdue_tasks"
+    (e) => e.platform === "ha_area_tasks" && e.translation_key === "overdue_tasks",
   );
   const state = hass.states[entity?.entity_id];
   // Only admins see the tasks about Home Assistant itself, so only they get those counted.
   const count =
-    (Number(state?.state) || 0) +
-    (hass.user?.is_admin ? Number(state?.attributes.settings_only) || 0 : 0);
+    (Number(state?.state) || 0) + (hass.user?.is_admin ? Number(state?.attributes.settings_only) || 0 : 0);
   let badges = item.querySelectorAll(".badge");
   if (!count) {
     badges.forEach((badge) => badge.remove());

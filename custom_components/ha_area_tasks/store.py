@@ -24,6 +24,23 @@ STAMPS = (
     "completed_at",
 )
 
+# Fields that were added later; a task saved by an older version may not have them.
+DEFAULTS = {
+    "due": None,
+    "settings_only": False,
+    "approach": "",
+    "approach_at": None,
+}
+
+
+def is_overdue(task: dict[str, Any]) -> bool:
+    """Return whether the deadline of an open task has passed."""
+    return bool(
+        task["due"]
+        and task["status"] != STATUS_DONE
+        and task["due"] < dt_util.now().date().isoformat()
+    )
+
 
 class ConflictError(HomeAssistantError):
     """The task was changed by someone else in the meantime."""
@@ -56,12 +73,10 @@ class TaskStore:
     async def async_load(self) -> None:
         """Load everything from disk."""
         if data := await self._store.async_load():
-            self.tasks = {task["id"]: task for task in data["tasks"]}
+            self.tasks = {task["id"]: {**DEFAULTS, **task} for task in data["tasks"]}
             for task in self.tasks.values():
                 # Before 0.9.1 a task had one photo.
                 task.setdefault("photos", [task["photo"]] if task["photo"] else [])
-                task.setdefault("approach", "")
-                task.setdefault("approach_at", None)
             self.areas = data["areas"]
             self.muted = data["muted"]
             self.hidden_people = data.get("hidden_people", [])

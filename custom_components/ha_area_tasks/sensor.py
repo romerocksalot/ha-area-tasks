@@ -11,11 +11,10 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
-from homeassistant.util import dt as dt_util
 
 from . import AreaTasksConfigEntry
 from .const import DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS
-from .store import TaskStore
+from .store import TaskStore, is_overdue
 
 
 async def async_setup_entry(
@@ -53,7 +52,7 @@ class TaskSensor(SensorEntity):
 
     def _household(self) -> list[dict[str, Any]]:
         """Return all tasks, except those that only admins can see."""
-        return [t for t in self._store.tasks.values() if not t.get("settings_only")]
+        return [t for t in self._store.tasks.values() if not t["settings_only"]]
 
     def _tasks(self) -> list[dict[str, Any]]:
         raise NotImplementedError
@@ -103,23 +102,15 @@ class OverdueTasks(TaskSensor):
             async_track_time_change(self.hass, new_day, hour=0, minute=0, second=1)
         )
 
-    def _overdue(self, tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        today = dt_util.now().date().isoformat()
-        return [
-            t
-            for t in tasks
-            if t["status"] != STATUS_DONE and t.get("due") and t["due"] < today
-        ]
-
     def _tasks(self) -> list[dict[str, Any]]:
-        return self._overdue(self._household())
+        return [t for t in self._household() if is_overdue(t)]
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the titles for notifications, and the number only admins see."""
-        every = self._overdue(list(self._store.tasks.values()))
         tasks = self._tasks()
+        every = sum(is_overdue(task) for task in self._store.tasks.values())
         return {
             "tasks": [task["title"] for task in tasks[:20]],
-            "settings_only": len(every) - len(tasks),
+            "settings_only": every - len(tasks),
         }

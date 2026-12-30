@@ -11,10 +11,6 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from .const import CONF_SIDEBAR_TITLE, DOMAIN, default_title
 
 
-def _schema(title: str) -> vol.Schema:
-    return vol.Schema({vol.Required(CONF_SIDEBAR_TITLE, default=title): str})
-
-
 class AreaTasksConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add the integration; the only question is the name in the sidebar."""
 
@@ -28,7 +24,10 @@ class AreaTasksConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(
                 title="HA Area Tasks", data={}, options=user_input
             )
+        title = default_title(self.hass.config.language)
         return self.async_show_form(
             step_id="user",
-            data_schema=_schema(default_title(self.hass.config.language)),
+            data_schema=vol.Schema(
+                {vol.Required(CONF_SIDEBAR_TITLE, default=title): str}
+            ),
         )

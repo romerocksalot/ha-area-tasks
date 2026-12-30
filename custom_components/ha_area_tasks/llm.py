@@ -6,7 +6,6 @@ is a separate choice there. An AI can never delete anything.
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Any
 import uuid
 
@@ -27,7 +26,7 @@ from homeassistant.helpers.llm import (
 )
 from homeassistant.util import dt as dt_util
 
-from .api import TASK, get_store, is_admin_name, user_name
+from .api import TASK, assignee_allowed, get_store, user_name
 from .const import (
     DOMAIN,
     MCP_SERVER,
@@ -37,13 +36,16 @@ from .const import (
     STATUSES,
     TOGETHER,
 )
-from .store import ConflictError, TaskStore
+from .store import ConflictError, TaskStore, is_overdue
 
 MAX_APPROACH = 10000
 MAX_TASKS = 100
 PRIORITIES = {0: "can wait", 1: "normal", 2: "urgent"}
 READ_ONLY = ToolAnnotations(
     read_only=True, destructive=False, idempotent=True, open_world=False
+)
+WRITE = ToolAnnotations(
+    read_only=False, destructive=False, idempotent=False, open_world=False
 )
 PROMPT = (
     "The ha_area_tasks tools read the household tasks (chores and repairs) of this "
@@ -62,19 +64,19 @@ EVERYONE = "everyone together"
 NO_AREA = "none"
 
 
-async def _is_admin(hass: HomeAssistant, llm_context: LLMContext) -> bool:
-    """Return whether the person behind the request is an admin."""
+async def _user(hass: HomeAssistant, llm_context: LLMContext) -> User | None:
+    """Return the person behind the request."""
     if not llm_context.context or not (user_id := llm_context.context.user_id):
-        return False
-    user = await hass.auth.async_get_user(user_id)
-    return bool(user and user.is_admin)
+        return None
+    return await hass.auth.async_get_user(user_id)
 
 
 async def _visible_tasks(
     hass: HomeAssistant, store: TaskStore, llm_context: LLMContext
 ) -> list[dict[str, Any]]:
     """Return the tasks this person can also see in the app."""
-    admin = await _is_admin(hass, llm_context)
+    user = await _user(hass, llm_context)
+    admin = user is not None and user.is_admin
     return [task for task in store.tasks.values() if admin or not task["settings_only"]]
 
 
@@ -90,8 +92,6 @@ def _filled(values: dict[str, Any]) -> dict[str, Any]:
 
 def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
     """Describe a task in words that need no explanation."""
-    done = task["status"] == STATUS_DONE
-    today = dt_util.now().date()
     return _filled(
         {
             "task_id": task["id"],
@@ -101,9 +101,7 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
             "status": task["status"].replace("_", " "),
             "priority": PRIORITIES[task["priority"]],
             "deadline": task["due"],
-            "overdue": True
-            if task["due"] and not done and date.fromisoformat(task["due"]) < today
-            else None,
+            "overdue": is_overdue(task) or None,
             "assigned_to": EVERYONE
             if task["assignee"] == TOGETHER
             else task["assignee"],
@@ -133,6 +131,10 @@ def _area_details(store: TaskStore, area_id: str | None) -> dict[str, Any]:
     )
 
 
+def _error(message: str) -> ToolResult:
+    return ToolResult(data={"error": message}, error=True)
+
+
 class AreaTasksTool(Tool):
     """Base for the tools: checks that access is still on."""
 
@@ -145,7 +147,7 @@ class AreaTasksTool(Tool):
         """Validate the input and answer."""
         store = get_store(hass)
         if store is None or not store.ai_access:
-            return ToolResult(data={"error": "AI access is off"}, error=True)
+            return _error("AI access is off")
         return await self.answer(
             hass, store, self.parameters(tool_input.tool_args), llm_context
         )
@@ -200,10 +202,9 @@ class ListTasksTool(AreaTasksTool):
         if args["completed"]:
             tasks.sort(key=lambda task: task["completed_at"] or "", reverse=True)
         else:
-            today = dt_util.now().date().isoformat()
             tasks.sort(
                 key=lambda task: (
-                    not (task["due"] and task["due"] < today),
+                    not is_overdue(task),
                     -task["priority"],
                     task["due"] or "9999",
                 )
@@ -252,7 +253,7 @@ class GetTaskTool(AreaTasksTool):
                         "area_details": _area_details(store, task["area_id"]),
                     }
                 )
-        return ToolResult(data={"error": "Task not found"}, error=True)
+        return _error("Task not found")
 
 
 class ListAreasTool(AreaTasksTool):
@@ -287,9 +288,7 @@ class ListAreasTool(AreaTasksTool):
         )
 
 
-WRITE = ToolAnnotations(
-    read_only=False, destructive=False, idempotent=False, open_world=False
-)
+# What can be given both for a new task and for a change.
 FIELDS = {
     probatio.Optional(
         "area", description=f"Name of an existing area, or '{NO_AREA}'."
@@ -327,11 +326,7 @@ class WriteTool(AreaTasksTool):
 
     async def answer(self, hass, store, args, llm_context) -> ToolResult:
         """Check the permission and save the task."""
-        user = (
-            await hass.auth.async_get_user(llm_context.context.user_id)
-            if llm_context.context and llm_context.context.user_id
-            else None
-        )
+        user = await _user(hass, llm_context)
         if not store.ai_write or user is None:
             return _error("Changing tasks is turned off in the settings of the app")
         try:
@@ -354,6 +349,7 @@ class WriteTool(AreaTasksTool):
         user: User,
     ) -> ToolResult:
         """Apply the fields that were given to the task, and save it."""
+        old = store.tasks.get(task["id"])
         task = {**task, "materials": list(task["materials"])}
         if "title" in args:
             task["title"] = args["title"].strip()
@@ -374,12 +370,7 @@ class WriteTool(AreaTasksTool):
             for name in args.get("add_materials", [])
             if name.strip()
         ]
-        if (
-            task["settings_only"]
-            and task["assignee"] not in ("", TOGETHER)
-            and "assigned_to" in args
-            and not await is_admin_name(hass, task["assignee"])
-        ):
+        if not await assignee_allowed(hass, task, old):
             raise ValueError("Only an admin can be assigned to this task")
         approach = args.get("approach")
         if approach is not None and len(approach := approach.strip()) > MAX_APPROACH:
@@ -390,10 +381,6 @@ class WriteTool(AreaTasksTool):
         return ToolResult(
             data={"saved": {**_task(hass, saved), "approach": saved["approach"]}}
         )
-
-
-def _error(message: str) -> ToolResult:
-    return ToolResult(data={"error": message}, error=True)
 
 
 def _find_area(hass: HomeAssistant, name: str) -> str | None:

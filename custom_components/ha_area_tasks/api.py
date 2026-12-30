@@ -28,8 +28,8 @@ from .const import (
 )
 from .store import ConflictError, TaskStore
 
-PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg")
-PHOTO = vol.All(cv.string, vol.Match(r"^[0-9a-f]{32}\.jpg$"))
+PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg\Z")
+PHOTO = vol.All(cv.string, vol.Match(PHOTO_NAME))
 ID = vol.All(cv.string, vol.Match(r"^[A-Za-z0-9_-]{1,64}$"))
 
 
@@ -97,15 +97,24 @@ def user_name(hass: HomeAssistant, user: User) -> str:
     return user.name or "?"
 
 
-def ai_active(hass: HomeAssistant, store: TaskStore) -> bool:
-    """Return whether an AI can reach the tasks now."""
-    return store.ai_access and bool(
-        hass.config_entries.async_loaded_entries(MCP_SERVER)
-    )
+def mcp_active(hass: HomeAssistant) -> bool:
+    """Return whether the MCP server of Home Assistant is on."""
+    return bool(hass.config_entries.async_loaded_entries(MCP_SERVER))
 
 
-async def is_admin_name(hass: HomeAssistant, name: str) -> bool:
-    """Return whether a person with this name is linked to an admin user."""
+async def assignee_allowed(
+    hass: HomeAssistant, new: dict[str, Any], old: dict[str, Any] | None
+) -> bool:
+    """Return whether the assignee may get this task.
+
+    Only admins can get tasks about Home Assistant itself. An assignment that was
+    already there does not block other changes.
+    """
+    name = new["assignee"]
+    if not new["settings_only"] or name in ("", TOGETHER):
+        return True
+    if old and old["settings_only"] and old["assignee"] == name:
+        return True
     for state in hass.states.async_all("person"):
         if state.name == name and (user_id := state.attributes.get("user_id")):
             user = await hass.auth.async_get_user(user_id)
@@ -152,7 +161,7 @@ def ws_subscribe(hass, connection, msg) -> None:
 
     @callback
     def send() -> None:
-        state = {**store.as_dict(), "ai_active": ai_active(hass, store)}
+        state = {**store.as_dict(), "ai_active": store.ai_access and mcp_active(hass)}
         if not connection.user.is_admin:
             state["tasks"] = [t for t in state["tasks"] if not t["settings_only"]]
         connection.send_event(msg["id"], state)
@@ -175,21 +184,11 @@ async def ws_save_task(hass, connection, msg) -> None:
         ):
             connection.send_error(msg["id"], "unauthorized", "Unauthorized")
             return
-        # Only admins can get these tasks. An older assignment does not block other changes.
-        if (
-            new["settings_only"]
-            and new["assignee"] not in ("", TOGETHER)
-            and not (
-                old and old["settings_only"] and old["assignee"] == new["assignee"]
-            )
-            and not await is_admin_name(hass, new["assignee"])
-        ):
+        if not await assignee_allowed(hass, new, old):
             connection.send_error(msg["id"], "not_admin", "Assignee is not an admin")
             return
         try:
-            task = await store.async_save_task(
-                dict(msg["task"]), user_name(hass, connection.user)
-            )
+            task = await store.async_save_task(new, user_name(hass, connection.user))
         except ConflictError as err:
             connection.send_error(msg["id"], "conflict", str(err))
         else:
@@ -289,10 +288,14 @@ async def ws_hide_person(hass, connection, msg) -> None:
 @websocket_api.async_response
 async def ws_set_ai_access(hass, connection, msg) -> None:
     """Allow or stop an AI reading and changing tasks; admins only."""
-    if msg["enabled"] and not hass.config_entries.async_loaded_entries(MCP_SERVER):
-        connection.send_error(msg["id"], "no_mcp_server", "The MCP server is not on")
-        return
     if store := _store_or_error(hass, connection, msg):
+        # Turning something off is always possible.
+        turns_on = (msg["enabled"] and not store.ai_access) or (
+            msg["write"] and not store.ai_write
+        )
+        if turns_on and not mcp_active(hass):
+            connection.send_error(msg["id"], "no_mcp_server", "MCP server is not on")
+            return
         await store.async_set_ai_access(msg["enabled"], msg["write"])
         connection.send_result(msg["id"])
 
@@ -352,7 +355,7 @@ class PhotoView(HomeAssistantView):
         """Return the photo."""
         hass: HomeAssistant = request.app["hass"]
         store = get_store(hass)
-        if store is None or not PHOTO_NAME.fullmatch(name):
+        if store is None or not PHOTO_NAME.match(name):
             return web.Response(status=HTTPStatus.NOT_FOUND)
         path = store.photo_dir / name
         if not await hass.async_add_executor_job(path.is_file):

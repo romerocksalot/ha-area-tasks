@@ -53,7 +53,7 @@ class HaAreaTasksPanel extends HTMLElement {
         this.error = undefined;
         this._tell("haData");
       },
-      { type: "ha_area_tasks/subscribe" }
+      { type: "ha_area_tasks/subscribe" },
     );
     this._sub.catch((err) => {
       this._sub = undefined;
