@@ -19,6 +19,7 @@ from .const import (
     DEFAULT_LIMITS,
     DOMAIN,
     MAX_PHOTO_BYTES,
+    MAX_PHOTOS,
     PHOTO_URL,
     STATUSES,
     TOGETHER,
@@ -26,6 +27,7 @@ from .const import (
 from .store import ConflictError, TaskStore
 
 PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg")
+PHOTO = vol.All(cv.string, vol.Match(r"^[0-9a-f]{32}\.jpg$"))
 ID = vol.All(cv.string, vol.Match(r"^[A-Za-z0-9_-]{1,64}$"))
 
 
@@ -47,9 +49,9 @@ TASK = vol.Schema(
         ),
         vol.Optional("assignee", default=""): text(200),
         vol.Optional("note", default=""): text(5000),
-        vol.Optional("photo", default=None): vol.Any(
-            None, vol.All(cv.string, vol.Match(r"^[0-9a-f]{32}\.jpg$"))
-        ),
+        # The first photo. A page from before 0.9.1 that is still open only knows this.
+        vol.Optional("photo", default=None): vol.Any(None, PHOTO),
+        vol.Optional("photos"): vol.All([PHOTO], vol.Length(max=MAX_PHOTOS)),
         vol.Optional("materials", default=list): vol.All(
             [
                 {

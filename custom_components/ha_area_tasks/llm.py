@@ -38,7 +38,7 @@ PROMPT = (
     "home: what needs doing, in which area, the notes, the materials and details "
     "such as paint and dimensions. Use them for questions about open tasks, what to "
     "buy, or how to approach a task. They cannot change anything. Photos are not "
-    "included: when a task has a photo that would help, ask the user to add it to "
+    "included: when a task has photos that would help, ask the user to add them to "
     "the chat."
 )
 
@@ -93,7 +93,7 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
                 {"name": item["name"], "already_have": item["have"]}
                 for item in task["materials"]
             ],
-            "has_photo": bool(task["photo"]) or None,
+            "number_of_photos": len(task["photos"]) or None,
             "completed_at": task["completed_at"],
         }
     )

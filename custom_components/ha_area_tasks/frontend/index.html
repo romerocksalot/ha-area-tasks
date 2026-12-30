@@ -58,7 +58,7 @@ li+li{border-top:1px solid var(--line)}
 .job .open:active{transform:none}
 .job b,.dev b{font-size:17px;font-weight:550;display:block;line-height:1.25}
 .job small,.sub{color:var(--sub);font-size:15px}
-.namen label+label{margin-top:14px;display:block}.oor{display:inline-block;background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-size:13px;font-weight:650;line-height:1.5;padding:0 8px;border-radius:7px}.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
+.namen label+label{margin-top:14px;display:block}.fotos.meer2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotos>div{position:relative}.fotos .fk{display:block;width:100%;padding:0;min-height:0;border-radius:14px;overflow:hidden;box-shadow:none;background:none}.fotos .fk img{display:block;width:100%;margin:0;border-radius:14px}.fotos.meer2>div:not(.groot) img{aspect-ratio:1;object-fit:cover}.fotos .groot{grid-column:1/-1}.fotos .wd{position:absolute;top:8px;right:8px;background:#000a;color:#fff;box-shadow:none}.fotos+.chips{margin-top:12px}.oor{display:inline-block;background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-size:13px;font-weight:650;line-height:1.5;padding:0 8px;border-radius:7px}.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
 .tick{flex:none;width:44px;min-height:44px;padding:0;background:none;box-shadow:none;display:grid;place-items:center;margin-inline-start:-8px}
 .tick i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0003;box-shadow:inset 0 0 0 2px #ffffffa6,inset 0 3px 5px #0004}
 .tick[aria-checked=true] i{background:linear-gradient(#fff,#e3e8ee);box-shadow:0 3px 8px #0005}
@@ -239,8 +239,6 @@ const TALEN={en:{
  "Status": "Status",
  "Materiaal toevoegen": "Add material",
  "Foto van de klus": "Photo of the task",
- "Andere foto": "Replace photo",
- "Foto": "Photo",
  "Verwijderen": "Delete",
  "Annuleren": "Cancel",
  "Opslaan": "Save",
@@ -307,7 +305,6 @@ const TALEN={en:{
  "Meldingen van apparaten": "Device alerts",
  "{n} aan": "{n} on",
  "Foto toevoegen": "Add photo",
- "Foto verwijderen": "Remove photo",
  "Weergave": "Appearance",
  "Stijl": "Style",
  "Glas": "Glass",
@@ -348,7 +345,11 @@ const TALEN={en:{
  "Huishouden": "Household",
  "Soort": "Type",
  "Alleen beheerders zien deze klus.": "Only admins see this task.",
- "Zo staat de app in het zijmenu en bovenin het overzicht. Iedereen ziet de naam in zijn eigen taal.": "This is how the app shows in the sidebar and at the top of the overview. Everyone sees the name in their own language."
+ "Zo staat de app in het zijmenu en bovenin het overzicht. Iedereen ziet de naam in zijn eigen taal.": "This is how the app shows in the sidebar and at the top of the overview. Everyone sees the name in their own language.",
+ "Foto’s": "Photos",
+ "Foto {n} vergroten": "Enlarge photo {n}",
+ "Foto {n} verwijderen": "Remove photo {n}",
+ "Er passen hooguit {n} foto’s bij een klus.": "A task can have up to {n} photos."
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -451,9 +452,9 @@ const saveF=()=>{try{localStorage.setItem('ha-area-tasks-filter',JSON.stringify(
 // Vertaling tussen de velden van de server en die van dit scherm.
 const ST={idea:'idee',materials:'materiaal',ready:'klaar',in_progress:'bezig',done:'af'},TS=Object.fromEntries(Object.entries(ST).map(([a,b])=>[b,a]));
 const ms=t=>t?Date.parse(t):0;
-const vanServer=t=>({id:t.id,room:t.area_id||'',dev:t.device_id||'',titel:t.title,prio:t.priority,due:t.due||'',ha:!!t.settings_only,status:ST[t.status],wie:t.assignee=='together'?'Samen':t.assignee,notitie:t.note,foto:t.photo||'',
+const vanServer=t=>({id:t.id,room:t.area_id||'',dev:t.device_id||'',titel:t.title,prio:t.priority,due:t.due||'',ha:!!t.settings_only,status:ST[t.status],wie:t.assignee=='together'?'Samen':t.assignee,notitie:t.note,fotos:t.photos||(t.photo?[t.photo]:[]),
  mat:t.materials.map(m=>({id:m.id,t:m.name,ok:m.have})),door:t.created_by,gemaakt:ms(t.created_at),bezigDoor:t.started_by,bezigSinds:ms(t.started_at),af:ms(t.completed_at),rev:t.rev});
-const naarServer=j=>({id:j.id,area_id:j.room||null,device_id:j.dev||null,title:j.titel,priority:j.prio,due:j.due||null,settings_only:!!j.ha,status:TS[j.status],assignee:j.wie=='Samen'?'together':j.wie,note:j.notitie,photo:j.foto||null,materials:j.mat.map(m=>({id:m.id,name:m.t,have:!!m.ok})),rev:j.rev||0});
+const naarServer=j=>({id:j.id,area_id:j.room||null,device_id:j.dev||null,title:j.titel,priority:j.prio,due:j.due||null,settings_only:!!j.ha,status:TS[j.status],assignee:j.wie=='Samen'?'together':j.wie,note:j.notitie,photos:j.fotos,materials:j.mat.map(m=>({id:m.id,name:m.t,have:!!m.ok})),rev:j.rev||0});
 const DETAIL={kleur:'color',verf:'paint',afm:'size',vloer:'floor',lamp:'bulbs',notitie:'note'};
 
 // Apparaten uit Home Assistant, met batterij, temperatuur en bereikbaarheid.
@@ -611,7 +612,8 @@ const knoppen=(id,o,v)=>o.map(([a,b])=>`<button type="button" class="chip" data-
 const keus=(id,t,o,v)=>`<div role="group" aria-label="${t}"><h3>${t}</h3><input type="hidden" id="${id}" value="${esc(v)}"><div class="chips">${knoppen(id,o,v)}</div></div>`;
 const wieOpt=(ha,wie)=>[['',tx('Maakt niet uit')],...[...new Set([...who(ha),...(wie&&!ha?[wie]:[])])].map(p=>[p,wieNaam(p)])];
 const matRow=m=>`<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok?1:''}"><input value="${esc(m.t)}" aria-label="${tx('Materiaal')}" placeholder="${tx('Bijv. afplaktape')}"><button type="button" data-do="matx">${tx('Weg')}</button></div>`;
-const fotoVak=(x,url)=>`<h3>${tx('Foto')}</h3>${url||x.foto?`<img ${url?`src="${url}"`:foto(x.foto)} alt="${tx('Foto van de klus')}">`:''}<div class="chips"><button type="button" data-do="fotokies">${url||x.foto?tx('Andere foto'):tx('Foto toevoegen')}</button>${url||x.foto?`<button type="button" class="del" data-do="fotoweg">${tx('Foto verwijderen')}</button>`:''}</div>`;
+// Een foto is een naam op de server, of een nieuw bestand dat bij het opslaan wordt verstuurd. Tikken vergroot.
+const MAXFOTO=10,fotoVak=x=>`<h3>${tx('Foto’s')}</h3>${x.fotos.length?`<div class="fotos ${x.fotos.length>1?'meer2':''}">${x.fotos.map((n,i)=>`<div><button type="button" class="fk" data-do="fotogroot" aria-label="${tx('Foto {n} vergroten',{n:i+1})}"><img ${n.url?`src="${n.url}"`:foto(n)} alt="${tx('Foto van de klus')}"></button><button type="button" class="wd" data-do="fotoweg" data-id="${i}" aria-label="${tx('Foto {n} verwijderen',{n:i+1})}">×</button></div>`).join('')}</div>`:''}${x.fotos.length<MAXFOTO?`<div class="chips"><button type="button" data-do="fotokies">${tx('Foto toevoegen')}</button></div>`:''}`;
 const show=()=>{const{k,x}=form,isNew=form.isNew;
  dlg.innerHTML=k=='jobs'?`<form><h2 id="dt">${isNew?tx('Nieuwe klus'):tx('Klus bewerken')}</h2>
  <label>${tx('Wat moet er gebeuren?')}<input id="titel" required maxlength="120" value="${esc(x.titel)}"></label>
@@ -623,7 +625,7 @@ const show=()=>{const{k,x}=form,isNew=form.isNew;
  <div><h3><label for="due">${tx('Deadline')}</label></h3><div class="datum"><input id="due" type="date" value="${esc(x.due||'')}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx('Deadline wissen')}" ${x.due?'':'hidden'}>×</button></div></div></div>
  <div class="p"><div><h3>${tx('Materiaal')}</h3><div id="mats">${x.mat.map(matRow).join('')}</div><button type="button" data-do="matadd">${tx('Materiaal toevoegen')}</button></div>
  <div><h3><label for="notitie">${tx('Notitie')}</label></h3><textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></div>
- <div><div id="fotos">${fotoVak(x)}</div><input id="foto" type="file" accept="image/*" hidden></div></div>
+ <div><div id="fotos">${fotoVak(x)}</div><input id="foto" type="file" accept="image/*" multiple hidden></div></div>
  ${isNew?'':`<p class="sub">${esc(maker(x)||tx('Niet bekend wie deze klus heeft aangemaakt.'))}</p>`}
  <div class="act">${isNew?'':`<button type="button" class="del" data-do="del">${tx('Verwijderen')}</button>`}<button type="button" data-do="close">${tx('Annuleren')}</button><button class="main">${tx('Opslaan')}</button></div></form>`
  :`<form><h2 id="dt">${esc(x.naam)}</h2><p class="sub">${tx('Naam en icoon komen uit Home Assistant.')}</p>
@@ -651,7 +653,7 @@ const paneel=async(w,namen_)=>{const nu=()=>JSON.stringify([kop(),data.names]),v
  if(!P.isConnected)return;ontwerp=null;izoek='';last='';bouw();draw();toast(tx('Opgeslagen.'))};
 const grens=async(k,x)=>{const g={...S.limits[k],...x};S.limits={...S.limits,[k]:g};last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/save_limit',kind:k,...g}))}catch(e){fail(e)}};
 const DO={
- new(d){const h=location.hash;edit('jobs',{id:uid(),ha:F.soort=='ha'&&beheer(),room:d.room||(h.startsWith('#kamer-')?h.slice(7):F.kamers.find(room)||''),titel:'',prio:1,status:'idee',wie:'',notitie:'',foto:'',af:'',mat:[]},true)},
+ new(d){const h=location.hash;edit('jobs',{id:uid(),ha:F.soort=='ha'&&beheer(),room:d.room||(h.startsWith('#kamer-')?h.slice(7):F.kamers.find(room)||''),titel:'',prio:1,status:'idee',wie:'',notitie:'',fotos:[],af:'',mat:[]},true)},
  job(d){edit('jobs',S.jobs.find(j=>j.id==d.id))},
  room(d){edit('rooms',room(d.id))},
  async begin(d){const j=S.jobs.find(x=>x.id==d.id);if(await save('jobs',finish(j,'bezig')))toast(tx('Begonnen: {t}',{t:j.titel}),()=>save('jobs',j))},
@@ -663,7 +665,8 @@ const DO={
   // Een Home Assistant-klus kan alleen naar een beheerder.
   if(d.id=='ha'){const w=$('#wie'),o=wieOpt(!!d.v,w.value);if(!o.some(([v])=>v==w.value))w.value='';w.nextElementSibling.innerHTML=knoppen('wie',o,w.value);$('#hauitleg').hidden=!d.v}},
  fotokies(){$('#foto').click()},
- fotoweg(){$('#foto').value='';form.x.foto='';$('#fotos').innerHTML=fotoVak(form.x);$('[data-do=fotokies]').focus()},
+ fotoweg(d){form.x.fotos.splice(d.id,1);$('#fotos').innerHTML=fotoVak(form.x);$('[data-do=fotokies]').focus()},
+ fotogroot(d,b){b.parentElement.classList.toggle('groot')},
  matx(d,b){b.closest('.mat').remove()},
  geendatum(d,b){$('#due').value='';b.hidden=true},
  close(){dlg.close()},
@@ -687,8 +690,8 @@ const DO={
  wis(d){F={...F,toon:d.v?'open':F.toon,kamers:[],wie:'',soort:'',prio:-1,zoek:''};saveF();draw()},
  async copy(){const t=S.jobs.filter(open).flatMap(j=>j.mat.filter(m=>!m.ok).map(m=>`- ${m.t} (${j.titel})`)).join('\n');try{await kopieer(t);toast(tx('Lijst gekopieerd.'))}catch{toast(tx('Kopiëren mag niet in deze browser.'))}},
  async mute(d){const uit=!S.mute.includes(d.id);S.mute=uit?[...S.mute,d.id]:S.mute.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/mute_device',device_id:d.id,muted:uit}))}catch(e){fail(e)}},
- devjob(d){const v=S.ha.dev.find(x=>x.id==d.id),p=issue(v);edit('jobs',{id:uid(),room:S.rooms.some(r=>r.id==v.area)?v.area:'',titel:v.naam+': '+p[1],prio:1,status:'idee',wie:'',notitie:'',foto:'',af:'',dev:v.id,ha:true,mat:p[2]=='bat'?[{id:uid(),t:tx('Batterij voor {t}',{t:v.naam}),ok:false}]:[]},true)}};
-dlg.addEventListener('change',e=>{if(e.target.id=='due')dlg.querySelector('[data-do=geendatum]').hidden=!e.target.value;if(e.target.id=='foto'){const f=e.target.files[0];$('#fotos').innerHTML=fotoVak(form.x,f&&URL.createObjectURL(f))}});
+ devjob(d){const v=S.ha.dev.find(x=>x.id==d.id),p=issue(v);edit('jobs',{id:uid(),room:S.rooms.some(r=>r.id==v.area)?v.area:'',titel:v.naam+': '+p[1],prio:1,status:'idee',wie:'',notitie:'',fotos:[],af:'',dev:v.id,ha:true,mat:p[2]=='bat'?[{id:uid(),t:tx('Batterij voor {t}',{t:v.naam}),ok:false}]:[]},true)}};
+dlg.addEventListener('change',e=>{if(e.target.id=='due')dlg.querySelector('[data-do=geendatum]').hidden=!e.target.value;if(e.target.id=='foto'){const l=form.x.fotos,n=[...e.target.files],vrij=MAXFOTO-l.length;l.push(...n.slice(0,vrij).map(f=>({f,url:URL.createObjectURL(f)})));e.target.value='';$('#fotos').innerHTML=fotoVak(form.x);if(n.length>vrij)toast(tx('Er passen hooguit {n} foto’s bij een klus.',{n:MAXFOTO}))}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.go)location.hash=d.go;else if(d.f){F[d.f]=d.f=='kamers'?(!d.v?[]:F.kamers.includes(d.v)?F.kamers.filter(x=>x!=d.v):[...F.kamers,d.v]):d.f=='prio'?+d.v:d.v;saveF();draw();if(d.f=='toon')scrollTo(0,0)}else if(d.do)DO[d.do](d,b)});
 document.addEventListener('input',e=>{if(e.target.id=='izoek'){izoek=e.target.value;draw()}if(e.target.dataset.t){ontwerp[e.target.dataset.t]=e.target.value;draw()}
@@ -703,8 +706,10 @@ dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=re
  if(f.k=='jobs'){x.mat=x.mat.filter(m=>m.t);if(f.isNew){x.door=ik();x.gemaakt=Date.now()}const old=f.isNew?null:f.x;
   if(x.status=='idee'&&f.isNew&&x.mat.some(m=>!m.ok))x.status='materiaal';
   x=finish({...x,status:old?.status,af:old?.af},x.status);
-  const file=$('#foto').files[0];
-  if(file){const b=dlg.querySelector('form .act .main');b.disabled=true;b.textContent=tx('Foto opslaan…');try{x.foto=await shrink(file)}catch{b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}}
+  const l=f.x.fotos,b=dlg.querySelector('form .act .main');
+  if(l.some(n=>n.f)){b.disabled=true;b.textContent=tx('Foto opslaan…');
+   for(const n of[...l])if(n.f)try{const naam=await shrink(n.f);if(form!=f)return;l[l.indexOf(n)]=naam}catch{if(form!=f)return;b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}
+  x.fotos=[...l]}
  dlg.close();save(f.k,x,true)});
 let terug=0,toenF,instY=0;
 const SUB=['ai','naam','over','personen','opties','taal','achtergrond','meldingen'];

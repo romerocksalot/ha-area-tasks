@@ -12,7 +12,7 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 - **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
 - **Deadlines.** The number of overdue tasks shows in the sidebar.
 - **Shopping list** with the materials for all tasks.
-- **Details per task:** priority, status, person, photo and note.
+- **Details per task:** priority, status, person, photos and note.
 - **Details per area:** paint colour, dimensions, floor covering and light bulbs.
 - **Device alerts for admins.** Turn a low battery, an unreachable device, or a humidity, CO2 or temperature reading into a task. You set the limits.
 - **Your look.** Choose the glass style with your own background, or the Home Assistant style that follows your theme, light or dark. In English and Dutch.

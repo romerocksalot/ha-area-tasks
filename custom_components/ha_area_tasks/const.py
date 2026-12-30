@@ -6,6 +6,7 @@ PANEL_URL = "area-tasks"
 STATIC_URL = "/ha_area_tasks_static"
 PHOTO_URL = "/api/ha_area_tasks/photo"
 MAX_PHOTO_BYTES = 8_000_000
+MAX_PHOTOS = 10
 
 # Assignee value for a task that everyone does together.
 TOGETHER = "together"

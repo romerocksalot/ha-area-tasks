@@ -55,13 +55,16 @@ class TaskStore:
         """Load everything from disk."""
         if data := await self._store.async_load():
             self.tasks = {task["id"]: task for task in data["tasks"]}
+            for task in self.tasks.values():
+                # Before 0.9.1 a task had one photo.
+                task.setdefault("photos", [task["photo"]] if task["photo"] else [])
             self.areas = data["areas"]
             self.muted = data["muted"]
             self.hidden_people = data.get("hidden_people", [])
             self.ai_access = data.get("ai_access", False)
             self.names = {**self.names, **data.get("names", {})}
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
-        used = {task["photo"] for task in self.tasks.values() if task["photo"]}
+        used = {photo for task in self.tasks.values() for photo in task["photos"]}
         await self.hass.async_add_executor_job(self._clean_photos, used)
 
     def _clean_photos(self, used: set[str]) -> None:
@@ -108,6 +111,12 @@ class TaskStore:
         else:
             stamps = dict.fromkeys(STAMPS)
             stamps.update(created_by=user, created_at=now)
+
+        photos = task.pop("photos", None)
+        if photos is None:
+            first = [task["photo"]] if task["photo"] else []
+            photos = first + (base["photos"][1:] if base else [])
+        task.update(photo=photos[0] if photos else None, photos=photos)
 
         status, before = task["status"], base["status"] if base else None
         if status != before:
