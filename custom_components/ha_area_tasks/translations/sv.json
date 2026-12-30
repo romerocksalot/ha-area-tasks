@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Lägger till en översikt över uppgifter per område i sidofältet.",
+        "data": {
+          "sidebar_title": "Namn i sidofältet"
+        },
+        "data_description": {
+          "sidebar_title": "Du kan ändra det senare i appens inställningar."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Öppna uppgifter",
+        "unit_of_measurement": "uppgifter"
+      },
+      "active_tasks": {
+        "name": "Pågående uppgifter",
+        "unit_of_measurement": "uppgifter"
+      },
+      "overdue_tasks": {
+        "name": "Försenade uppgifter",
+        "unit_of_measurement": "uppgifter"
+      }
+    }
+  }
+}

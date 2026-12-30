@@ -14,7 +14,14 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .api import async_register
-from .const import CONF_SIDEBAR_TITLE, DOMAIN, PANEL_URL, STATIC_URL, default_title
+from .const import (
+    CONF_SIDEBAR_TITLE,
+    DOMAIN,
+    PANEL_URL,
+    STATIC_URL,
+    TITLES,
+    default_title,
+)
 from .store import TaskStore
 
 type AreaTasksConfigEntry = ConfigEntry[TaskStore]
@@ -51,6 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
         config={
             "page": f"{STATIC_URL}/index.html?v={version}",
             "version": str(version),
+            "titles": TITLES,
         },
     )
     # Shows the number of overdue tasks at the panel in the sidebar.

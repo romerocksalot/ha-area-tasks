@@ -24,6 +24,7 @@ from .const import (
     MCP_SERVER,
     PHOTO_URL,
     STATUSES,
+    TITLES,
     TOGETHER,
 )
 from .store import ConflictError, TaskStore
@@ -311,8 +312,7 @@ def ws_names(hass, connection, msg) -> None:
 @websocket_api.websocket_command(
     {
         vol.Required("type"): f"{DOMAIN}/save_names",
-        vol.Required("nl"): text(40),
-        vol.Required("en"): text(40),
+        vol.Required("names"): {vol.In(TITLES): text(40)},
     }
 )
 @websocket_api.require_admin
@@ -320,7 +320,7 @@ def ws_names(hass, connection, msg) -> None:
 async def ws_save_names(hass, connection, msg) -> None:
     """Change the name of the app per language; admins only."""
     if store := _store_or_error(hass, connection, msg):
-        await store.async_save_names({"nl": msg["nl"], "en": msg["en"]})
+        await store.async_save_names(msg["names"])
         connection.send_result(msg["id"])
 
 

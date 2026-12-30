@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Aggiunge alla barra laterale una panoramica delle attività per area.",
+        "data": {
+          "sidebar_title": "Nome nella barra laterale"
+        },
+        "data_description": {
+          "sidebar_title": "Puoi modificarlo in seguito nelle impostazioni dell’app."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Attività aperte",
+        "unit_of_measurement": "attività"
+      },
+      "active_tasks": {
+        "name": "Attività in corso",
+        "unit_of_measurement": "attività"
+      },
+      "overdue_tasks": {
+        "name": "Attività in ritardo",
+        "unit_of_measurement": "attività"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Dodaje do paska bocznego przegląd zadań według obszarów.",
+        "data": {
+          "sidebar_title": "Nazwa na pasku bocznym"
+        },
+        "data_description": {
+          "sidebar_title": "Możesz to później zmienić w ustawieniach aplikacji."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Otwarte zadania",
+        "unit_of_measurement": "zadania"
+      },
+      "active_tasks": {
+        "name": "Zadania w toku",
+        "unit_of_measurement": "zadania"
+      },
+      "overdue_tasks": {
+        "name": "Zadania po terminie",
+        "unit_of_measurement": "zadania"
+      }
+    }
+  }
+}

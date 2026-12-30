@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_LIMITS, DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS
+from .const import DEFAULT_LIMITS, DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS, TITLES
 
 # Stamped by the server. Values sent by a client are ignored.
 STAMPS = (
@@ -42,6 +42,16 @@ def is_overdue(task: dict[str, Any]) -> bool:
     )
 
 
+def own_names(names: dict[str, str]) -> dict[str, str]:
+    """Leave out names that are empty or the default anyway."""
+    names = {language: name for language, name in names.items() if name}
+    if names.get("en") == TITLES["en"]:
+        del names["en"]
+    if "en" in names:
+        return names
+    return {key: name for key, name in names.items() if name != TITLES.get(key)}
+
+
 class ConflictError(HomeAssistantError):
     """The task was changed by someone else in the meantime."""
 
@@ -66,8 +76,8 @@ class TaskStore:
         self.ai_access = False
         # Whether it may also create and change tasks.
         self.ai_write = False
-        # Own name of the app per language; empty means the title of the panel.
-        self.names = {"nl": "", "en": ""}
+        # Own name of the app per language; a language without one gets the English one.
+        self.names: dict[str, str] = {}
         self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
 
     async def async_load(self) -> None:
@@ -82,7 +92,7 @@ class TaskStore:
             self.hidden_people = data.get("hidden_people", [])
             self.ai_access = data.get("ai_access", False)
             self.ai_write = data.get("ai_write", False)
-            self.names = {**self.names, **data.get("names", {})}
+            self.names = own_names(data.get("names", {}))
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {photo for task in self.tasks.values() for photo in task["photos"]}
         await self.hass.async_add_executor_job(self._clean_photos, used)
@@ -198,7 +208,7 @@ class TaskStore:
 
     async def async_save_names(self, names: dict[str, str]) -> None:
         """Save the name of the app per language."""
-        self.names = names
+        self.names = own_names(names)
         await self._changed()
 
     async def async_save_limit(self, kind: str, limit: dict[str, Any]) -> None:

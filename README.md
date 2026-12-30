@@ -15,7 +15,8 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 - **Details per task:** priority, status, person, photos and note.
 - **Details per area:** paint colour, dimensions, floor covering and light bulbs.
 - **Device alerts for admins.** Turn a low battery, an unreachable device, or a humidity, CO2 or temperature reading into a task. You set the limits.
-- **Your look.** Choose the glass style with your own background, or the Home Assistant style that follows your theme, light or dark. In English and Dutch.
+- **Your look.** Choose the glass style with your own background, or the Home Assistant style that follows your theme, light or dark.
+- **Your language.** The app follows the language of each user's Home Assistant profile. See [Languages](#languages).
 
 HA Area Tasks reads your devices but never switches anything.
 
@@ -31,7 +32,7 @@ HA Area Tasks reads your devices but never switches anything.
 
 Tasks about Home Assistant itself are in the same overview, with a **Home Assistant** label. They can belong to an area, and you can filter on them. Only admins see these tasks and can be assigned to them.
 
-The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the language, the appearance, the name in Dutch and English and the icon, the alert limits and who can be assigned a task.
+The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the appearance, the name in each language and the icon, the alert limits and who can be assigned a task.
 
 ![Settings with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 
@@ -65,6 +66,12 @@ A second switch lets the AI create and update tasks. It can then also write an *
 <img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/ai.jpg" alt="AI access with two switches, and a task with an approach written by AI" width="600">
 
 The AI sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
+
+## Languages
+
+Danish, Dutch, English, French, German, Italian, Polish, Portuguese, Spanish and Swedish. Everyone sees the app in the language of their own Home Assistant profile. With any other language, the app is in English.
+
+Most translations were made by AI. Corrections and new languages are welcome: copy a file in `custom_components/ha_area_tasks/frontend/languages` and one in `translations`, and add the language to `TITLES` in `const.py`.
 
 ## Good to know
 

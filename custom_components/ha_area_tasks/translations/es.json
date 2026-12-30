@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Añade a la barra lateral un resumen de las tareas por área.",
+        "data": {
+          "sidebar_title": "Nombre en la barra lateral"
+        },
+        "data_description": {
+          "sidebar_title": "Puedes cambiarlo más adelante en los ajustes de la app."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Tareas pendientes",
+        "unit_of_measurement": "tareas"
+      },
+      "active_tasks": {
+        "name": "Tareas en curso",
+        "unit_of_measurement": "tareas"
+      },
+      "overdue_tasks": {
+        "name": "Tareas atrasadas",
+        "unit_of_measurement": "tareas"
+      }
+    }
+  }
+}

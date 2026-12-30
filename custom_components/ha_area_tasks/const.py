@@ -36,6 +36,22 @@ DEFAULT_LIMITS = {
 }
 
 
+# The languages of the app with its default name. Each language except English has a
+# file in frontend/languages and one in translations.
+TITLES = {
+    "en": "Tasks",
+    "nl": "Klussen",
+    "de": "Aufgaben",
+    "fr": "Tâches",
+    "es": "Tareas",
+    "it": "Attività",
+    "pt": "Tarefas",
+    "pl": "Zadania",
+    "sv": "Uppgifter",
+    "da": "Opgaver",
+}
+
+
 def default_title(language: str) -> str:
     """Return the default sidebar title for a language."""
-    return "Klussen" if language.split("-")[0] == "nl" else "Tasks"
+    return TITLES.get(language.split("-")[0], TITLES["en"])

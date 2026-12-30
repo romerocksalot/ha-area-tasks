@@ -2,27 +2,26 @@
 // same way as Home Assistant does for Settings, and the name in the language of the
 // user. Home Assistant has no official way to do this for a custom panel. If its
 // sidebar changes, only these two things disappear.
-let names, seenPanels, language;
+let names, seenPanels;
 const label = async (hass, item) => {
   if (hass.panels !== seenPanels) {
     seenPanels = hass.panels;
     try {
       names = await hass.callWS({ type: "ha_area_tasks/names" });
-      language = (await hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" })).value
-        ?.language;
     } catch {
       names = undefined;
     }
   }
-  if (!names) return;
-  const own = ["nl", "en"].includes(language) ? language : hass.language;
-  const lang = own?.split("-")[0] === "nl" ? "nl" : "en";
+  const { title, config } = hass.panels["area-tasks"] || {};
+  if (!names || !config?.titles) return;
+  const { titles } = config;
+  const base = (hass.language || "en").split("-")[0];
+  // The own name in a language, else the own English name, else the default.
+  const name = (own, lang) => own[lang] || own.en || titles[lang];
   // Home Assistant has one title for everyone. Only replace the one set in the app,
   // or the default one; a title that was changed elsewhere stays as it is.
-  const title = hass.panels["area-tasks"]?.title;
-  const standard = { nl: "Klussen", en: "Tasks" };
-  const set = [names, standard].find((n) => title && Object.values(n).includes(title));
-  const text = set?.[lang] || title;
+  const set = [names, {}].find((own) => Object.keys(titles).some((l) => name(own, l) === title));
+  const text = set ? name(set, base in titles ? base : "en") : title;
   // Change the text itself, because Home Assistant keeps updating the element.
   for (const part of [
     item.querySelector(".item-text"),
@@ -31,8 +30,6 @@ const label = async (hass, item) => {
     for (const node of part?.childNodes || [])
       if (node.nodeType === 3 && node.data.trim() && node.data !== text) node.data = text;
 };
-// The panel tells when someone picks another language in the app.
-window.addEventListener("ha-area-tasks-language", () => (seenPanels = undefined));
 const show = () => {
   const root = document.querySelector("home-assistant");
   const hass = root?.hass;

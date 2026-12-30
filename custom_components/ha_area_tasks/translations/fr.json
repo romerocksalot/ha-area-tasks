@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Ajoute une vue des tâches par pièce à la barre latérale.",
+        "data": {
+          "sidebar_title": "Nom dans la barre latérale"
+        },
+        "data_description": {
+          "sidebar_title": "Vous pourrez le modifier plus tard dans les paramètres de l’application."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Tâches ouvertes",
+        "unit_of_measurement": "tâches"
+      },
+      "active_tasks": {
+        "name": "Tâches en cours",
+        "unit_of_measurement": "tâches"
+      },
+      "overdue_tasks": {
+        "name": "Tâches en retard",
+        "unit_of_measurement": "tâches"
+      }
+    }
+  }
+}

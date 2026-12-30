@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA Area Tasks",
+        "description": "Tilføjer en oversigt over opgaver pr. område til sidebjælken.",
+        "data": {
+          "sidebar_title": "Navn i sidebjælken"
+        },
+        "data_description": {
+          "sidebar_title": "Du kan ændre det senere i appens indstillinger."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "open_tasks": {
+        "name": "Åbne opgaver",
+        "unit_of_measurement": "opgaver"
+      },
+      "active_tasks": {
+        "name": "Opgaver i gang",
+        "unit_of_measurement": "opgaver"
+      },
+      "overdue_tasks": {
+        "name": "Overskredne opgaver",
+        "unit_of_measurement": "opgaver"
+      }
+    }
+  }
+}

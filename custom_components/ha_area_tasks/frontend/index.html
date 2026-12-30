@@ -100,7 +100,7 @@
           0 4px 10px #0003;
         -webkit-tap-highlight-color: transparent;
       }
-      button {
+      :where(:lang(en), :lang(nl)) button {
         text-transform: capitalize;
       }
       .open,
@@ -774,6 +774,8 @@
         gap: 12px;
       }
       .lim label {
+        hyphens: auto;
+        overflow-wrap: anywhere;
         flex: 1;
         gap: 0;
       }
@@ -948,6 +950,22 @@
         box-shadow: none;
       }
       @media (max-width: 600px) {
+        .lim {
+          gap: 8px;
+        }
+        .lim input {
+          width: 70px;
+          padding-inline: 8px;
+        }
+        .een {
+          width: 30px;
+        }
+        .kleur label {
+          font-size: 15px;
+        }
+        .act button {
+          padding-inline: 13px;
+        }
         input::-webkit-calendar-picker-indicator {
           display: none;
         }
@@ -1311,270 +1329,51 @@
 
         // ---------- Taal ----------
 
-        // Teksten staan in het Nederlands in de code; hier staat de Engelse vertaling. Een taal erbij is een lijst erbij.
-        const TALEN = {
-          en: {
-            "nog 1 ding kopen": "1 item to buy",
-            "nog {n} dingen kopen": "{n} items to buy",
-            "{t} afvinken": "Mark {t} as done",
-            "Af op {d}": "Done on {d}",
-            Af: "Done",
-            Samen: "Together",
-            "Niet bereikbaar": "Unavailable",
-            "controleren: niet bereikbaar": "check why it is unavailable",
-            "Batterij {n}%": "Battery {n}%",
-            "batterij vervangen": "replace battery",
-            "Vochtig, {n}%": "Humid, {n}%",
-            "ventilatie nakijken": "check ventilation",
-            "{n}% vocht": "{n}% humidity",
-            "batterij {n}%": "battery {n}%",
-            "Batterij voor {t}": "Battery for {t}",
-            "Uit of niet bereikbaar, meldingen uit": "Off or unavailable, alerts off",
-            "meldingen uit": "alerts off",
-            "Nog {n}…": "{n} more…",
-            "{n} actief": "{n} active",
-            "1 klus": "1 task",
-            "{n} klussen": "{n} tasks",
-            "{n} te halen": "{n} to buy",
-            "alles in huis": "nothing to buy",
-            "Nog 1 ding te halen": "1 item to buy",
-            "Nog {n} dingen te halen": "{n} items to buy",
-            "{t} in huis": "Got {t}",
-            "Af: {t}": "Done: {t}",
-            "Alles in huis. {t} is klaar om te doen.": "You have everything. {t} is ready to do.",
-            "Verwijderd: {t}": "Deleted: {t}",
-            Idee: "Idea",
-            "Materiaal nodig": "Needs materials",
-            "Klaar om te doen": "Ready to do",
-            Boven: "Upstairs",
-            "Begane grond": "Ground floor",
-            Buiten: "Outside",
-            Zolder: "Attic",
-            Kelder: "Basement",
-            Petrol: "Teal",
-            Bos: "Forest",
-            Bloementuin: "Flower garden",
-            Lavendel: "Lavender",
-            Avondrood: "Sunset",
-            Bordeaux: "Burgundy",
-            Oceaan: "Ocean",
-            Grafiet: "Graphite",
-            "Kan nu": "Can do now",
-            Ideeën: "Ideas",
-            "Iemand anders heeft deze klus net aangepast. Nog eens opslaan vervangt die wijziging.":
-              "Someone else just changed this task. Saving again replaces that change.",
-            "Niet opgeslagen. Controleer de verbinding.": "Not saved. Check the connection.",
-            "Ongedaan maken": "Undo",
-            Sluiten: "Close",
-            Urgent: "Urgent",
-            "Zonder ruimte": "No area",
-            "Klus staat open": "View task",
-            "Maak klus": "Create task",
-            "Weer melden": "Turn on alerts",
-            "Niet melden": "Mute alerts",
-            "Geen klussen met deze filters.": "No tasks match these filters.",
-            Instellingen: "Settings",
-            Toon: "Show",
-            Ruimte: "Area",
-            Alles: "All",
-            Minder: "Less",
-            "Zoek op klus, ruimte of materiaal": "Search tasks, areas or materials",
-            Zoeken: "Search",
-            Wie: "Who",
-            Iedereen: "Everyone",
-            "Maakt niet uit": "Any",
-            Prioriteit: "Priority",
-            Normaal: "Normal",
-            "Kan wachten": "Can wait",
-            Volgorde: "Order",
-            "Per ruimte": "By area",
-            "Urgent eerst": "Urgent first",
-            "Filters wissen": "Clear filters",
-            "Alles is af.": "Everything is done.",
-            "Apparaten die aandacht vragen": "Devices that need attention",
-            Bouwmarktlijst: "Shopping list",
-            Terug: "Back",
-            "Alles is in huis": "Nothing to buy",
-            "Lijst kopiëren": "Copy list",
-            "Zet materiaal bij een klus, dan verschijnt het hier vanzelf.":
-              "Add materials to a task and they show up here.",
-            "Nog geen klussen in deze ruimte.": "No tasks in this area yet.",
-            "Klus in deze ruimte": "Add task in this area",
-            Ruimtepaspoort: "Area details",
-            Muurkleur: "Wall colour",
-            Afmetingen: "Dimensions",
-            Vloer: "Floor covering",
-            Lampen: "Light bulbs",
-            Notitie: "Note",
-            "Nog niet ingevuld": "Not filled in yet",
-            "Ruimte bewerken": "Edit area",
-            Taal: "Language",
-            Achtergrond: "Background",
-            "Eigen kleuren": "Custom colours",
-            Bovenaan: "Top",
-            Links: "Left",
-            Rechtsonder: "Bottom right",
-            "Heel lichte kleuren worden iets donkerder gemaakt, zodat de tekst leesbaar blijft.":
-              "Very light colours are darkened slightly to keep the text readable.",
-            Weg: "Remove",
-            Materiaal: "Materials",
-            "Bijv. afplaktape": "E.g. masking tape",
-            "Nieuwe klus": "New task",
-            "Klus bewerken": "Edit task",
-            "Wat moet er gebeuren?": "What needs doing?",
-            Status: "Status",
-            "Materiaal toevoegen": "Add material",
-            "Foto van de klus": "Photo of the task",
-            Verwijderen: "Delete",
-            Annuleren: "Cancel",
-            Opslaan: "Save",
-            "Verf en kleurcode": "Paint and colour code",
-            "Lijst gekopieerd.": "List copied.",
-            "Kopiëren mag niet in deze browser.": "This browser does not allow copying.",
-            "Foto opslaan…": "Saving photo…",
-            "Deze foto kan niet worden gelezen of opgeslagen.": "This photo cannot be read or saved.",
-            "HA Area Tasks is niet bereikbaar": "HA Area Tasks is unavailable",
-            "Aangemaakt door {t}, {d}": "Created by {t}, {d}",
-            "Niet bekend wie deze klus heeft aangemaakt.": "It is not known who created this task.",
-            "Nieuwste eerst": "Newest first",
-            Bezig: "In progress",
-            "Mee bezig": "In progress",
-            "Bezig: {t}, sinds {d}": "In progress: {t}, since {d}",
-            Start: "Start",
-            "{t} starten": "Start {t}",
-            "Begonnen: {t}": "Started: {t}",
-            "Klussen per ruimte, voor Home Assistant.": "Tasks per area, for Home Assistant.",
-            "Batterij bijna leeg": "Battery almost empty",
-            "nu niet bereikbaar": "unavailable right now",
-            Zijmenu: "Sidebar",
-            "Maak eerst ruimtes aan in Home Assistant.": "Create areas in Home Assistant first.",
-            "Naar ruimtes": "Go to areas",
-            "Zoals Home Assistant": "Same as Home Assistant",
-            "Versie {v}": "Version {v}",
-            "Naam en icoon komen uit Home Assistant.": "Name and icon come from Home Assistant.",
-            "Iemand anders heeft deze klus net aangepast. Kijk even en probeer het opnieuw.":
-              "Someone else just changed this task. Have a look and try again.",
-            "Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.":
-              "Check under Settings, Devices and services, whether the integration is loaded.",
-            Filters: "Filters",
-            "Toon 1 klus": "Show 1 task",
-            "Toon {n} klussen": "Show {n} tasks",
-            "Filter {t} wissen": "Clear filter {t}",
-            "Klus maken": "Create task",
-            "Nog geen klussen.": "No tasks yet.",
-            "Batterij, tot en met": "Battery, at or below",
-            "Onbereikbaar, langer dan": "Unavailable, longer than",
-            uur: "hours",
-            "CO2, vanaf": "CO2, at or above",
-            "Temperatuur, tot en met": "Temperature, at or below",
-            "Temperatuur, vanaf": "Temperature, at or above",
-            "Vocht, vanaf": "Humidity, at or above",
-            "CO2 {n} ppm": "CO2 {n} ppm",
-            "Koud, {t}": "Cold, {t}",
-            "Warm, {t}": "Warm, {t}",
-            "temperatuur nakijken": "check temperature",
-            "Geldt voor iedereen in huis.": "Applies to everyone in the house.",
-            Uit: "Off",
-            "Nu 1 apparaat": "1 device right now",
-            "Nu {n} apparaten": "{n} devices right now",
-            "Te laat": "Overdue",
-            "Te laat, deadline {d}": "Overdue, due {d}",
-            "Deadline vandaag": "Due today",
-            "Deadline {d}": "Due {d}",
-            Deadline: "Deadline",
-            "Deadline eerst": "Deadline first",
-            "Deadline wissen": "Clear deadline",
-            "Verberg afgeronde klussen": "Hide completed tasks",
-            "Toon afgeronde klussen ({n})": "Show completed tasks ({n})",
-            "{n} vragen aandacht": "{n} need attention",
-            "Alles in orde.": "Everything is fine.",
-            "Verberg apparaten zonder meldingen": "Hide muted devices",
-            "Meldingen uit ({n})": "Muted devices ({n})",
-            "Meldingen van apparaten": "Device alerts",
-            "{n} aan": "{n} on",
-            "Foto toevoegen": "Add photo",
-            Weergave: "Appearance",
-            Stijl: "Style",
-            Glas: "Glass",
-            "Volgt het thema uit je Home Assistant-profiel, licht of donker.":
-              "Follows the theme in your Home Assistant profile, light or dark.",
-            "Nog {n} tonen": "Show {n} more",
-            "Minder tonen": "Show less",
-            "Alleen beheerders kunnen een Home Assistant-klus krijgen.":
-              "Only admins can get a Home Assistant task.",
-            Personen: "People",
-            "Kies wie je een klus kunt geven. Geldt voor iedereen in huis.":
-              "Choose who you can assign tasks to. Applies to everyone in the house.",
-            Beheerder: "Admin",
-            Gebruiker: "User",
-            "Niet te kiezen": "Not offered",
-            "Klussen die iemand al heeft, blijven staan. Home Assistant-klussen kun je alleen aan beheerders geven.":
-              "Tasks that someone already has stay as they are. Home Assistant tasks can only go to admins.",
-            "{n} van {m}": "{n} of {m}",
-            "Over deze app": "About",
-            "Probleem melden": "Report a Problem",
-            "Wijziging voorstellen": "Suggest a Change",
-            "Bekijk op GitHub": "View on GitHub",
-            "Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.":
-              "You need a GitHub account to post. Posts are public, so leave out private details.",
-            "Naam en icoon": "Name and icon",
-            Naam: "Name",
-            Icoon: "Icon",
-            "Zoek een icoon, in het Engels": "Search for an icon",
-            "Geen icoon gevonden.": "No icon found.",
-            "Iconen laden…": "Loading icons…",
-            "Standaard herstellen": "Restore Default",
-            "Opgeslagen.": "Saved.",
-            "AI-toegang": "AI access",
-            "AI mag klussen lezen": "AI can read tasks",
-            "Een AI-app zoals Claude kan dan meedenken over je klussen.":
-              "An AI app such as Claude can then think along about your tasks.",
-            "De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets verwijderen. Wat hij opvraagt, gaat naar de maker van die AI.":
-              "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.",
-            "De MCP-server van Home Assistant staat aan.": "The MCP server of Home Assistant is on.",
-            "Uitleg over koppelen": "How to Connect",
-            "Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.":
-              "The AI only sees Home Assistant tasks when it is logged in as an admin.",
-            "Dit kan alleen aan als de MCP-server van Home Assistant aanstaat.":
-              "You can only turn this on when the MCP server of Home Assistant is on.",
-            "Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe, of zet hem daar aan.":
-              "In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.",
-            Huishouden: "Household",
-            Soort: "Type",
-            "Alleen beheerders zien deze klus.": "Only admins see this task.",
-            "Zo staat de app in het zijmenu en bovenin het overzicht. Iedereen ziet de naam in zijn eigen taal.":
-              "This is how the app shows in the sidebar and at the top of the overview. Everyone sees the name in their own language.",
-            "Foto’s": "Photos",
-            "Foto {n} vergroten": "Enlarge photo {n}",
-            "Foto {n} verwijderen": "Remove photo {n}",
-            "Er passen hooguit {n} foto’s bij een klus.": "A task can have up to {n} photos.",
-            "AI mag klussen maken en bijwerken": "AI can create and update tasks",
-            "Hij kan dan ook een aanpak bij een klus zetten.": "It can then also add an approach to a task.",
-            "Lezen en bijwerken": "Read and update",
-            "Alleen lezen": "Read only",
-            Aanpak: "Approach",
-            "Geschreven door AI, {d}": "Written by AI, {d}",
-            "Nog geen aanpak. Vraag je AI-app om er een te maken.":
-              "No approach yet. Ask your AI app to make one.",
-            "Nog geen aanpak. De AI mag nog niet schrijven; een beheerder zet dat aan bij AI-toegang.":
-              "No approach yet. The AI cannot write yet; an admin can turn that on under AI Access.",
-          },
-        };
+        // De teksten in de code zijn Engels. Per andere taal staat er een bestand in de map languages; wat daar
+        // ontbreekt, blijft Engels. De lijst met talen staat in const.py.
         let taal = "en",
-          keuze = "auto";
-        const tx = (s, v) => (TALEN[taal]?.[s] ?? s).replace(/\{(\w)\}/g, (m, k) => v?.[k] ?? m);
-        const land = () => (taal == "nl" ? "nl-NL" : "en-GB");
-        const zetTaal = () => {
-          const t = keuze == "auto" ? P?.hass.language || "en" : keuze;
-          taal = t.split("-")[0] == "nl" ? "nl" : "en";
+          teksten = {};
+        const tx = (s, v) => (teksten[s] ?? s).replace(/\{(\w)\}/g, (m, k) => v?.[k] ?? m);
+        // Voor datums en getallen; hier telt ook het land uit het profiel mee.
+        const land = () => {
+          const t = P.hass.language || "en";
+          return t == "en" || basis(t) != taal ? (taal == "en" ? "en-GB" : taal) : t;
+        };
+        const titels = () => P._panel.config.titles;
+        // Van bijvoorbeeld pt-BR naar pt; een taal die de app niet kent, wordt Engels.
+        const basis = (t) => {
+          const k = (t || "en").split("-")[0];
+          return k in titels() ? k : "en";
+        };
+        // De naam van een taal in die taal zelf, met een hoofdletter.
+        const taalNaam = (t) => {
+          const n = new Intl.DisplayNames([t], { type: "language" }).of(t);
+          return n[0].toLocaleUpperCase(t) + n.slice(1);
+        };
+        // De app volgt de taal uit het Home Assistant-profiel.
+        const zetTaal = async () => {
+          const nieuw = basis(P.hass.language);
+          if (nieuw != taal) {
+            let lijst = {};
+            if (nieuw != "en")
+              try {
+                const r = await fetch(`languages/${nieuw}.json${location.search}`);
+                if (!r.ok) return;
+                lijst = await r.json();
+              } catch {
+                return;
+              }
+            taal = nieuw;
+            teksten = lijst;
+          }
           document.documentElement.lang = taal;
         };
         const STATUS = {
-          idee: "Idee",
-          materiaal: "Materiaal nodig",
-          klaar: "Klaar om te doen",
-          bezig: "Mee bezig",
-          af: "Af",
+          idee: "Idea",
+          materiaal: "Needs materials",
+          klaar: "Ready to do",
+          bezig: "In progress",
+          af: "Done",
         };
 
         // ---------- Iconen en ruimtes ----------
@@ -1703,14 +1502,14 @@
 
         // Drie gloedkleuren: boven, links en rechtsonder.
         const THEMA = [
-          ["Petrol", "#1f7a78", "#2f5f9e", "#46357f"],
-          ["Bos", "#3f7a45", "#6b7a2c", "#1f5a5a"],
-          ["Bloementuin", "#6059a8", "#b0522a", "#3c6b3f"],
-          ["Lavendel", "#7a5bb5", "#4a5fae", "#8a3f7d"],
-          ["Avondrood", "#b04a34", "#9a3560", "#4d3a8c"],
-          ["Bordeaux", "#a83259", "#983a38", "#5a2070"],
-          ["Oceaan", "#2268b0", "#1b7f94", "#2b3f92"],
-          ["Grafiet", "#59616e", "#434b58", "#4f4a5c"],
+          ["Teal", "#1f7a78", "#2f5f9e", "#46357f"],
+          ["Forest", "#3f7a45", "#6b7a2c", "#1f5a5a"],
+          ["Flower garden", "#6059a8", "#b0522a", "#3c6b3f"],
+          ["Lavender", "#7a5bb5", "#4a5fae", "#8a3f7d"],
+          ["Sunset", "#b04a34", "#9a3560", "#4d3a8c"],
+          ["Burgundy", "#a83259", "#983a38", "#5a2070"],
+          ["Ocean", "#2268b0", "#1b7f94", "#2b3f92"],
+          ["Graphite", "#59616e", "#434b58", "#4f4a5c"],
         ];
         let K = THEMA[0].slice(1),
           haThema = false; // haThema: de stijl van Home Assistant in plaats van glas
@@ -1800,7 +1599,7 @@
           else h.style.colorScheme = "";
           K.forEach((c, i) => h.style.setProperty("--k" + (i + 1), donker(c)));
         };
-        // Taal en kleuren horen bij de gebruiker en gelden op al zijn schermen.
+        // Kleuren horen bij de gebruiker en gelden op al zijn schermen.
         let bewaarT;
         const saveK = () => {
           kleur();
@@ -1811,10 +1610,9 @@
                 .callWS({
                   type: "frontend/set_user_data",
                   key: "ha_area_tasks",
-                  value: { language: keuze, colors: K, theme: haThema },
+                  value: { colors: K, theme: haThema },
                 })
-                .then(() => P.ownerDocument.defaultView.dispatchEvent(new Event("ha-area-tasks-language")))
-                .catch(() => toast(tx("Niet opgeslagen. Controleer de verbinding."))),
+                .catch(() => toast(tx("Not saved. Check the connection."))),
             400,
           );
         };
@@ -1822,7 +1620,6 @@
           try {
             const v = (await P.hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" })).value;
             if (!v) return;
-            if (["auto", "nl", "en"].includes(v.language)) keuze = v.language;
             haThema = v.theme === true;
             if (
               Array.isArray(v.colors) &&
@@ -1840,12 +1637,12 @@
         const SOORT = () => {
           const g = P.hass.config?.unit_system?.temperature || "°C";
           return [
-            ["battery", "bat", tx("Batterij, tot en met"), "%"],
-            ["offline", "weg", tx("Onbereikbaar, langer dan"), tx("uur")],
-            ["co2", "co2", tx("CO2, vanaf"), "ppm"],
-            ["cold", "koud", tx("Temperatuur, tot en met"), g],
-            ["warm", "warm", tx("Temperatuur, vanaf"), g],
-            ["humidity", "rv", tx("Vocht, vanaf"), "%"],
+            ["battery", "bat", tx("Battery, at or below"), "%"],
+            ["offline", "weg", tx("Unavailable, longer than"), tx("hours")],
+            ["co2", "co2", tx("CO2, at or above"), "ppm"],
+            ["cold", "koud", tx("Temperature, at or below"), g],
+            ["warm", "warm", tx("Temperature, at or above"), g],
+            ["humidity", "rv", tx("Humidity, at or above"), "%"],
           ];
         };
         const issues = (d) => {
@@ -1853,33 +1650,33 @@
           const buiten = room(d.area)?.buiten,
             g = (k) => (S.limits[k].enabled ? S.limits[k].value : NaN);
           return [
-            d.weg && [tx("Niet bereikbaar"), tx("controleren: niet bereikbaar"), "weg"],
+            d.weg && [tx("Unavailable"), tx("check why it is unavailable"), "weg"],
             ((d.leeg && S.limits.battery.enabled) || (d.bat != null && d.bat <= g("battery"))) && [
-              d.bat == null ? tx("Batterij bijna leeg") : tx("Batterij {n}%", { n: d.bat }),
-              tx("batterij vervangen"),
+              d.bat == null ? tx("Battery almost empty") : tx("Battery {n}%", { n: d.bat }),
+              tx("replace battery"),
               "bat",
             ],
             d.co2 != null &&
               d.co2 >= g("co2") && [
                 tx("CO2 {n} ppm", { n: Math.round(d.co2) }),
-                tx("ventilatie nakijken"),
+                tx("check ventilation"),
                 "co2",
               ],
             d.t != null &&
               d.t <= g("cold") && [
-                tx("Koud, {t}", { t: num(d.t) + " " + esc(d.eenheid) }),
-                tx("temperatuur nakijken"),
+                tx("Cold, {t}", { t: num(d.t) + " " + esc(d.eenheid) }),
+                tx("check temperature"),
                 "koud",
               ],
             d.t != null &&
               d.t >= g("warm") && [
                 tx("Warm, {t}", { t: num(d.t) + " " + esc(d.eenheid) }),
-                tx("temperatuur nakijken"),
+                tx("check temperature"),
                 "warm",
               ],
             d.rv != null &&
               d.rv >= g("humidity") &&
-              !buiten && [tx("Vochtig, {n}%", { n: d.rv }), tx("ventilatie nakijken"), "rv"],
+              !buiten && [tx("Humid, {n}%", { n: d.rv }), tx("check ventilation"), "rv"],
           ].filter(Boolean);
         };
         const issue = (d) => issues(d)[0] || null;
@@ -1953,10 +1750,10 @@
               ...(j.due.slice(0, 4) == v.slice(0, 4) ? {} : { year: "numeric" }),
             });
           return j.due < v
-            ? `<span class="hot">${tx("Te laat, deadline {d}", { d })}</span>`
+            ? `<span class="hot">${tx("Overdue, due {d}", { d })}</span>`
             : j.due == v
-              ? `<span class="hot">${tx("Deadline vandaag")}</span>`
-              : tx("Deadline {d}", { d });
+              ? `<span class="hot">${tx("Due today")}</span>`
+              : tx("Due {d}", { d });
         };
         const sort = (a) =>
           [...a].sort(
@@ -1979,7 +1776,7 @@
           return d.toLocaleString(land(), o);
         };
         const maker = (j) =>
-          j.door && j.gemaakt ? tx("Aangemaakt door {t}, {d}", { t: j.door, d: tijdstip(j.gemaakt) }) : "";
+          j.door && j.gemaakt ? tx("Created by {t}, {d}", { t: j.door, d: tijdstip(j.gemaakt) }) : "";
         // Alleen om meteen iets te tonen: de server bepaalt zelf wie er is ingelogd.
         const ik = () => {
           const u = P.hass.user;
@@ -1989,8 +1786,8 @@
             )?.attributes.friendly_name || u.name
           );
         };
-        const wieNaam = (w) => (w == "Samen" ? tx("Samen") : w),
-          num = (v) => v.toLocaleString(taal);
+        const wieNaam = (w) => (w == "Together" ? tx("Together") : w),
+          num = (v) => v.toLocaleString(land());
         const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : "#e6e0d2");
         const saveF = () => {
           try {
@@ -2013,7 +1810,7 @@
           due: t.due || "",
           ha: !!t.settings_only,
           status: ST[t.status],
-          wie: t.assignee == "together" ? "Samen" : t.assignee,
+          wie: t.assignee == "together" ? "Together" : t.assignee,
           notitie: t.note,
           fotos: t.photos || (t.photo ? [t.photo] : []),
           mat: t.materials.map((m) => ({ id: m.id, t: m.name, ok: m.have })),
@@ -2035,7 +1832,7 @@
           due: j.due || null,
           settings_only: !!j.ha,
           status: TS[j.status],
-          assignee: j.wie == "Samen" ? "together" : j.wie,
+          assignee: j.wie == "Together" ? "together" : j.wie,
           note: j.notitie,
           photos: j.fotos,
           materials: j.mat.map((m) => ({ id: m.id, name: m.t, have: !!m.ok })),
@@ -2106,15 +1903,21 @@
         };
         // Naam en icoon in het zijmenu; Home Assistant bewaart die zelf (frontend/update_panel).
         const PANEEL = "area-tasks",
-          STAND = { nl: "Klussen", en: "Tasks" },
-          // Home Assistant kent een titel voor iedereen; de naam per taal bewaart deze app. Een titel die elders is aangepast, gaat voor.
+          // De naam in een taal: zelf gekozen, anders de eigen Engelse naam, anders de vertaalde standaard.
+          naamIn = (namen, t) => namen[t] || namen.en || titels()[t],
+          // Home Assistant kent een titel voor iedereen; de namen per taal bewaart deze app. Een titel die elders is
+          // aangepast, gaat voor.
           namen = () => {
-            const t = P.hass.panels?.[PANEEL]?.title || P._panel?.title || "HA Area Tasks";
-            return [data?.names, STAND].find((n) => n && Object.values(n).includes(t)) || { nl: t, en: t };
+            const t = P.hass.panels?.[PANEEL]?.title || P._panel.title,
+              talen = Object.keys(titels());
+            return (
+              [data?.names, {}].find((n) => n && (!t || talen.some((l) => naamIn(n, l) == t))) || { en: t }
+            );
           },
-          kop = () => ({ naam: namen()[taal], icoon: P.hass.panels?.[PANEEL]?.icon || ROLLER }),
+          kop = () => ({ naam: naamIn(namen(), taal), icoon: P.hass.panels?.[PANEEL]?.icon || ROLLER }),
           ROLLER = "mdi:format-paint";
         let ontwerp = null,
+          alleTalen = false,
           izoek = "",
           lijstIconen;
         const ICONEN = [
@@ -2221,15 +2024,15 @@
           if (botst) form.x.rev = revVan(form.x.id);
           toast(
             botst
-              ? tx("Iemand anders heeft deze klus net aangepast. Nog eens opslaan vervangt die wijziging.")
+              ? tx("Someone else just changed this task. Saving again replaces that change.")
               : tx(
                   e?.code == "no_mcp_server"
-                    ? "Dit kan alleen aan als de MCP-server van Home Assistant aanstaat."
+                    ? "You can only turn this on when the MCP server of Home Assistant is on."
                     : e?.code == "not_admin"
-                      ? "Alleen beheerders kunnen een Home Assistant-klus krijgen."
+                      ? "Only admins can get a Home Assistant task."
                       : e?.code == "conflict"
-                        ? "Iemand anders heeft deze klus net aangepast. Kijk even en probeer het opnieuw."
-                        : "Niet opgeslagen. Controleer de verbinding.",
+                        ? "Someone else just changed this task. Have a look and try again."
+                        : "Not saved. Check the connection.",
                 ),
           );
           bouw();
@@ -2321,8 +2124,8 @@
           $("#toast").innerHTML =
             `<span>${esc(t)}</span>` +
             (u
-              ? `<button data-do="undo">${tx("Ongedaan maken")}</button>`
-              : `<button data-do="hush">${tx("Sluiten")}</button>`);
+              ? `<button data-do="undo">${tx("Undo")}</button>`
+              : `<button data-do="hush">${tx("Close")}</button>`);
           hush();
           $("#toast").showPopover();
           timer = setTimeout(hush, 7000);
@@ -2332,13 +2135,13 @@
 
         // Hoe ver een klus is: wie ermee bezig is, wat er nog gekocht moet worden, of wanneer hij af was.
         const stand = (j) => {
-          if (!open(j)) return j.af ? tx("Af op {d}", { d: datum(j.af) }) : tx("Af");
+          if (!open(j)) return j.af ? tx("Done on {d}", { d: datum(j.af) }) : tx("Done");
           const door = j.wie || j.bezigDoor;
           if (j.status == "bezig")
-            return `<span class="nu">${esc(door ? tx("Bezig: {t}, sinds {d}", { t: wieNaam(door), d: tijdstip(j.bezigSinds) }) : tx("Mee bezig"))}</span>`;
+            return `<span class="nu">${esc(door ? tx("In progress: {t}, since {d}", { t: wieNaam(door), d: tijdstip(j.bezigSinds) }) : tx("In progress"))}</span>`;
           const n = j.mat.filter((m) => !m.ok).length;
           if (j.status == "materiaal" && n)
-            return n == 1 ? tx("nog 1 ding kopen") : tx("nog {n} dingen kopen", { n });
+            return n == 1 ? tx("1 item to buy") : tx("{n} items to buy", { n });
           return tx(STATUS[j.status]);
         };
         // De kleine regel onder een klus; een Home Assistant-klus krijgt vooraan een label.
@@ -2346,8 +2149,8 @@
           (j.ha ? `<span class="oor">${HA}</span> ` : "") + delen.filter(Boolean).join(" · ");
         const row = (j, where = true) => {
           const r = room(j.room);
-          return `<li class="job ${open(j) ? "" : "done"}"><button class="tick" role="checkbox" aria-checked="${!open(j)}" aria-label="${esc(tx("{t} afvinken", { t: j.titel }))}" data-do="done" data-id="${esc(j.id)}"><i></i></button>
- <button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "", deadline(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("{t} starten", { t: j.titel }))}">${tx("Start")}</button>` : ""}</li>`;
+          return `<li class="job ${open(j) ? "" : "done"}"><button class="tick" role="checkbox" aria-checked="${!open(j)}" aria-label="${esc(tx("Mark {t} as done", { t: j.titel }))}" data-do="done" data-id="${esc(j.id)}"><i></i></button>
+ <button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "", deadline(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("Start {t}", { t: j.titel }))}">${tx("Start")}</button>` : ""}</li>`;
         };
         const devRow = (d) => {
           const p = issue(d),
@@ -2358,15 +2161,15 @@
           const meldt = (soort) => fout.some((p) => p[2] == soort);
           const regels = [
             ...fout.map((p) => `<span class="hot">${p[0]}</span>`),
-            !stil && !p && d.uit && tx("nu niet bereikbaar"),
-            stil && (d.uit ? tx("Uit of niet bereikbaar, meldingen uit") : tx("meldingen uit")),
-            esc(room(d.area)?.naam || tx("Zonder ruimte")),
+            !stil && !p && d.uit && tx("unavailable right now"),
+            stil && (d.uit ? tx("Off or unavailable, alerts off") : tx("alerts off")),
+            esc(room(d.area)?.naam || tx("No area")),
             esc(d.merk),
             !d.weg && d.t != null && !meldt("koud") && !meldt("warm") && num(d.t) + " " + esc(d.eenheid),
-            !d.weg && d.rv != null && !meldt("rv") && tx("{n}% vocht", { n: d.rv }),
-            d.bat != null && !meldt("bat") && tx("batterij {n}%", { n: d.bat }),
+            !d.weg && d.rv != null && !meldt("rv") && tx("{n}% humidity", { n: d.rv }),
+            d.bat != null && !meldt("bat") && tx("battery {n}%", { n: d.bat }),
           ];
-          return `<li class="dev"><div><b>${esc(d.naam)}</b><small class="sub">${regels.filter(Boolean).join(" · ")}</small></div>${j ? `<button data-do="job" data-id="${esc(j.id)}">${tx("Klus staat open")}</button>` : p ? `<button data-do="devjob" data-id="${esc(d.id)}">${tx("Maak klus")}</button>` : ""}${p || stil ? `<button data-do="mute" data-id="${esc(d.id)}">${stil ? tx("Weer melden") : tx("Niet melden")}</button>` : ""}</li>`;
+          return `<li class="dev"><div><b>${esc(d.naam)}</b><small class="sub">${regels.filter(Boolean).join(" · ")}</small></div>${j ? `<button data-do="job" data-id="${esc(j.id)}">${tx("View task")}</button>` : p ? `<button data-do="devjob" data-id="${esc(d.id)}">${tx("Create task")}</button>` : ""}${p || stil ? `<button data-do="mute" data-id="${esc(d.id)}">${stil ? tx("Turn on alerts") : tx("Mute alerts")}</button>` : ""}</li>`;
         };
         // Home Assistant-klussen zien alleen beheerders, dus alleen zij zijn dan te kiezen. De server controleert dat ook.
         let admins = [];
@@ -2396,17 +2199,17 @@
           const l = ha
             ? S.pers.filter((p) => admins.includes(p.uid) && S.people.includes(p.naam)).map((p) => p.naam)
             : S.people;
-          return [...l, ...(l.length > 1 ? ["Samen"] : [])];
+          return [...l, ...(l.length > 1 ? ["Together"] : [])];
         };
-        const mine = (j) => !F.wie || j.wie == F.wie || j.wie == "Samen" || !j.wie;
+        const mine = (j) => !F.wie || j.wie == F.wie || j.wie == "Together" || !j.wie;
         const TOON = [
-          ["open", "Alles"],
-          ["telaat", "Te laat"],
-          ["klaar", "Kan nu"],
-          ["bezig", "Bezig"],
-          ["materiaal", "Materiaal"],
-          ["idee", "Ideeën"],
-          ["af", "Af"],
+          ["open", "All"],
+          ["telaat", "Overdue"],
+          ["klaar", "Can do now"],
+          ["bezig", "In progress"],
+          ["materiaal", "Materials"],
+          ["idee", "Ideas"],
+          ["af", "Done"],
         ];
         const isT = (j, t) => (t == "open" ? open(j) : t == "telaat" ? laat(j) : j.status == t);
         // Alle filters behalve die in 'zonder', zodat tellers op de knoppen kloppen met wat je krijgt.
@@ -2438,21 +2241,21 @@
         const vak = (t, c) => `<div><h3>${t}</h3><div class="chips">${c}</div></div>`;
         const PR = () => [
           [2, tx("Urgent")],
-          [1, tx("Normaal")],
-          [0, tx("Kan wachten")],
+          [1, tx("Normal")],
+          [0, tx("Can wait")],
         ];
         // Alles wat klussen verbergt, behalve de status: [veld, waarde die het filter wist, tekst].
         const actief = () =>
           [
             ...F.kamers.map((id) => ["kamers", id, room(id)?.naam]),
-            F.soort && beheer() && ["soort", "", F.soort == "ha" ? HA : tx("Huishouden")],
+            F.soort && beheer() && ["soort", "", F.soort == "ha" ? HA : tx("Household")],
             F.wie && ["wie", "", F.wie],
             F.prio >= 0 && ["prio", -1, PR().find((p) => p[0] == F.prio)?.[1]],
             F.zoek && ["zoek", "", "“" + F.zoek + "”"],
           ].filter(Boolean);
         const gefilterd = () => F.toon != "open" || actief().length;
 
-        const aantal = (n) => (n == 1 ? tx("1 klus") : tx("{n} klussen", { n }));
+        const aantal = (n) => (n == 1 ? tx("1 task") : tx("{n} tasks", { n }));
 
         // ---------- Schermen ----------
 
@@ -2460,18 +2263,18 @@
         const beheer = () => !!P.hass.user?.is_admin;
         const afknop = (af) =>
           af
-            ? `<div><button data-do="afzicht">${F.afZicht ? tx("Verberg afgeronde klussen") : tx("Toon afgeronde klussen ({n})", { n: af })}</button></div>`
+            ? `<div><button data-do="afzicht">${F.afZicht ? tx("Hide completed tasks") : tx("Show completed tasks ({n})", { n: af })}</button></div>`
             : "";
         // Ruimtes waarvan alle klussen zichtbaar zijn; anders de eerste drie.
         const uit = new Set();
         // Klussen over Home Assistant zelf krijgt alleen een beheerder van de server.
         const HA = "Home Assistant",
           SOORTEN = () => [
-            ["", tx("Huishouden")],
+            ["", tx("Household")],
             ["1", HA],
           ];
         // Glas toont de verfpot, en pas een naam of ander icoon als een beheerder die heeft gekozen.
-        const eigen = (n) => !["Tasks", "Klussen"].includes(n);
+        const eigen = (n) => !Object.values(titels()).includes(n);
         const kopHtml = ({ naam, icoon }) =>
           `<span class="pot">${icoon == ROLLER ? POT : ico({ icon: icoon })}</span><span class="hico">${ico({ icon: icoon })}</span><b class="titel ${eigen(naam) ? "eigen" : ""}" aria-hidden="true">${esc(naam)}</b>`;
         const GITHUB = "https://github.com/romerocksalot/ha-area-tasks";
@@ -2482,7 +2285,7 @@
         const sub = (t, c, naar = "opties", knop = "") =>
           !beheer()
             ? V.huis()
-            : `<section class="w"><div class="top"><button class="x" data-go="${naar}" aria-label="${tx("Terug")}">‹</button><h2>${t}</h2>${knop}</div>${c}</section>`;
+            : `<section class="w"><div class="top"><button class="x" data-go="${naar}" aria-label="${tx("Back")}">‹</button><h2>${t}</h2>${knop}</div>${c}</section>`;
         const V = {
           huis() {
             const res = S.jobs.filter((j) => pas(j));
@@ -2494,60 +2297,60 @@
             const rij = (j) => row(j, F.orde != "ruimte"),
               lijst = (id, a) => {
                 const alles = a.length <= 3 || uit.has(id);
-                return `<ul>${(alles ? a : a.slice(0, 3)).map(rij).join("")}</ul>${a.length > 3 ? `<button class="meer klap" data-do="klap" data-id="${esc(id)}" aria-expanded="${alles}"><span>${alles ? tx("Minder tonen") : tx("Nog {n} tonen", { n: a.length - 3 })}</span></button>` : ""}`;
+                return `<ul>${(alles ? a : a.slice(0, 3)).map(rij).join("")}</ul>${a.length > 3 ? `<button class="meer klap" data-do="klap" data-id="${esc(id)}" aria-expanded="${alles}"><span>${alles ? tx("Show less") : tx("Show {n} more", { n: a.length - 3 })}</span></button>` : ""}`;
               },
               kaart = (q) => {
                 const a = sort(res.filter((j) => j.room == q.id));
                 return a.length || (F.kamers.includes(q.id) && !res.some((j) => j.room == q.id))
-                  ? `<section class="p" aria-label="${esc(q.naam)}"><div class="kop"><button class="naam" data-go="kamer-${esc(q.id)}">${ico(q)}<span>${esc(q.naam)} <em>${a.length || ""}</em></span></button></div>${a.length ? lijst(q.id, a) : `<p class="sub">${tx("Geen klussen met deze filters.")}</p>`}</section>`
+                  ? `<section class="p" aria-label="${esc(q.naam)}"><div class="kop"><button class="naam" data-go="kamer-${esc(q.id)}">${ico(q)}<span>${esc(q.naam)} <em>${a.length || ""}</em></span></button></div>${a.length ? lijst(q.id, a) : `<p class="sub">${tx("No tasks match these filters.")}</p>`}</section>`
                   : "";
               };
             const los = res.filter((j) => !room(j.room)),
               wees = los.filter((j) => !j.ha),
               haLos = los.filter((j) => j.ha),
               gekozen = actief();
-            return `<div class="w"><div class="balk">${P.narrow || P.hass.dockedSidebar == "always_hidden" ? `<button class="tand menu" data-do="menu" aria-label="${tx("Zijmenu")}">${teken(KNOP.menu)}</button>` : ""}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx("Bouwmarktlijst")}, ${koop ? tx("{n} te halen", { n: koop }) : tx("alles in huis")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Instellingen")}${vragen ? ", " + tx("{n} vragen aandacht", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
- <div class="strook"><div class="rol" role="group" aria-label="${tx("Toon")}">${TOON.map(([v, t]) => chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null)).join("")}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} actief", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
- ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Filter {t} wissen", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
- ${F.orde == "ruimte" ? (haLos.length ? `<section class="p" aria-label="${HA}"><div class="kop"><b>${HA} <em>${haLos.length}</em></b></div>${lijst("#ha", sort(haLos))}</section>` : "") + S.rooms.map(kaart).join("") + (wees.length ? `<div class="p"><div class="kop"><b>${tx("Zonder ruimte")}</b></div>${lijst("", sort(wees))}</div>` : "") : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde == "nieuw" ? [...res].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0)) : F.orde == "deadline" ? sort(res).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")) : sort(res)).map(rij).join("")}</ul></div>` : ""}
- ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Maak eerst ruimtes aan in Home Assistant.")}<br><button data-do="ruimtes">${tx("Naar ruimtes")}</button>` : !S.jobs.length ? tx("Nog geen klussen.") : S.jobs.some(open) || gefilterd() ? tx("Geen klussen met deze filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Filters wissen")}</button>` : "") : tx("Alles is af.")}</div></div>`}<button class="main fab" data-do="new">${tx("Klus maken")}</button></div>`;
+            return `<div class="w"><div class="balk">${P.narrow || P.hass.dockedSidebar == "always_hidden" ? `<button class="tand menu" data-do="menu" aria-label="${tx("Sidebar")}">${teken(KNOP.menu)}</button>` : ""}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
+ <div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.map(([v, t]) => chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null)).join("")}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
+ ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
+ ${F.orde == "ruimte" ? (haLos.length ? `<section class="p" aria-label="${HA}"><div class="kop"><b>${HA} <em>${haLos.length}</em></b></div>${lijst("#ha", sort(haLos))}</section>` : "") + S.rooms.map(kaart).join("") + (wees.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(wees))}</div>` : "") : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde == "nieuw" ? [...res].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0)) : F.orde == "deadline" ? sort(res).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")) : sort(res)).map(rij).join("")}</ul></div>` : ""}
+ ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(open) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
           },
           filters() {
             const n = S.jobs.filter((j) => pas(j)).length,
               tel = (id) => S.jobs.filter((j) => j.room == id && pas(j, "kamers")).length,
               r = (k, o) => o.map(([v, t]) => chip(k, v, t, F[k] == v)).join("");
-            return `<div inert>${V.huis()}</div><div class="ov vel" data-ov><div class="pop" role="dialog" aria-label="${tx("Filters")}"><div class="top"><h2>${tx("Filters")}</h2><button class="x" data-go="huis" aria-label="${tx("Sluiten")}">×</button></div>
- <input id="zoek" type="search" placeholder="${tx("Zoek op klus, ruimte of materiaal")}" aria-label="${tx("Zoeken")}" value="${esc(F.zoek)}">
- <div class="p">${S.rooms.length ? vak(tx("Ruimte"), chip("kamers", "", tx("Alles"), !F.kamers.length) + S.rooms.map((q) => chip("kamers", q.id, q.naam, F.kamers.includes(q.id), tel(q.id) || null)).join("")) : ""}
+            return `<div inert>${V.huis()}</div><div class="ov vel" data-ov><div class="pop" role="dialog" aria-label="${tx("Filters")}"><div class="top"><h2>${tx("Filters")}</h2><button class="x" data-go="huis" aria-label="${tx("Close")}">×</button></div>
+ <input id="zoek" type="search" placeholder="${tx("Search tasks, areas or materials")}" aria-label="${tx("Search")}" value="${esc(F.zoek)}">
+ <div class="p">${S.rooms.length ? vak(tx("Area"), chip("kamers", "", tx("All"), !F.kamers.length) + S.rooms.map((q) => chip("kamers", q.id, q.naam, F.kamers.includes(q.id), tel(q.id) || null)).join("")) : ""}
  ${
    beheer()
      ? vak(
-         tx("Soort"),
+         tx("Type"),
          r("soort", [
-           ["", tx("Alles")],
-           ["huis", tx("Huishouden")],
+           ["", tx("All")],
+           ["huis", tx("Household")],
            ["ha", HA],
          ]),
        )
      : ""
  }
- ${S.people.length > 1 ? vak(tx("Wie"), r("wie", [["", tx("Iedereen")], ...S.people.map((p) => [p, p])])) : ""}
- ${vak(tx("Prioriteit"), r("prio", [[-1, tx("Alles")], ...PR()]))}
+ ${S.people.length > 1 ? vak(tx("Who"), r("wie", [["", tx("Everyone")], ...S.people.map((p) => [p, p])])) : ""}
+ ${vak(tx("Priority"), r("prio", [[-1, tx("All")], ...PR()]))}
  ${vak(
-   tx("Volgorde"),
+   tx("Order"),
    r("orde", [
-     ["ruimte", tx("Per ruimte")],
-     ["urgent", tx("Urgent eerst")],
-     ["deadline", tx("Deadline eerst")],
-     ["nieuw", tx("Nieuwste eerst")],
+     ["ruimte", tx("By area")],
+     ["urgent", tx("Urgent first")],
+     ["deadline", tx("Deadline first")],
+     ["nieuw", tx("Newest first")],
    ]),
  )}</div>
- <div class="voet">${actief().length ? `<button data-do="wis">${tx("Filters wissen")}</button>` : ""}<button class="main" data-go="huis">${n == 1 ? tx("Toon 1 klus") : tx("Toon {n} klussen", { n })}</button></div></div></div>`;
+ <div class="voet">${actief().length ? `<button data-do="wis">${tx("Clear filters")}</button>` : ""}<button class="main" data-go="huis">${n == 1 ? tx("Show 1 task") : tx("Show {n} tasks", { n })}</button></div></div></div>`;
           },
           bouwmarkt() {
             const js = S.jobs.filter((j) => open(j) && j.mat.length),
               n = js.flatMap((j) => j.mat).filter((m) => !m.ok).length;
-            return `<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx("Terug")}">‹</button><h2>${n ? (n == 1 ? tx("Nog 1 ding te halen") : tx("Nog {n} dingen te halen", { n })) : tx("Alles is in huis")}</h2>${n ? `<button data-do="copy">${tx("Lijst kopiëren")}</button>` : ""}</div>${
+            return `<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx("Back")}">‹</button><h2>${n ? (n == 1 ? tx("1 item to buy") : tx("{n} items to buy", { n })) : tx("Nothing to buy")}</h2>${n ? `<button data-do="copy">${tx("Copy list")}</button>` : ""}</div>${
               js.length
                 ? `<div class="p"><ul>` +
                   js
@@ -2555,11 +2358,11 @@
                     .sort((a, b) => a[0].ok - b[0].ok)
                     .map(
                       ([m, j]) =>
-                        `<li class="job ${m.ok ? "done" : ""}"><button class="tick" role="checkbox" aria-checked="${!!m.ok}" aria-label="${esc(tx("{t} in huis", { t: m.t }))}" data-do="mat" data-id="${esc(j.id)}" data-m="${esc(m.id)}"><i></i></button><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(m.t)}</b><small>${regel(j, [esc(room(j.room)?.naam || ""), esc(j.titel)])}</small></button></li>`,
+                        `<li class="job ${m.ok ? "done" : ""}"><button class="tick" role="checkbox" aria-checked="${!!m.ok}" aria-label="${esc(tx("Got {t}", { t: m.t }))}" data-do="mat" data-id="${esc(j.id)}" data-m="${esc(m.id)}"><i></i></button><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(m.t)}</b><small>${regel(j, [esc(room(j.room)?.naam || ""), esc(j.titel)])}</small></button></li>`,
                     )
                     .join("") +
                   `</ul></div>`
-                : `<div class="p"><p class="leeg">${tx("Zet materiaal bij een klus, dan verschijnt het hier vanzelf.")}</p></div>`
+                : `<div class="p"><p class="leeg">${tx("Add materials to a task and they show up here.")}</p></div>`
             }</section>`;
           },
           kamer(id) {
@@ -2568,50 +2371,35 @@
             const alles = sort(S.jobs.filter((j) => j.room == id)),
               a = alles.filter((j) => F.afZicht || open(j)),
               af = alles.filter((j) => !open(j)).length;
-            return `<div inert>${V.huis()}</div><div class="ov" data-ov><div class="pop" role="dialog" aria-label="${esc(r.naam)}"><div class="top">${ico(r)}<h2>${esc(r.naam)}</h2><button class="x" data-go="huis" aria-label="${tx("Sluiten")}">×</button></div>
- <div class="p">${a.length ? `<ul>${a.map((j) => row(j, false)).join("")}</ul>` : `<p class="leeg">${af ? tx("Alles is af.") : tx("Nog geen klussen in deze ruimte.")}</p>`}${afknop(af)}</div><button class="breed" data-do="new" data-room="${esc(id)}">${tx("Klus in deze ruimte")}</button>
- <aside class="p" aria-label="${tx("Ruimtepaspoort")}"><div class="verf"><i style="background:${hex(r.kleur)}"></i><span>${esc(r.verf || tx("Muurkleur"))}</span></div><dl>${[
-   ["afm", tx("Afmetingen")],
-   ["vloer", tx("Vloer")],
-   ["lamp", tx("Lampen")],
-   ["notitie", tx("Notitie")],
+            return `<div inert>${V.huis()}</div><div class="ov" data-ov><div class="pop" role="dialog" aria-label="${esc(r.naam)}"><div class="top">${ico(r)}<h2>${esc(r.naam)}</h2><button class="x" data-go="huis" aria-label="${tx("Close")}">×</button></div>
+ <div class="p">${a.length ? `<ul>${a.map((j) => row(j, false)).join("")}</ul>` : `<p class="leeg">${af ? tx("Everything is done.") : tx("No tasks in this area yet.")}</p>`}${afknop(af)}</div><button class="breed" data-do="new" data-room="${esc(id)}">${tx("Add task in this area")}</button>
+ <aside class="p" aria-label="${tx("Area details")}"><div class="verf"><i style="background:${hex(r.kleur)}"></i><span>${esc(r.verf || tx("Wall colour"))}</span></div><dl>${[
+   ["afm", tx("Dimensions")],
+   ["vloer", tx("Floor covering")],
+   ["lamp", tx("Light bulbs")],
+   ["notitie", tx("Note")],
  ]
-   .map(([k, t]) => `<div><dt>${t}</dt><dd>${esc(r[k] || tx("Nog niet ingevuld"))}</dd></div>`)
+   .map(([k, t]) => `<div><dt>${t}</dt><dd>${esc(r[k] || tx("Not filled in yet"))}</dd></div>`)
    .join(
      "",
-   )}</dl><div><button data-do="room" data-id="${esc(id)}">${tx("Ruimte bewerken")}</button></div></aside></div></div>`;
-          },
-          taal() {
-            return sub(
-              tx("Taal"),
-              `<div class="p"><div><div class="chips">${[
-                ["auto", tx("Zoals Home Assistant")],
-                ["nl", "Nederlands"],
-                ["en", "English"],
-              ]
-                .map(
-                  ([v, t]) =>
-                    `<button class="chip" data-do="taal" data-v="${v}" aria-pressed="${keuze == v}">${t}</button>`,
-                )
-                .join("")}</div></div></div>`,
-            );
+   )}</dl><div><button data-do="room" data-id="${esc(id)}">${tx("Edit area")}</button></div></aside></div></div>`;
           },
           achtergrond() {
             const g = K.map(donker);
             return sub(
-              tx("Weergave"),
-              `<div class="p"><div><h3 style="margin-bottom:10px">${tx("Stijl")}</h3><div class="stijl"><button data-do="stijl" data-v="glas" aria-pressed="${!haThema}"><i style="background:radial-gradient(80% 70% at 70% 0,${g[0]},transparent),radial-gradient(80% 90% at 0 60%,${g[1]},transparent),radial-gradient(90% 90% at 100% 100%,${g[2]},transparent),#0b0e14"><i style="background:#ffffff3d;box-shadow:inset 0 1px 0 #ffffff80"></i><i style="background:#fff"></i></i><b>${tx("Glas")}</b></button><button data-do="stijl" data-v="ha" aria-pressed="${haThema}"><i style="background:${naarHex(lees("--primary-background-color", "#fafafa"))}"><i style="background:${naarHex(lees("--card-background-color", "#ffffff"))};box-shadow:0 0 0 1px #8886"></i><i style="background:${naarHex(lees("--primary-color", "#009ac7"))}"></i></i><b>Home Assistant</b></button></div>${haThema ? `<p class="sub" style="margin-top:12px">${tx("Volgt het thema uit je Home Assistant-profiel, licht of donker.")}</p>` : ""}</div>${
+              tx("Appearance"),
+              `<div class="p"><div><h3 style="margin-bottom:10px">${tx("Style")}</h3><div class="stijl"><button data-do="stijl" data-v="glas" aria-pressed="${!haThema}"><i style="background:radial-gradient(80% 70% at 70% 0,${g[0]},transparent),radial-gradient(80% 90% at 0 60%,${g[1]},transparent),radial-gradient(90% 90% at 100% 100%,${g[2]},transparent),#0b0e14"><i style="background:#ffffff3d;box-shadow:inset 0 1px 0 #ffffff80"></i><i style="background:#fff"></i></i><b>${tx("Glass")}</b></button><button data-do="stijl" data-v="ha" aria-pressed="${haThema}"><i style="background:${naarHex(lees("--primary-background-color", "#fafafa"))}"><i style="background:${naarHex(lees("--card-background-color", "#ffffff"))};box-shadow:0 0 0 1px #8886"></i><i style="background:${naarHex(lees("--primary-color", "#009ac7"))}"></i></i><b>Home Assistant</b></button></div>${haThema ? `<p class="sub" style="margin-top:12px">${tx("Follows the theme in your Home Assistant profile, light or dark.")}</p>` : ""}</div>${
                 haThema
                   ? "</div>"
-                  : `<div><h3>${tx("Achtergrond")}</h3><div class="thema" style="margin-top:12px">${THEMA.map(([n, ...k]) => `<button data-do="thema" data-v="${n}" aria-pressed="${k.join() == K.join()}" style="background:radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),radial-gradient(90% 90% at 100% 90%,${k[2]},transparent),#0b0e14">${tx(n)}</button>`).join("")}</div></div>
- <div><h3>${tx("Eigen kleuren")}</h3><div class="kleur" style="margin-top:12px">${[tx("Bovenaan"), tx("Links"), tx("Rechtsonder")].map((t, i) => `<label>${t}<input type="color" id="k${i}" data-k="${i}" value="${K[i]}"></label>`).join("")}</div><p class="sub" style="margin-top:12px">${tx("Heel lichte kleuren worden iets donkerder gemaakt, zodat de tekst leesbaar blijft.")}</p></div></div>`
+                  : `<div><h3>${tx("Background")}</h3><div class="thema" style="margin-top:12px">${THEMA.map(([n, ...k]) => `<button data-do="thema" data-v="${n}" aria-pressed="${k.join() == K.join()}" style="background:radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),radial-gradient(90% 90% at 100% 90%,${k[2]},transparent),#0b0e14">${tx(n)}</button>`).join("")}</div></div>
+ <div><h3>${tx("Custom colours")}</h3><div class="kleur" style="margin-top:12px">${[tx("Top"), tx("Left"), tx("Bottom right")].map((t, i) => `<label>${t}<input type="color" id="k${i}" data-k="${i}" value="${K[i]}"></label>`).join("")}</div><p class="sub" style="margin-top:12px">${tx("Very light colours are darkened slightly to keep the text readable.")}</p></div></div>`
               }`,
             );
           },
           meldingen() {
             return sub(
-              tx("Meldingen van apparaten"),
-              `<div class="p"><p class="sub">${tx("Geldt voor iedereen in huis.")}</p>${SOORT()
+              tx("Device alerts"),
+              `<div class="p"><p class="sub">${tx("Applies to everyone in the house.")}</p>${SOORT()
                 .map(([k, soort, t, e]) => {
                   const g = S.limits[k],
                     n = S.ha.dev.filter((d) => issues(d).some((p) => p[2] == soort)).length;
@@ -2621,10 +2409,10 @@
                     aan: g.enabled,
                     naam: t,
                     uitleg: !g.enabled
-                      ? tx("Uit")
+                      ? tx("Off")
                       : n == 1
-                        ? tx("Nu 1 apparaat")
-                        : tx("Nu {n} apparaten", { n }),
+                        ? tx("1 device right now")
+                        : tx("{n} devices right now", { n }),
                     veld: "lim-" + k,
                     rest: `<input id="lim-${k}" data-lim="${k}" type="number" inputmode="decimal" step="any" value="${g.value}" ${g.enabled ? "" : "disabled"}><span class="een">${esc(e)}</span>`,
                   });
@@ -2634,8 +2422,8 @@
           },
           personen() {
             return sub(
-              tx("Personen"),
-              `<div class="p"><p class="sub">${tx("Kies wie je een klus kunt geven. Geldt voor iedereen in huis.")}</p>${S.pers
+              tx("People"),
+              `<div class="p"><p class="sub">${tx("Choose who you can assign tasks to. Applies to everyone in the house.")}</p>${S.pers
                 .map((p) => {
                   const aan = !S.verborgen.includes(p.id);
                   return schakel({
@@ -2644,48 +2432,60 @@
                     aan,
                     naam: p.naam,
                     uitleg:
-                      [admins.includes(p.uid) && tx("Beheerder"), !aan && tx("Niet te kiezen")]
+                      [admins.includes(p.uid) && tx("Admin"), !aan && tx("Not offered")]
                         .filter(Boolean)
-                        .join(" · ") || tx("Gebruiker"),
+                        .join(" · ") || tx("User"),
                   });
                 })
                 .join(
                   "",
-                )}<p class="sub">${tx("Klussen die iemand al heeft, blijven staan. Home Assistant-klussen kun je alleen aan beheerders geven.")}</p></div>`,
+                )}<p class="sub">${tx("Tasks that someone already has stay as they are. Home Assistant tasks can only go to admins.")}</p></div>`,
             );
           },
           over() {
             const link = (t, titel) =>
               `<a class="meer" target="_blank" rel="noopener" href="${esc(GITHUB + "/issues/new?title=" + encodeURIComponent(titel) + "&body=" + encodeURIComponent(`\n\nHA Area Tasks ${P.version}\nHome Assistant ${P.hass.config.version}`))}"><span>${t}</span></a>`;
             return sub(
-              tx("Over deze app"),
-              `<div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx("Klussen per ruimte, voor Home Assistant.")}<br>${tx("Versie {v}", { v: esc(P.version) })}</span></p></div></div>
- <nav class="p">${link(tx("Probleem melden"), "Problem: ")}${link(tx("Wijziging voorstellen"), "Suggestion: ")}<a class="meer" target="_blank" rel="noopener" href="${GITHUB}"><span>${tx("Bekijk op GitHub")}</span></a></nav>
- <p class="sub uitleg">${tx("Voor een melding heb je een GitHub-account nodig. Meldingen zijn openbaar, dus zet er geen privégegevens in.")}</p>`,
+              tx("About"),
+              `<div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx("Tasks per area, for Home Assistant.")}<br>${tx("Version {v}", { v: esc(P.version) })}</span></p></div></div>
+ <nav class="p">${link(tx("Report a Problem"), "Problem: ")}${link(tx("Suggest a Change"), "Suggestion: ")}<a class="meer" target="_blank" rel="noopener" href="${GITHUB}"><span>${tx("View on GitHub")}</span></a></nav>
+ <p class="sub uitleg">${tx("You need a GitHub account to post. Posts are public, so leave out private details.")}</p>`,
             );
           },
           naam() {
-            const o = (ontwerp ??= { ...namen(), icoon: kop().icoon }),
+            const nu = { icoon: kop().icoon, namen: namen() },
+              o = (ontwerp ??= structuredClone(nu)),
               l = zoekIconen(),
-              nu = { ...namen(), icoon: kop().icoon },
               lijst = l && !izoek && !l.includes(o.icoon) ? [o.icoon, ...l] : l;
+            // Eerst de eigen taal en Engels, en wat al is ingevuld; de rest op verzoek.
+            const talen = [...new Set([taal, "en", ...Object.keys(titels())])],
+              eerst = talen.filter((t) => t == taal || t == "en" || nu.namen[t]),
+              anders =
+                o.icoon != nu.icoon || talen.some((t) => (o.namen[t] || "").trim() != (nu.namen[t] || ""));
+            const veld = (t) =>
+              `<label>${esc(taalNaam(t))}<input id="naam-${t}" data-t="${t}" maxlength="40" value="${esc(o.namen[t] || "")}" placeholder="${esc(naamIn({ ...o.namen, [t]: "" }, t))}"></label>`;
+            const iconen = lijst?.map(
+              (i) =>
+                `<button data-do="picoon" data-v="${esc(i)}" aria-pressed="${i == o.icoon}" aria-label="${esc(i.slice(4).replaceAll("-", " "))}">${ico({ icon: i })}</button>`,
+            );
+            const zoek = tx("Search for an icon");
             return sub(
-              tx("Naam en icoon"),
-              `<div class="p"><div class="voorbeeld">${ico({ icon: o.icoon })}<b>${esc(o[taal])}</b></div>
- <div class="namen"><label>${tx("Naam")} (Nederlands)<input id="pnaam" data-t="nl" maxlength="40" value="${esc(o.nl)}"></label><label>${tx("Naam")} (English)<input id="pnaamen" data-t="en" maxlength="40" value="${esc(o.en)}"></label></div>
- <div><h3>${tx("Icoon")}</h3><input id="izoek" type="search" placeholder="${tx("Zoek een icoon, in het Engels")}" aria-label="${tx("Zoek een icoon, in het Engels")}" value="${esc(izoek)}">${lijst?.length ? `<div class="iconen">${lijst.map((i) => `<button data-do="picoon" data-v="${esc(i)}" aria-pressed="${i == o.icoon}" aria-label="${esc(i.slice(4).replaceAll("-", " "))}">${ico({ icon: i })}</button>`).join("")}</div>` : `<p class="sub">${lijst ? tx("Geen icoon gevonden.") : tx("Iconen laden…")}</p>`}</div>
- <div class="chips"><button class="main" data-do="pbewaar" ${o.nl.trim() && o.en.trim() && (o.nl.trim() != nu.nl || o.en.trim() != nu.en || o.icoon != nu.icoon) ? "" : "disabled"}>${tx("Opslaan")}</button><button data-do="pstandaard">${tx("Standaard herstellen")}</button></div></div><p class="sub uitleg">${tx("Zo staat de app in het zijmenu en bovenin het overzicht. Iedereen ziet de naam in zijn eigen taal.")}</p>`,
+              tx("Name and icon"),
+              `<div class="p"><div class="voorbeeld">${ico({ icon: o.icoon })}<b>${esc(naamIn(o.namen, taal))}</b></div>
+ <div><h3>${tx("Name")}</h3><div class="namen">${(alleTalen ? talen : eerst).map(veld).join("")}</div>${!alleTalen && eerst.length < talen.length ? `<button data-do="talen">${tx("More languages")}</button>` : ""}</div>
+ <div><h3>${tx("Icon")}</h3><input id="izoek" type="search" placeholder="${zoek}" aria-label="${zoek}" value="${esc(izoek)}">${iconen?.length ? `<div class="iconen">${iconen.join("")}</div>` : `<p class="sub">${iconen ? tx("No icon found.") : tx("Loading icons…")}</p>`}</div>
+ <div class="chips"><button class="main" data-do="pbewaar" ${anders ? "" : "disabled"}>${tx("Save")}</button><button data-do="pstandaard">${tx("Restore Default")}</button></div></div><p class="sub uitleg">${tx("Everyone sees the name in the language of their Home Assistant profile. If you leave a language empty, the English name is used.")}</p>`,
             );
           },
           ai() {
             return sub(
-              tx("AI-toegang"),
-              `<div class="p">${schakel({ doe: "ai", aan: S.ai, uit: !mcp && !S.ai, naam: tx("AI mag klussen lezen"), uitleg: tx("Een AI-app zoals Claude kan dan meedenken over je klussen.") })}
- ${schakel({ doe: "aiw", aan: S.aiW, uit: !(S.ai && mcp) && !S.aiW, naam: tx("AI mag klussen maken en bijwerken"), uitleg: tx("Hij kan dan ook een aanpak bij een klus zetten.") })}
- <p class="sub">${tx("De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets verwijderen. Wat hij opvraagt, gaat naar de maker van die AI.")}</p>
- <p class="sub">${mcp ? tx("De MCP-server van Home Assistant staat aan.") : `<span class="hot">${tx("Dit kan alleen aan als de MCP-server van Home Assistant aanstaat.")}</span> ${tx("Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe, of zet hem daar aan.")}`}</p></div>
- ${mcp ? "" : `<nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx("Uitleg over koppelen")}</span></a></nav>`}
- <p class="sub uitleg">${tx("Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.")}</p>`,
+              tx("AI access"),
+              `<div class="p">${schakel({ doe: "ai", aan: S.ai, uit: !mcp && !S.ai, naam: tx("AI can read tasks"), uitleg: tx("An AI app such as Claude can then think along about your tasks.") })}
+ ${schakel({ doe: "aiw", aan: S.aiW, uit: !(S.ai && mcp) && !S.aiW, naam: tx("AI can create and update tasks"), uitleg: tx("It can then also add an approach to a task.") })}
+ <p class="sub">${tx("The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.")}</p>
+ <p class="sub">${mcp ? tx("The MCP server of Home Assistant is on.") : `<span class="hot">${tx("You can only turn this on when the MCP server of Home Assistant is on.")}</span> ${tx("In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.")}`}</p></div>
+ ${mcp ? "" : `<nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx("How to Connect")}</span></a></nav>`}
+ <p class="sub uitleg">${tx("The AI only sees Home Assistant tasks when it is logged in as an admin.")}</p>`,
             );
           },
           opties() {
@@ -2693,41 +2493,40 @@
             const vraagt = aandacht(),
               stil = S.ha.dev.filter((d) => S.mute.includes(d.id));
             return sub(
-              tx("Instellingen"),
-              `<section class="p"><h3>${tx("Apparaten die aandacht vragen")}</h3>${
+              tx("Settings"),
+              `<section class="p"><h3>${tx("Devices that need attention")}</h3>${
                 vraagt.length
                   ? `<ul>${vraagt
                       .slice(0, F.alleDev ? 1e3 : 4)
                       .map(devRow)
                       .join("")}</ul>`
-                  : `<p class="sub">${tx("Alles in orde.")}</p>`
-              }${vraagt.length > 4 ? `<div><button data-do="alleDev">${F.alleDev ? tx("Minder") : tx("Nog {n}…", { n: vraagt.length - 4 })}</button></div>` : ""}${stil.length ? `<div><button data-do="stil">${F.stil ? tx("Verberg apparaten zonder meldingen") : tx("Meldingen uit ({n})", { n: stil.length })}</button></div>${F.stil ? `<ul>${stil.map(devRow).join("")}</ul>` : ""}` : ""}</section>
+                  : `<p class="sub">${tx("Everything is fine.")}</p>`
+              }${vraagt.length > 4 ? `<div><button data-do="alleDev">${F.alleDev ? tx("Less") : tx("{n} more…", { n: vraagt.length - 4 })}</button></div>` : ""}${stil.length ? `<div><button data-do="stil">${F.stil ? tx("Hide muted devices") : tx("Muted devices ({n})", { n: stil.length })}</button></div>${F.stil ? `<ul>${stil.map(devRow).join("")}</ul>` : ""}` : ""}</section>
  <nav class="p">${[
-   ["taal", tx("Taal"), { auto: tx("Zoals Home Assistant"), nl: "Nederlands", en: "English" }[keuze]],
    [
      "achtergrond",
-     tx("Weergave"),
-     haThema ? "Home Assistant" : tx(THEMA.find(([, ...k]) => k.join() == K.join())?.[0] || "Eigen kleuren"),
+     tx("Appearance"),
+     haThema ? "Home Assistant" : tx(THEMA.find(([, ...k]) => k.join() == K.join())?.[0] || "Custom colours"),
    ],
-   ["naam", tx("Naam en icoon"), kop().naam],
+   ["naam", tx("Name and icon"), kop().naam],
    [
      "meldingen",
-     tx("Meldingen van apparaten"),
-     tx("{n} aan", { n: Object.values(S.limits).filter((g) => g.enabled).length }),
+     tx("Device alerts"),
+     tx("{n} on", { n: Object.values(S.limits).filter((g) => g.enabled).length }),
    ],
    [
      "personen",
-     tx("Personen"),
+     tx("People"),
      S.people.length == S.pers.length
-       ? tx("Iedereen")
-       : tx("{n} van {m}", { n: S.people.length, m: S.pers.length }),
+       ? tx("Everyone")
+       : tx("{n} of {m}", { n: S.people.length, m: S.pers.length }),
    ],
-   ["ai", tx("AI-toegang"), !S.ai ? tx("Uit") : S.aiW ? tx("Lezen en bijwerken") : tx("Alleen lezen")],
+   ["ai", tx("AI access"), !S.ai ? tx("Off") : S.aiW ? tx("Read and update") : tx("Read only")],
  ]
    .map(([k, t, w]) => `<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`)
    .join("")}</nav>`,
               "huis",
-              `<button class="tand" data-go="over" aria-label="${tx("Over deze app")}">${teken(KNOP.info)}</button>`,
+              `<button class="tand" data-go="over" aria-label="${tx("About")}">${teken(KNOP.info)}</button>`,
             );
           },
         };
@@ -2739,7 +2538,7 @@
             rx = app.querySelector(".rol")?.scrollLeft || 0;
           const h = decodeURIComponent(location.hash.slice(1)),
             act = document.activeElement,
-            z = ["zoek", "izoek", "pnaam", "pnaamen"].includes(act?.id) && act.selectionStart,
+            z = /^(i?zoek|naam-)/.test(act?.id || "") && act.selectionStart,
             zid = "#" + act?.id;
           const k =
             act?.dataset && app.contains(act)
@@ -2784,43 +2583,43 @@
         const keus = (id, t, o, v) =>
           `<div role="group" aria-label="${t}"><h3>${t}</h3><input type="hidden" id="${id}" value="${esc(v)}"><div class="chips">${knoppen(id, o, v)}</div></div>`;
         const wieOpt = (ha, wie) => [
-          ["", tx("Maakt niet uit")],
+          ["", tx("Any")],
           ...[...new Set([...who(ha), ...(wie && !ha ? [wie] : [])])].map((p) => [p, wieNaam(p)]),
         ];
         const matRow = (m) =>
-          `<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok ? 1 : ""}"><input value="${esc(m.t)}" aria-label="${tx("Materiaal")}" placeholder="${tx("Bijv. afplaktape")}"><button type="button" data-do="matx">${tx("Weg")}</button></div>`;
+          `<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok ? 1 : ""}"><input value="${esc(m.t)}" aria-label="${tx("Materials")}" placeholder="${tx("E.g. masking tape")}"><button type="button" data-do="matx">${tx("Remove")}</button></div>`;
         // Een foto is een naam op de server, of een nieuw bestand dat bij het opslaan wordt verstuurd. Tikken vergroot.
         const MAXFOTO = 10,
           fotoVak = (x) =>
-            `<h3>${tx("Foto’s")}</h3>${x.fotos.length ? `<div class="fotos ${x.fotos.length > 1 ? "meer2" : ""}">${x.fotos.map((n, i) => `<div><button type="button" class="fk" data-do="fotogroot" aria-label="${tx("Foto {n} vergroten", { n: i + 1 })}"><img ${n.url ? `src="${n.url}"` : foto(n)} alt="${tx("Foto van de klus")}"></button><button type="button" class="wd" data-do="fotoweg" data-id="${i}" aria-label="${tx("Foto {n} verwijderen", { n: i + 1 })}">×</button></div>`).join("")}</div>` : ""}${x.fotos.length < MAXFOTO ? `<div class="chips"><button type="button" data-do="fotokies">${tx("Foto toevoegen")}</button></div>` : ""}`;
+            `<h3>${tx("Photos")}</h3>${x.fotos.length ? `<div class="fotos ${x.fotos.length > 1 ? "meer2" : ""}">${x.fotos.map((n, i) => `<div><button type="button" class="fk" data-do="fotogroot" aria-label="${tx("Enlarge photo {n}", { n: i + 1 })}"><img ${n.url ? `src="${n.url}"` : foto(n)} alt="${tx("Photo of the task")}"></button><button type="button" class="wd" data-do="fotoweg" data-id="${i}" aria-label="${tx("Remove photo {n}", { n: i + 1 })}">×</button></div>`).join("")}</div>` : ""}${x.fotos.length < MAXFOTO ? `<div class="chips"><button type="button" data-do="fotokies">${tx("Add photo")}</button></div>` : ""}`;
         const show = () => {
           const { k, x } = form,
             isNew = form.isNew;
           dlg.innerHTML =
             k == "jobs"
-              ? `<form><h2 id="dt">${isNew ? tx("Nieuwe klus") : tx("Klus bewerken")}</h2>
- <label>${tx("Wat moet er gebeuren?")}<input id="titel" required maxlength="120" value="${esc(x.titel)}"></label>
- <div class="p">${beheer() ? keus("ha", tx("Soort"), SOORTEN(), x.ha ? "1" : "").replace(/<\/div>$/, `<p class="sub" id="hauitleg" ${x.ha ? "" : "hidden"}>${tx("Alleen beheerders zien deze klus.")}</p></div>`) : ""}
- ${keus("room", tx("Ruimte"), [...S.rooms.map((r) => [r.id, r.naam]), ["", tx("Zonder ruimte")]], x.room)}
- ${keus("wie", tx("Wie"), wieOpt(x.ha, x.wie), x.ha && !who(true).includes(x.wie) ? "" : x.wie)}
- ${keus("prio", tx("Prioriteit"), PR(), x.prio)}
+              ? `<form><h2 id="dt">${isNew ? tx("New task") : tx("Edit task")}</h2>
+ <label>${tx("What needs doing?")}<input id="titel" required maxlength="120" value="${esc(x.titel)}"></label>
+ <div class="p">${beheer() ? keus("ha", tx("Type"), SOORTEN(), x.ha ? "1" : "").replace(/<\/div>$/, `<p class="sub" id="hauitleg" ${x.ha ? "" : "hidden"}>${tx("Only admins see this task.")}</p></div>`) : ""}
+ ${keus("room", tx("Area"), [...S.rooms.map((r) => [r.id, r.naam]), ["", tx("No area")]], x.room)}
+ ${keus("wie", tx("Who"), wieOpt(x.ha, x.wie), x.ha && !who(true).includes(x.wie) ? "" : x.wie)}
+ ${keus("prio", tx("Priority"), PR(), x.prio)}
  ${keus(
    "status",
    tx("Status"),
    Object.entries(STATUS).map(([k, t]) => [k, tx(t)]),
    x.status,
  )}
- <div><h3><label for="due">${tx("Deadline")}</label></h3><div class="datum"><input id="due" type="date" value="${esc(x.due || "")}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx("Deadline wissen")}" ${x.due ? "" : "hidden"}>×</button></div></div></div>
- <div class="p"><div><h3>${tx("Materiaal")}</h3><div id="mats">${x.mat.map(matRow).join("")}</div><button type="button" data-do="matadd">${tx("Materiaal toevoegen")}</button></div>
- <div><h3><label for="notitie">${tx("Notitie")}</label></h3><textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></div>
- ${!isNew && S.aiNu ? `<div id="aanpak"><h3>${tx("Aanpak")}</h3>${x.aanpak ? `<p class="plan">${esc(x.aanpak)}</p><p class="sub">${tx("Geschreven door AI, {d}", { d: tijdstip(x.aanpakOp) })}</p>` : `<p class="sub">${S.aiW ? tx("Nog geen aanpak. Vraag je AI-app om er een te maken.") : tx("Nog geen aanpak. De AI mag nog niet schrijven; een beheerder zet dat aan bij AI-toegang.")}</p>`}</div>` : ""}
+ <div><h3><label for="due">${tx("Deadline")}</label></h3><div class="datum"><input id="due" type="date" value="${esc(x.due || "")}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx("Clear deadline")}" ${x.due ? "" : "hidden"}>×</button></div></div></div>
+ <div class="p"><div><h3>${tx("Materials")}</h3><div id="mats">${x.mat.map(matRow).join("")}</div><button type="button" data-do="matadd">${tx("Add material")}</button></div>
+ <div><h3><label for="notitie">${tx("Note")}</label></h3><textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></div>
+ ${!isNew && S.aiNu ? `<div id="aanpak"><h3>${tx("Approach")}</h3>${x.aanpak ? `<p class="plan">${esc(x.aanpak)}</p><p class="sub">${tx("Written by AI, {d}", { d: tijdstip(x.aanpakOp) })}</p>` : `<p class="sub">${S.aiW ? tx("No approach yet. Ask your AI app to make one.") : tx("No approach yet. The AI cannot write yet; an admin can turn that on under AI Access.")}</p>`}</div>` : ""}
  <div><div id="fotos">${fotoVak(x)}</div><input id="foto" type="file" accept="image/*" multiple hidden></div></div>
- ${isNew ? "" : `<p class="sub">${esc(maker(x) || tx("Niet bekend wie deze klus heeft aangemaakt."))}</p>`}
- <div class="act">${isNew ? "" : `<button type="button" class="del" data-do="del">${tx("Verwijderen")}</button>`}<button type="button" data-do="close">${tx("Annuleren")}</button><button class="main">${tx("Opslaan")}</button></div></form>`
-              : `<form><h2 id="dt">${esc(x.naam)}</h2><p class="sub">${tx("Naam en icoon komen uit Home Assistant.")}</p>
- <div class="p"><div class="velden"><div class="g"><label>${tx("Muurkleur")}<input id="kleur" type="color" value="${hex(x.kleur)}"></label><label>${tx("Verf en kleurcode")}<input id="verf" value="${esc(x.verf)}"></label>
-  <label>${tx("Afmetingen")}<input id="afm" value="${esc(x.afm)}"></label><label>${tx("Vloer")}<input id="vloer" value="${esc(x.vloer)}"></label></div><label>${tx("Lampen")}<input id="lamp" value="${esc(x.lamp)}"></label><label>${tx("Notitie")}<textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></label></div></div>
- <div class="act"><button type="button" data-do="close">${tx("Annuleren")}</button><button class="main">${tx("Opslaan")}</button></div></form>`;
+ ${isNew ? "" : `<p class="sub">${esc(maker(x) || tx("It is not known who created this task."))}</p>`}
+ <div class="act">${isNew ? "" : `<button type="button" class="del" data-do="del">${tx("Delete")}</button>`}<button type="button" data-do="close">${tx("Cancel")}</button><button class="main">${tx("Save")}</button></div></form>`
+              : `<form><h2 id="dt">${esc(x.naam)}</h2><p class="sub">${tx("Name and icon come from Home Assistant.")}</p>
+ <div class="p"><div class="velden"><div class="g"><label>${tx("Wall colour")}<input id="kleur" type="color" value="${hex(x.kleur)}"></label><label>${tx("Paint and colour code")}<input id="verf" value="${esc(x.verf)}"></label>
+  <label>${tx("Dimensions")}<input id="afm" value="${esc(x.afm)}"></label><label>${tx("Floor covering")}<input id="vloer" value="${esc(x.vloer)}"></label></div><label>${tx("Light bulbs")}<input id="lamp" value="${esc(x.lamp)}"></label><label>${tx("Note")}<textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></label></div></div>
+ <div class="act"><button type="button" data-do="close">${tx("Cancel")}</button><button class="main">${tx("Save")}</button></div></form>`;
           if (!dlg.open) dlg.showModal();
         };
         const read = () => {
@@ -2874,7 +2673,7 @@
             voor = nu();
           sessionStorage.setItem(TERUG, Date.now());
           try {
-            await na(() => ws("save_names", talen));
+            await na(() => ws("save_names", { names: talen }));
             await na(() => P.hass.callWS({ type: "frontend/update_panel", url_path: PANEEL, ...w }));
           } catch (e) {
             sessionStorage.removeItem(TERUG);
@@ -2887,7 +2686,7 @@
           last = "";
           bouw();
           draw();
-          toast(tx("Opgeslagen."));
+          toast(tx("Saved."));
         };
         const grens = (k, x) => {
           const g = { ...S.limits[k], ...x };
@@ -2934,12 +2733,12 @@
           async begin(d) {
             const j = S.jobs.find((x) => x.id == d.id);
             if (await save("jobs", finish(j, "bezig")))
-              toast(tx("Begonnen: {t}", { t: j.titel }), () => save("jobs", j));
+              toast(tx("Started: {t}", { t: j.titel }), () => save("jobs", j));
           },
           async done(d) {
             const j = S.jobs.find((x) => x.id == d.id);
             if ((await save("jobs", finish(j, open(j) ? "af" : "klaar"))) && open(j))
-              toast(tx("Af: {t}", { t: j.titel }), () => save("jobs", j));
+              toast(tx("Done: {t}", { t: j.titel }), () => save("jobs", j));
           },
           mat(d) {
             const j = structuredClone(S.jobs.find((x) => x.id == d.id)),
@@ -2948,7 +2747,7 @@
             const all = j.mat.every((x) => x.ok);
             if (all && j.status == "materiaal") {
               j.status = "klaar";
-              toast(tx("Alles in huis. {t} is klaar om te doen.", { t: j.titel }));
+              toast(tx("You have everything. {t} is ready to do.", { t: j.titel }));
             } else if (!all && j.status == "klaar") j.status = "materiaal";
             save("jobs", j);
           },
@@ -2994,7 +2793,7 @@
             const old = S[k].find((y) => y.id == x.id);
             dlg.close();
             if (!(await drop(k, x.id))) return;
-            toast(tx("Verwijderd: {t}", { t: old.titel || old.naam }), () => save(k, old));
+            toast(tx("Deleted: {t}", { t: old.titel || old.naam }), () => save(k, old));
           },
           undo() {
             hush();
@@ -3007,15 +2806,21 @@
             ontwerp.icoon = d.v;
             draw();
           },
+          talen() {
+            alleTalen = true;
+            draw();
+          },
           async pbewaar() {
-            const nl = ontwerp.nl.trim(),
-              en = ontwerp.en.trim(),
-              w = { title: P.hass.config.language?.split("-")[0] == "nl" ? nl : en };
+            const eigen = Object.entries(ontwerp.namen)
+              .map(([t, n]) => [t, n.trim()])
+              .filter(([, n]) => n);
+            const namen = Object.fromEntries(eigen),
+              w = { title: eigen.length ? naamIn(namen, basis(P.hass.config.language)) : null };
             if (ontwerp.icoon != kop().icoon) w.icon = ontwerp.icoon;
-            await paneel(w, { nl, en });
+            await paneel(w, namen);
           },
           async pstandaard() {
-            await paneel({ title: null, icon: null }, { nl: "", en: "" });
+            await paneel({ title: null, icon: null }, {});
           },
           ai() {
             zetAi(!S.ai, false);
@@ -3029,14 +2834,6 @@
           },
           lim(d) {
             grens(d.id, { enabled: !S.limits[d.id].enabled });
-          },
-          taal(d) {
-            keuze = d.v;
-            zetTaal();
-            saveK();
-            last = "";
-            bouw();
-            draw();
           },
           menu() {
             P.toggleMenu();
@@ -3083,9 +2880,9 @@
               .join("\n");
             try {
               await kopieer(t);
-              toast(tx("Lijst gekopieerd."));
+              toast(tx("List copied."));
             } catch {
-              toast(tx("Kopiëren mag niet in deze browser."));
+              toast(tx("This browser does not allow copying."));
             }
           },
           mute(d) {
@@ -3109,8 +2906,7 @@
                 af: "",
                 dev: v.id,
                 ha: true,
-                mat:
-                  p[2] == "bat" ? [{ id: uid(), t: tx("Batterij voor {t}", { t: v.naam }), ok: false }] : [],
+                mat: p[2] == "bat" ? [{ id: uid(), t: tx("Battery for {t}", { t: v.naam }), ok: false }] : [],
               },
               true,
             );
@@ -3125,7 +2921,7 @@
             l.push(...n.slice(0, vrij).map((f) => ({ f, url: URL.createObjectURL(f) })));
             e.target.value = "";
             $("#fotos").innerHTML = fotoVak(form.x);
-            if (n.length > vrij) toast(tx("Er passen hooguit {n} foto’s bij een klus.", { n: MAXFOTO }));
+            if (n.length > vrij) toast(tx("A task can have up to {n} photos.", { n: MAXFOTO }));
           }
         });
         document.addEventListener("click", (e) => {
@@ -3146,7 +2942,7 @@
             draw();
           }
           if (e.target.dataset.t) {
-            ontwerp[e.target.dataset.t] = e.target.value;
+            ontwerp.namen[e.target.dataset.t] = e.target.value;
             draw();
           }
           if (e.target.id == "zoek") {
@@ -3189,7 +2985,7 @@
             b = dlg.querySelector("form .act .main"),
             klaar = () => {
               b.disabled = false;
-              b.textContent = tx("Opslaan");
+              b.textContent = tx("Save");
             };
           let x = read();
           b.disabled = true;
@@ -3204,7 +3000,7 @@
             x = finish({ ...x, status: old?.status, af: old?.af }, x.status);
             const l = f.x.fotos;
             if (l.some((n) => n.f)) {
-              b.textContent = tx("Foto opslaan…");
+              b.textContent = tx("Saving photo…");
               for (const n of [...l])
                 if (n.f)
                   try {
@@ -3214,7 +3010,7 @@
                   } catch {
                     if (form != f) return;
                     klaar();
-                    toast(tx("Deze foto kan niet worden gelezen of opgeslagen."));
+                    toast(tx("This photo cannot be read or saved."));
                     return;
                   }
             }
@@ -3229,7 +3025,7 @@
         let terug = 0,
           toenF,
           instY = 0;
-        const SUB = ["ai", "naam", "over", "personen", "opties", "taal", "achtergrond", "meldingen"];
+        const SUB = ["ai", "naam", "over", "personen", "opties", "achtergrond", "meldingen"];
         const laag = (h) => /^#(kamer-|filters$)/.test(h);
         addEventListener("hashchange", (e) => {
           const oud = new URL(e.oldURL).hash,
@@ -3241,6 +3037,7 @@
           }
           if (oud == "#naam") {
             ontwerp = null;
+            alleTalen = false;
             izoek = "";
           }
           if (oud == "#opties") instY = scrollY;
@@ -3272,38 +3069,39 @@
 
         // ---------- Start ----------
 
+        let nauw,
+          begonnen = false;
         // Aangeroepen door panel.js.
         window.haStart = async (p) => {
           P = p;
-          await haalK();
-          await haalAdmins();
-          zetTaal();
+          await Promise.all([zetTaal(), haalK(), haalAdmins()]);
+          begonnen = true;
           kleur();
           const t = sessionStorage.getItem(TERUG);
           sessionStorage.removeItem(TERUG);
           if (Date.now() - t < 1e4) {
             history.replaceState(null, "", "#naam");
-            toast(tx("Opgeslagen."));
+            toast(tx("Saved."));
           }
           window.haData();
         };
         window.haData = () => {
-          if (!P) return;
+          if (!begonnen) return;
           if (P.error && !P.data)
             return melding(
-              "HA Area Tasks is niet bereikbaar",
-              "Kijk bij Instellingen, Apparaten en diensten, of de integratie is geladen.",
+              "HA Area Tasks is unavailable",
+              "Check under Settings, Devices and services, whether the integration is loaded.",
             );
           data = P.data;
           bouw();
         };
         // Home Assistant meldt elke verandering in huis; hooguit eens per 2 seconden kijken of er voor dit scherm iets anders is.
         window.haUpdate = () => {
-          if (P && !wacht)
-            wacht = setTimeout(() => {
+          if (begonnen && !wacht)
+            wacht = setTimeout(async () => {
               wacht = 0;
               const t = taal;
-              zetTaal();
+              await zetTaal();
               if (haThema) kleur();
               bouw();
               if (t != taal || nauw != P.narrow) {
@@ -3312,7 +3110,6 @@
               }
             }, 2000);
         };
-        let nauw;
       }
     </script>
   </body>
