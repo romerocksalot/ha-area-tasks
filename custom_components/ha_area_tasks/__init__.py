@@ -17,6 +17,8 @@ from .api import async_register
 from .const import (
     CONF_SIDEBAR_TITLE,
     DOMAIN,
+    OUTDOOR,
+    OUTDOOR_EXACT,
     PANEL_URL,
     STATIC_URL,
     TITLES,
@@ -59,6 +61,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
             "page": f"{STATIC_URL}/index.html?v={version}",
             "version": str(version),
             "titles": TITLES,
+            "outdoor": {"parts": OUTDOOR, "names": OUTDOOR_EXACT},
         },
     )
     # Shows the number of overdue tasks at the panel in the sidebar.

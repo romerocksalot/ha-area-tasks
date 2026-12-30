@@ -1445,6 +1445,11 @@
           }
           return `<span class="ico">${teken(paden[n] || ICON[q.soort] || ICON.bank)}</span>`;
         };
+        // Buiten is veel vocht gewoon. De woorden staan in const.py, omdat de server ze ook gebruikt.
+        const isBuiten = (n) => {
+          const { parts, names } = P._panel.config.outdoor;
+          return names.includes(n) || parts.some((x) => n.includes(x));
+        };
         const guess = (r, i) => {
           const n = r.naam.toLowerCase(),
             h = (...a) => a.some((x) => n.includes(x));
@@ -1491,7 +1496,7 @@
                                         ? "doos"
                                         : "bank";
           return {
-            buiten: s == "kas" || s == "boom" || h("schuur", "garage", "shed"),
+            buiten: isBuiten(n),
             soort: s,
             kleur: s == "boom" ? "#8fc46f" : PAL[i % PAL.length],
             ...r,
@@ -1847,6 +1852,7 @@
           notitie: "note",
         };
 
+        // De server doet hetzelfde voor de AI, in devices.py. Houd beide gelijk.
         // Apparaten uit Home Assistant, met batterij, temperatuur en bereikbaarheid.
         const apparaten = (h) => {
           const per = {};
@@ -2485,7 +2491,7 @@
  <p class="sub">${tx("The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.")}</p>
  <p class="sub">${mcp ? tx("The MCP server of Home Assistant is on.") : `<span class="hot">${tx("You can only turn this on when the MCP server of Home Assistant is on.")}</span> ${tx("In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.")}`}</p></div>
  ${mcp ? "" : `<nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx("How to Connect")}</span></a></nav>`}
- <p class="sub uitleg">${tx("The AI only sees Home Assistant tasks when it is logged in as an admin.")}</p>`,
+ <p class="sub uitleg">${tx("The AI only sees Home Assistant tasks and the devices that need attention when it is logged in as an admin.")}</p>`,
             );
           },
           opties() {

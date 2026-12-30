@@ -195,7 +195,7 @@
   "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.": "AI:n ser uppgifter, anteckningar, material, namn och det du har fyllt i per område. Den ser inga foton och kan inte ta bort något. Det den läser skickas till företaget bakom AI:n.",
   "The MCP server of Home Assistant is on.": "MCP-servern i Home Assistant är på.",
   "How to Connect": "Så ansluter du",
-  "The AI only sees Home Assistant tasks when it is logged in as an admin.": "AI:n ser bara Home Assistant-uppgifter om den är inloggad som administratör.",
+  "The AI only sees Home Assistant tasks and the devices that need attention when it is logged in as an admin.": "AI:n ser bara Home Assistant-uppgifter och enheter som behöver tillsyn om den är inloggad som administratör.",
   "You can only turn this on when the MCP server of Home Assistant is on.": "Det går bara att slå på när MCP-servern i Home Assistant är på.",
   "In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.": "Lägg till eller aktivera integrationen Model Context Protocol under Enheter och tjänster i Home Assistant.",
   "Household": "Hushåll",

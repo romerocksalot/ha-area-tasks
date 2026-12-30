@@ -65,6 +65,8 @@ A second switch lets the AI create and update tasks. It can then also write an *
 
 <img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/ai.jpg" alt="AI access with two switches, and a task with an approach written by AI" width="600">
 
+An admin can also ask which devices need attention, for example "which batteries do I have to replace?", and have the AI create a task for them. You do not have to expose those devices to Assist.
+
 The AI sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
 
 ## Languages

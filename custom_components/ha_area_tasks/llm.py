@@ -36,6 +36,7 @@ from .const import (
     STATUSES,
     TOGETHER,
 )
+from .devices import devices_with_problems
 from .store import ConflictError, TaskStore, is_overdue
 
 MAX_APPROACH = 10000
@@ -51,7 +52,8 @@ PROMPT = (
     "The ha_area_tasks tools read the household tasks (chores and repairs) of this "
     "home: what needs doing, in which area, the notes, the materials and details "
     "such as paint and dimensions. Use them for questions about open tasks, what to "
-    "buy, or how to approach a task. They cannot delete anything. Photos are not "
+    "buy, how to approach a task, or which devices have an empty battery or need "
+    "attention in another way. They cannot delete anything. Photos are not "
     "included: when a task has photos that would help, ask the user to add them to "
     "the chat."
 )
@@ -129,6 +131,14 @@ def _area_details(store: TaskStore, area_id: str | None) -> dict[str, Any]:
             "note": details.get("note"),
         }
     )
+
+
+def _open_task(store: TaskStore, device_id: str) -> dict[str, Any] | None:
+    """Return the task that is still open for a device."""
+    for task in store.tasks.values():
+        if task["device_id"] == device_id and task["status"] != STATUS_DONE:
+            return task
+    return None
 
 
 def _error(message: str) -> ToolResult:
@@ -288,6 +298,42 @@ class ListAreasTool(AreaTasksTool):
         )
 
 
+class ListDevicesTool(AreaTasksTool):
+    """List the devices that need attention."""
+
+    name = f"{DOMAIN}__list_devices_that_need_attention"
+    title = "List devices that need attention"
+    description = (
+        "List the devices with an almost empty battery, that are unavailable, or "
+        "whose temperature, humidity or CO2 passed the limit set in the app. Use "
+        "this for questions about batteries. Also gives the task that is already "
+        "open for a device. Only for admins."
+    )
+    parameters = probatio.Schema({})
+
+    async def answer(self, hass, store, args, llm_context) -> ToolResult:
+        """Return the devices."""
+        user = await _user(hass, llm_context)
+        if user is None or not user.is_admin:
+            return _error("Only an admin can see the devices")
+        devices = []
+        for device in devices_with_problems(hass, store):
+            task = _open_task(store, device["device_id"])
+            del device["area_id"]
+            devices.append(
+                _filled({**device, "open_task_id": task["id"] if task else None})
+            )
+        return ToolResult(
+            data={
+                "total": len(devices),
+                "battery_limit": f"{store.limits['battery']['value']}%"
+                if store.limits["battery"]["enabled"]
+                else "off",
+                "devices": devices,
+            }
+        )
+
+
 # What can be given both for a new task and for a change.
 FIELDS = {
     probatio.Optional(
@@ -432,21 +478,41 @@ class CreateTaskTool(WriteTool):
                 description="For maintenance of Home Assistant. Only admins see it.",
                 default=False,
             ): bool,
+            probatio.Optional(
+                "device_id",
+                description=(
+                    "For a device from the list of devices that need attention. "
+                    "Only for admins; the area is filled in when you leave it out."
+                ),
+            ): str,
             **FIELDS,
         }
     )
 
     async def write(self, hass, store, args, user) -> ToolResult:
         """Create the task."""
-        if args["about_home_assistant_itself"] and not user.is_admin:
+        device_id = args.get("device_id") or None
+        about_ha = args["about_home_assistant_itself"] or device_id is not None
+        if about_ha and not user.is_admin:
             return _error("Only an admin can create this kind of task")
+        area_id = None
+        if device_id:
+            devices = devices_with_problems(hass, store)
+            device = next((d for d in devices if d["device_id"] == device_id), None)
+            if device is None:
+                return _error("This device is not in the list that needs attention")
+            if task := _open_task(store, device_id):
+                return _error(f"There already is an open task: {task['id']}")
+            area_id = device["area_id"]
         task = {
             "id": uuid.uuid4().hex,
             "note": args.get("note", ""),
             "status": STATUS_MATERIALS if args.get("add_materials") else STATUS_IDEA,
             "assignee": "",
             "materials": [],
-            "settings_only": args["about_home_assistant_itself"],
+            "settings_only": about_ha,
+            "device_id": device_id,
+            "area_id": area_id,
         }
         return await self.save(hass, store, task, args, user)
 
@@ -506,7 +572,12 @@ def async_get_tools(
     store = get_store(hass)
     if store is None or not store.ai_access:
         return None
-    tools: list[Tool] = [ListTasksTool(), GetTaskTool(), ListAreasTool()]
+    tools: list[Tool] = [
+        ListTasksTool(),
+        GetTaskTool(),
+        ListAreasTool(),
+        ListDevicesTool(),
+    ]
     if not store.ai_write:
         return LLMTools(tools=tools, prompt=PROMPT)
     return LLMTools(

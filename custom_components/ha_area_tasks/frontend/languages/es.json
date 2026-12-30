@@ -195,7 +195,7 @@
   "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.": "La IA ve las tareas, notas, materiales, nombres y lo que has rellenado por área. No ve las fotos y no puede eliminar nada. Lo que lee se envía al creador de esa IA.",
   "The MCP server of Home Assistant is on.": "El servidor MCP de Home Assistant está activado.",
   "How to Connect": "Cómo conectar",
-  "The AI only sees Home Assistant tasks when it is logged in as an admin.": "La IA solo ve las tareas de Home Assistant si ha iniciado sesión como administrador.",
+  "The AI only sees Home Assistant tasks and the devices that need attention when it is logged in as an admin.": "La IA solo ve las tareas de Home Assistant y los dispositivos que necesitan atención si ha iniciado sesión como administrador.",
   "You can only turn this on when the MCP server of Home Assistant is on.": "Solo se puede activar si el servidor MCP de Home Assistant está activado.",
   "In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.": "En Home Assistant, en Dispositivos y servicios, añade o activa la integración Model Context Protocol.",
   "Household": "Casa",

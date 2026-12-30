@@ -52,6 +52,23 @@ TITLES = {
 }
 
 
+# Areas where high humidity is normal: parts of the name, and whole names.
+OUTDOOR = (
+    *("garden", "yard", "balcony", "terrace", "patio", "driveway", "greenhouse"),
+    *("garage", "shed"),
+    *("tuin", "balkon", "terras", "oprit", "schuur"),
+    *("garten", "einfahrt", "schuppen", "gewächshaus"),
+    *("jardin", "balcon", "allée", "abri de"),
+    *("jardín", "balcón", "terraza", "cobertizo", "invernadero", "garaje"),
+    *("giardino", "terrazz", "capanno"),
+    *("jardim", "varanda", "terraço", "garagem", "estufa"),
+    *("ogród", "taras", "garaż", "szopa", "szklarnia"),
+    *("trädgård", "uteplats", "växthus"),
+    *("altan", "drivhus", "carport"),
+)
+OUTDOOR_EXACT = ("kas", "serra", "have", "haven", "skur")
+
+
 def default_title(language: str) -> str:
     """Return the default sidebar title for a language."""
     return TITLES.get(language.split("-")[0], TITLES["en"])

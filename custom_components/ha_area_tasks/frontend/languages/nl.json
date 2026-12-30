@@ -195,7 +195,7 @@
   "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.": "De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets verwijderen. Wat hij opvraagt, gaat naar de maker van die AI.",
   "The MCP server of Home Assistant is on.": "De MCP-server van Home Assistant staat aan.",
   "How to Connect": "Uitleg over koppelen",
-  "The AI only sees Home Assistant tasks when it is logged in as an admin.": "Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.",
+  "The AI only sees Home Assistant tasks and the devices that need attention when it is logged in as an admin.": "Home Assistant-klussen en apparaten die aandacht vragen ziet de AI alleen als hij is ingelogd als beheerder.",
   "You can only turn this on when the MCP server of Home Assistant is on.": "Dit kan alleen aan als de MCP-server van Home Assistant aanstaat.",
   "In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.": "Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe, of zet hem daar aan.",
   "Household": "Huishouden",
