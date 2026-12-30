@@ -51,6 +51,15 @@ Copy `custom_components/ha_area_tasks` to the `custom_components` folder in your
 
 The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Home Assistant tasks are not counted.
 
+## Ask an AI about your tasks
+
+An AI app such as Claude can read your tasks and think along: what can I do this weekend, what do I need to buy, how do I approach this repair? This uses the [Model Context Protocol](https://www.home-assistant.io/integrations/mcp_server/) integration of Home Assistant.
+
+1. Add the **Model Context Protocol** integration in Home Assistant and connect your AI app to it.
+2. In the settings of HA Area Tasks, open **AI Access** and turn it on. It is off by default and only admins can change it.
+
+The AI can only read. It sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
+
 ## Good to know
 
 - **Access:** every user who can log in to Home Assistant can see and change the household tasks. The panel shows its settings and the Home Assistant tasks to admins only. This keeps the overview tidy; it is not a security boundary.

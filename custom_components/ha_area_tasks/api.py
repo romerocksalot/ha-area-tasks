@@ -114,6 +114,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_mute,
         ws_save_limit,
         ws_hide_person,
+        ws_set_ai_access,
     ):
         websocket_api.async_register_command(hass, command)
     hass.http.register_view(PhotoUploadView)
@@ -249,6 +250,21 @@ async def ws_hide_person(hass, connection, msg) -> None:
     """Choose who is offered when assigning a task; admins only."""
     if store := _store_or_error(hass, connection, msg):
         await store.async_hide_person(msg["person_id"], msg["hidden"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_ai_access",
+        vol.Required("enabled"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_ai_access(hass, connection, msg) -> None:
+    """Allow or stop reading by an AI; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_set_ai_access(msg["enabled"])
         connection.send_result(msg["id"])
 
 

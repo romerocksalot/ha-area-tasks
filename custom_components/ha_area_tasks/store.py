@@ -45,6 +45,8 @@ class TaskStore:
         self.muted: list[str] = []
         # Persons that are not offered when assigning a task.
         self.hidden_people: list[str] = []
+        # Whether an AI may read the tasks through the MCP server.
+        self.ai_access = False
         self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
 
     async def async_load(self) -> None:
@@ -54,6 +56,7 @@ class TaskStore:
             self.areas = data["areas"]
             self.muted = data["muted"]
             self.hidden_people = data.get("hidden_people", [])
+            self.ai_access = data.get("ai_access", False)
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {task["photo"] for task in self.tasks.values() if task["photo"]}
         await self.hass.async_add_executor_job(self._clean_photos, used)
@@ -72,6 +75,7 @@ class TaskStore:
             "areas": self.areas,
             "muted": self.muted,
             "hidden_people": self.hidden_people,
+            "ai_access": self.ai_access,
             "limits": self.limits,
         }
 
@@ -140,6 +144,11 @@ class TaskStore:
         self.hidden_people = [item for item in self.hidden_people if item != person_id]
         if hidden:
             self.hidden_people.append(person_id)
+        await self._changed()
+
+    async def async_set_ai_access(self, enabled: bool) -> None:
+        """Allow or stop reading by an AI."""
+        self.ai_access = enabled
         await self._changed()
 
     async def async_save_limit(self, kind: str, limit: dict[str, Any]) -> None:

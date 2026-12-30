@@ -337,7 +337,17 @@ const TALEN={en:{
  "Iconen laden…": "Loading icons…",
  "Standaard herstellen": "Restore Default",
  "Zo staat de app in het zijmenu en bovenin het overzicht. Geldt voor iedereen in huis.": "This is how the app shows in the sidebar and at the top of the overview. Applies to everyone in the house.",
- "Opgeslagen.": "Saved."
+ "Opgeslagen.": "Saved.",
+ "AI-toegang": "AI access",
+ "AI mag klussen lezen": "AI can read tasks",
+ "Een AI-app zoals Claude kan dan meedenken over je klussen.": "An AI app such as Claude can then think along about your tasks.",
+ "De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets wijzigen. Wat hij opvraagt, gaat naar de maker van die AI.": "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot change anything. What it reads is sent to the maker of that AI.",
+ "De MCP-server van Home Assistant staat aan.": "The MCP server of Home Assistant is on.",
+ "De MCP-server van Home Assistant staat nog niet aan.": "The MCP server of Home Assistant is not on yet.",
+ "Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe.": "In Home Assistant, go to Devices & services and add the Model Context Protocol integration.",
+ "Uitleg over koppelen": "How to Connect",
+ "Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.": "The AI only sees Home Assistant tasks when it is logged in as an admin.",
+ "Aan": "On"
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -465,7 +475,7 @@ const zoekIconen=()=>{const q=izoek.trim().toLowerCase();if(!q)return ICONEN;lij
 let data,last='',wacht;
 const bouw=()=>{const h=P.hass;if(!data||!h)return;
  const act=document.activeElement?.dataset;if(act&&(act.lim||act.k))return; // Niet tekenen terwijl iemand iets invult.
- const n={dag:vandaag(),jobs:data.tasks.map(vanServer),mute:data.muted,limits:data.limits,kop:kop(),ha:{dev:apparaten(h)},
+ const n={dag:vandaag(),jobs:data.tasks.map(vanServer),mute:data.muted,limits:data.limits,ai:data.ai_access,mcp:h.config.components.includes('mcp_server'),kop:kop(),ha:{dev:apparaten(h)},
   verborgen:data.hidden_people,pers:Object.values(h.states).filter(x=>x.entity_id.startsWith('person.')).map(x=>({id:x.attributes.id||x.entity_id,naam:x.attributes.friendly_name||x.entity_id,uid:x.attributes.user_id||''})).sort((a,b)=>a.naam.localeCompare(b.naam)),
   rooms:Object.values(h.areas).map((a,i)=>{const q=guess({naam:a.name},i),d=data.areas[a.area_id]||{};for(const[k,v]of Object.entries(DETAIL))if(d[v]||k!='kleur')q[k]=d[v]||'';return{...q,id:a.area_id,area:a.area_id,icon:a.icon||''}})};
  const t=JSON.stringify(n)+taal;if(t==last)return;last=t;S=n;S.people=S.pers.filter(p=>!S.verborgen.includes(p.id)).map(p=>p.naam);F.kamers=F.kamers.filter(room);if(F.wie&&!S.people.includes(F.wie))F.wie='';draw()};
@@ -567,7 +577,12 @@ naam(){const o=ontwerp??=kop(),l=zoekIconen(),nu=kop(),lijst=l&&!izoek&&!l.inclu
  <div><label>${tx('Naam')}<input id="pnaam" maxlength="40" value="${esc(o.naam)}"></label></div>
  <div><h3>${tx('Icoon')}</h3><input id="izoek" type="search" placeholder="${tx('Zoek een icoon, in het Engels')}" aria-label="${tx('Zoek een icoon, in het Engels')}" value="${esc(izoek)}">${lijst?.length?`<div class="iconen">${lijst.map(i=>`<button data-do="picoon" data-v="${esc(i)}" aria-pressed="${i==o.icoon}" aria-label="${esc(i.slice(4).replaceAll('-',' '))}">${ico({icon:i})}</button>`).join('')}</div>`:`<p class="sub">${lijst?tx('Geen icoon gevonden.'):tx('Iconen laden…')}</p>`}</div>
  <div class="chips"><button class="main" data-do="pbewaar" ${o.naam.trim()&&(o.naam.trim()!=nu.naam||o.icoon!=nu.icoon)?'':'disabled'}>${tx('Opslaan')}</button><button data-do="pstandaard">${tx('Standaard herstellen')}</button></div></div><p class="sub uitleg">${tx('Zo staat de app in het zijmenu en bovenin het overzicht. Geldt voor iedereen in huis.')}</p>`)},
-opties(){return sub(tx('Instellingen'),`<nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['naam',tx('Naam en icoon'),kop().naam],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'instellingen',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)},
+ai(){return sub(tx('AI-toegang'),`<div class="p"><div class="lim"><button class="sw" role="switch" aria-checked="${S.ai}" aria-label="${tx('AI mag klussen lezen')}" data-do="ai"><i></i></button><label><span>${tx('AI mag klussen lezen')}</span><small class="sub">${tx('Een AI-app zoals Claude kan dan meedenken over je klussen.')}</small></label></div>
+ <p class="sub">${tx('De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets wijzigen. Wat hij opvraagt, gaat naar de maker van die AI.')}</p>
+ <p class="sub">${S.mcp?tx('De MCP-server van Home Assistant staat aan.'):`<span class="hot">${tx('De MCP-server van Home Assistant staat nog niet aan.')}</span> ${tx('Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe.')}`}</p></div>
+ <nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx('Uitleg over koppelen')}</span></a></nav>
+ <p class="sub uitleg">${tx('Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.')}</p>`)},
+opties(){return sub(tx('Instellingen'),`<nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['naam',tx('Naam en icoon'),kop().naam],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})],['ai',tx('AI-toegang'),S.ai?tx('Aan'):tx('Uit')]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'instellingen',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)},
 instellingen(){if(!beheer())return V.huis();
  const hk=sort(haklus()),toon=hk.filter(j=>F.afZicht||open(j)),af=hk.filter(j=>!open(j)).length,let_=aandacht(),stil=S.ha.dev.filter(d=>S.mute.includes(d.id));
  return`<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx('Terug')}">‹</button><h2>Home Assistant</h2><button class="tand" data-go="opties" aria-label="${tx('Instellingen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg></button></div>
@@ -647,6 +662,7 @@ const DO={
  picoon(d){ontwerp.icoon=d.v;draw()},
  async pbewaar(){const{naam,icoon}=ontwerp,nu=kop(),w={};if(naam.trim()!=nu.naam)w.title=naam.trim();if(icoon!=nu.icoon)w.icon=icoon;await paneel(w)},
  async pstandaard(){await paneel({title:null,icon:null})},
+ async ai(){S.ai=!S.ai;last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/set_ai_access',enabled:S.ai}))}catch(e){fail(e)}},
  async persoon(d){const weg=!S.verborgen.includes(d.id);S.verborgen=weg?[...S.verborgen,d.id]:S.verborgen.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/hide_person',person_id:d.id,hidden:weg}))}catch(e){fail(e)}},
  lim(d){grens(d.id,{enabled:!S.limits[d.id].enabled})},
  taal(d){keuze=d.v;zetTaal();saveK();draw()},
@@ -681,7 +697,7 @@ dlg.addEventListener('submit',async e=>{e.preventDefault();const f=form;let x=re
   if(file){const b=dlg.querySelector('form .act .main');b.disabled=true;b.textContent=tx('Foto opslaan…');try{x.foto=await shrink(file)}catch{b.disabled=false;b.textContent=tx('Opslaan');toast(tx('Deze foto kan niet worden gelezen of opgeslagen.'));return}}}
  dlg.close();save(f.k,x,true)});
 let terug=0,toenF,instY=0;
-const SUB=['naam','over','personen','opties','taal','achtergrond','meldingen'];
+const SUB=['ai','naam','over','personen','opties','taal','achtergrond','meldingen'];
 const laag=h=>/^#(kamer-|filters$)/.test(h);
 addEventListener('hashchange',e=>{const oud=new URL(e.oldURL).hash,was=laag(oud),nu=laag(location.hash);if(nu&&!was){terug=scrollY;toenF=JSON.stringify(F)}
  if(oud=='#naam'){ontwerp=null;izoek=''}
