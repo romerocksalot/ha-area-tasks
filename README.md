@@ -31,9 +31,9 @@ HA Area Tasks reads your devices but never switches anything.
 
 Tasks about Home Assistant itself are in the same overview, with a **Home Assistant** label. They can belong to an area, and you can filter on them. Only admins see these tasks and can be assigned to them.
 
-The house icon shows how many devices need attention now, such as a low battery. From there you open the settings: the language, the appearance, the name in Dutch and English and the icon, the alert limits and who can be assigned a task.
+The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the language, the appearance, the name in Dutch and English and the icon, the alert limits and who can be assigned a task.
 
-![Screen with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
+![Settings with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 
 ## Installation
 
