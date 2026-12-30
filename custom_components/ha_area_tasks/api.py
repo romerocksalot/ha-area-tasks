@@ -263,6 +263,9 @@ async def ws_hide_person(hass, connection, msg) -> None:
 @websocket_api.async_response
 async def ws_set_ai_access(hass, connection, msg) -> None:
     """Allow or stop reading by an AI; admins only."""
+    if msg["enabled"] and not hass.config_entries.async_loaded_entries("mcp_server"):
+        connection.send_error(msg["id"], "no_mcp_server", "The MCP server is not on")
+        return
     if store := _store_or_error(hass, connection, msg):
         await store.async_set_ai_access(msg["enabled"])
         connection.send_result(msg["id"])
