@@ -27,11 +27,13 @@ HA Area Tasks reads your devices but never switches anything.
 
 <img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="Overview and task form on a phone" width="600">
 
-### Home Assistant screen, for admins only
+### For admins only
 
-Tasks about Home Assistant itself and device alerts stay out of the household overview. These tasks can only be assigned to admins. In the settings you choose the language, the appearance, the name and icon in the sidebar, the alert limits and who can be assigned a task.
+Tasks about Home Assistant itself are in the same overview, with a **Home Assistant** label. They can belong to an area, and you can filter on them. Only admins see these tasks and can be assigned to them.
 
-![Screen with Home Assistant tasks and devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
+The house icon shows how many devices need attention now, such as a low battery. From there you open the settings: the language, the appearance, the name in Dutch and English and the icon, the alert limits and who can be assigned a task.
+
+![Screen with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 
 ## Installation
 
@@ -62,7 +64,7 @@ The AI can only read. It sees tasks, notes, materials, names and the details of 
 
 ## Good to know
 
-- **Access:** every user who can log in to Home Assistant can see and change the household tasks. The panel shows its settings and the Home Assistant tasks to admins only. This keeps the overview tidy; it is not a security boundary.
+- **Access:** every user who can log in to Home Assistant can see and change the household tasks. Home Assistant tasks are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
 - **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
 
 ## Questions and problems

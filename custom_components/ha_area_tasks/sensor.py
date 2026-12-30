@@ -52,7 +52,7 @@ class TaskSensor(SensorEntity):
         self.async_on_remove(self._store.async_listen(self.async_write_ha_state))
 
     def _household(self) -> list[dict[str, Any]]:
-        """Return all tasks, except those that only show in the settings."""
+        """Return all tasks, except those that only admins can see."""
         return [t for t in self._store.tasks.values() if not t.get("settings_only")]
 
     def _tasks(self) -> list[dict[str, Any]]:
@@ -116,7 +116,7 @@ class OverdueTasks(TaskSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the titles for notifications, and the number in the settings."""
+        """Return the titles for notifications, and the number only admins see."""
         every = self._overdue(list(self._store.tasks.values()))
         tasks = self._tasks()
         return {

@@ -60,7 +60,7 @@ TASK = vol.Schema(
             ],
             vol.Length(max=100),
         ),
-        # A task about Home Assistant itself; shown to admins, not in the overview.
+        # A task about Home Assistant itself; only admins get to see it.
         vol.Optional("settings_only", default=False): bool,
         vol.Optional("rev", default=0): int,
     },
@@ -115,6 +115,8 @@ def async_register(hass: HomeAssistant) -> None:
         ws_save_limit,
         ws_hide_person,
         ws_set_ai_access,
+        ws_names,
+        ws_save_names,
     ):
         websocket_api.async_register_command(hass, command)
     hass.http.register_view(PhotoUploadView)
@@ -139,7 +141,10 @@ def ws_subscribe(hass, connection, msg) -> None:
 
     @callback
     def send() -> None:
-        connection.send_event(msg["id"], store.as_dict())
+        state = store.as_dict()
+        if not connection.user.is_admin:
+            state["tasks"] = [t for t in state["tasks"] if not t["settings_only"]]
+        connection.send_event(msg["id"], state)
 
     connection.subscriptions[msg["id"]] = store.async_listen(send)
     connection.send_result(msg["id"])
@@ -154,7 +159,12 @@ async def ws_save_task(hass, connection, msg) -> None:
     """Create or change a task."""
     if store := _store_or_error(hass, connection, msg):
         new, old = msg["task"], store.tasks.get(msg["task"]["id"])
-        # Only admins see these tasks. An older assignment does not block other changes.
+        if not connection.user.is_admin and (
+            new["settings_only"] or (old and old["settings_only"])
+        ):
+            connection.send_error(msg["id"], "unauthorized", "Unauthorized")
+            return
+        # Only admins can get these tasks. An older assignment does not block other changes.
         if (
             new["settings_only"]
             and new["assignee"] not in ("", TOGETHER)
@@ -182,6 +192,10 @@ async def ws_save_task(hass, connection, msg) -> None:
 async def ws_delete_task(hass, connection, msg) -> None:
     """Delete a task."""
     if store := _store_or_error(hass, connection, msg):
+        old = store.tasks.get(msg["task_id"])
+        if old and old["settings_only"] and not connection.user.is_admin:
+            connection.send_error(msg["id"], "unauthorized", "Unauthorized")
+            return
         await store.async_delete_task(msg["task_id"])
         connection.send_result(msg["id"])
 
@@ -268,6 +282,30 @@ async def ws_set_ai_access(hass, connection, msg) -> None:
         return
     if store := _store_or_error(hass, connection, msg):
         await store.async_set_ai_access(msg["enabled"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/names"})
+@callback
+def ws_names(hass, connection, msg) -> None:
+    """Return the name of the app per language, for the sidebar."""
+    if store := _store_or_error(hass, connection, msg):
+        connection.send_result(msg["id"], store.names)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_names",
+        vol.Required("nl"): text(40),
+        vol.Required("en"): text(40),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_save_names(hass, connection, msg) -> None:
+    """Change the name of the app per language; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_save_names({"nl": msg["nl"], "en": msg["en"]})
         connection.send_result(msg["id"])
 
 

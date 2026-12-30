@@ -77,9 +77,8 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
         {
             "task_id": task["id"],
             "title": task["title"],
-            "area": "Home Assistant itself"
-            if task["settings_only"]
-            else _area_name(hass, task["area_id"]),
+            "area": _area_name(hass, task["area_id"]),
+            "about_home_assistant_itself": task["settings_only"] or None,
             "status": task["status"].replace("_", " "),
             "priority": PRIORITIES[task["priority"]],
             "deadline": task["due"],
@@ -251,7 +250,7 @@ class ListAreasTool(AreaTasksTool):
         tasks = [
             task
             for task in await _visible_tasks(hass, store, llm_context)
-            if task["status"] != STATUS_DONE and not task["settings_only"]
+            if task["status"] != STATUS_DONE
         ]
         return ToolResult(
             data={
