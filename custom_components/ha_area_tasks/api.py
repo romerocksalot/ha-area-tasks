@@ -12,7 +12,8 @@ import voluptuous as vol
 
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import KEY_HASS_USER, HomeAssistantView
+from homeassistant.const import EVENT_PANELS_UPDATED
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 
@@ -103,6 +104,32 @@ def mcp_active(hass: HomeAssistant) -> bool:
     return bool(hass.config_entries.async_loaded_entries(MCP_SERVER))
 
 
+async def admins_with_access(hass: HomeAssistant, store: TaskStore) -> set[str]:
+    """Return the users that can manage the app."""
+    return {
+        user.id
+        for user in await hass.auth.async_get_users()
+        if user.is_active
+        and user.is_admin
+        and not user.system_generated
+        and user.id not in store.no_access
+    }
+
+
+async def keep_an_admin(hass: HomeAssistant, store: TaskStore) -> None:
+    """Give admins their access back when no admin has it anymore.
+
+    That can happen when Home Assistant removes or changes a user. Without this,
+    nobody could give access again.
+    """
+    if not store.no_access or await admins_with_access(hass, store):
+        return
+    users = await hass.auth.async_get_users()
+    admins = {user.id for user in users if user.is_admin}
+    await store.async_set_access([i for i in store.no_access if i not in admins])
+    hass.bus.async_fire(EVENT_PANELS_UPDATED)
+
+
 async def assignee_allowed(
     hass: HomeAssistant, new: dict[str, Any], old: dict[str, Any] | None
 ) -> bool:
@@ -135,6 +162,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_mute,
         ws_save_limit,
         ws_hide_person,
+        ws_set_access,
         ws_set_ai_access,
         ws_names,
         ws_save_names,
@@ -150,6 +178,9 @@ def _store_or_error(
 ) -> TaskStore | None:
     if (store := get_store(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "HA Area Tasks is not loaded")
+    elif connection.user.id in store.no_access:
+        connection.send_error(msg["id"], "no_access", "No access to HA Area Tasks")
+        return None
     return store
 
 
@@ -157,14 +188,20 @@ def _store_or_error(
 @callback
 def ws_subscribe(hass, connection, msg) -> None:
     """Send the full state now and after every change."""
-    if (store := _store_or_error(hass, connection, msg)) is None:
+    if (store := get_store(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "HA Area Tasks is not loaded")
         return
 
     @callback
     def send() -> None:
+        # Stay subscribed without access, so that the app opens once it is given.
+        if connection.user.id in store.no_access:
+            connection.send_event(msg["id"], {"denied": True})
+            return
         state = {**store.as_dict(), "ai_active": store.ai_access and mcp_active(hass)}
         if not connection.user.is_admin:
             state["tasks"] = [t for t in state["tasks"] if not t["settings_only"]]
+            del state["no_access"]
         connection.send_event(msg["id"], state)
 
     connection.subscriptions[msg["id"]] = store.async_listen(send)
@@ -280,6 +317,31 @@ async def ws_hide_person(hass, connection, msg) -> None:
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/set_access",
+        vol.Required("user_id"): text(255),
+        vol.Required("allowed"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_access(hass, connection, msg) -> None:
+    """Choose who can use the app; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        user_id = msg["user_id"]
+        denied = [item for item in store.no_access if item != user_id]
+        if not msg["allowed"]:
+            if await admins_with_access(hass, store) == {user_id}:
+                connection.send_error(msg["id"], "last_admin", "An admin needs access")
+                return
+            denied.append(user_id)
+        await store.async_set_access(denied)
+        # Makes every open sidebar look again whether it may show the app.
+        hass.bus.async_fire(EVENT_PANELS_UPDATED)
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{DOMAIN}/set_ai_access",
         vol.Required("enabled"): bool,
         vol.Optional("write", default=False): bool,
@@ -335,6 +397,8 @@ class PhotoUploadView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         if (store := get_store(hass)) is None:
             return self.json_message("Not loaded", HTTPStatus.SERVICE_UNAVAILABLE)
+        if request[KEY_HASS_USER].id in store.no_access:
+            return self.json_message("No access", HTTPStatus.FORBIDDEN)
         if (request.content_length or 0) > MAX_PHOTO_BYTES:
             return self.json_message("Too large", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
         data = await request.read()
@@ -357,6 +421,8 @@ class PhotoView(HomeAssistantView):
         store = get_store(hass)
         if store is None or not PHOTO_NAME.match(name):
             return web.Response(status=HTTPStatus.NOT_FOUND)
+        if request[KEY_HASS_USER].id in store.no_access:
+            return web.Response(status=HTTPStatus.FORBIDDEN)
         path = store.photo_dir / name
         if not await hass.async_add_executor_job(path.is_file):
             return web.Response(status=HTTPStatus.NOT_FOUND)

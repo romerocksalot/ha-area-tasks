@@ -6,14 +6,15 @@ from pathlib import Path
 
 from homeassistant.components import frontend, panel_custom
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.auth import EVENT_USER_REMOVED, EVENT_USER_UPDATED
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .api import async_register
+from .api import async_register, keep_an_admin
 from .const import (
     CONF_SIDEBAR_TITLE,
     DOMAIN,
@@ -46,6 +47,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
     store = TaskStore(hass)
     await store.async_load()
     entry.runtime_data = store
+
+    async def user_changed(_event: Event) -> None:
+        await keep_an_admin(hass, store)
+
+    await keep_an_admin(hass, store)
+    for event in (EVENT_USER_UPDATED, EVENT_USER_REMOVED):
+        entry.async_on_unload(hass.bus.async_listen(event, user_changed))
 
     # Admins can change the name and icon in the app; Home Assistant keeps those itself.
     version = (await async_get_integration(hass, DOMAIN)).version

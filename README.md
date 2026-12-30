@@ -32,7 +32,7 @@ HA Area Tasks reads your devices but never switches anything.
 
 Tasks about Home Assistant itself are in the same overview, with a **Home Assistant** label. They can belong to an area, and you can filter on them. Only admins see these tasks and can be assigned to them.
 
-The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the appearance, the name in each language and the icon, the alert limits and who can be assigned a task.
+The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the appearance, the name in each language and the icon, the alert limits, who can use the app and who can be assigned a task.
 
 ![Settings with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
 
@@ -77,7 +77,7 @@ Most translations were made by AI. Corrections and new languages are welcome: co
 
 ## Good to know
 
-- **Access:** every user who can log in to Home Assistant can see and change the household tasks. Home Assistant tasks are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
+- **Access:** every user who can log in to Home Assistant can see and change the household tasks, unless an admin turns this off for a user under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access. The sensors stay visible to everyone; the one for overdue tasks contains the titles of those tasks. Home Assistant tasks are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
 - **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
 
 ## Questions and problems

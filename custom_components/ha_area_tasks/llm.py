@@ -158,6 +158,9 @@ class AreaTasksTool(Tool):
         store = get_store(hass)
         if store is None or not store.ai_access:
             return _error("AI access is off")
+        user = await _user(hass, llm_context)
+        if user and user.id in store.no_access:
+            return _error("This user has no access to HA Area Tasks")
         return await self.answer(
             hass, store, self.parameters(tool_input.tool_args), llm_context
         )

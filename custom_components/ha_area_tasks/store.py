@@ -72,6 +72,8 @@ class TaskStore:
         self.muted: list[str] = []
         # Persons that are not offered when assigning a task.
         self.hidden_people: list[str] = []
+        # Users that an admin has denied the app.
+        self.no_access: list[str] = []
         # Whether an AI may read the tasks through the MCP server.
         self.ai_access = False
         # Whether it may also create and change tasks.
@@ -90,6 +92,7 @@ class TaskStore:
             self.areas = data["areas"]
             self.muted = data["muted"]
             self.hidden_people = data.get("hidden_people", [])
+            self.no_access = data.get("no_access", [])
             self.ai_access = data.get("ai_access", False)
             self.ai_write = data.get("ai_write", False)
             self.names = own_names(data.get("names", {}))
@@ -111,6 +114,7 @@ class TaskStore:
             "areas": self.areas,
             "muted": self.muted,
             "hidden_people": self.hidden_people,
+            "no_access": self.no_access,
             "ai_access": self.ai_access,
             "ai_write": self.ai_write,
             "names": self.names,
@@ -198,6 +202,11 @@ class TaskStore:
         self.hidden_people = [item for item in self.hidden_people if item != person_id]
         if hidden:
             self.hidden_people.append(person_id)
+        await self._changed()
+
+    async def async_set_access(self, user_ids: list[str]) -> None:
+        """Set which users cannot use the app."""
+        self.no_access = user_ids
         await self._changed()
 
     async def async_set_ai_access(self, enabled: bool, write: bool) -> None:

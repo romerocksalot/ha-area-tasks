@@ -1,17 +1,20 @@
-// Shows two things at the panel in the sidebar: the number of overdue tasks, in the
+// Hides the panel in the sidebar for users without access, and shows two things at the panel in the sidebar: the number of overdue tasks, in the
 // same way as Home Assistant does for Settings, and the name in the language of the
 // user. Home Assistant has no official way to do this for a custom panel. If its
-// sidebar changes, only these two things disappear.
-let names, seenPanels;
+// sidebar changes, only this disappears; the server itself refuses users without access.
+let names, seenPanels, denied;
 const label = async (hass, item) => {
   if (hass.panels !== seenPanels) {
     seenPanels = hass.panels;
     try {
       names = await hass.callWS({ type: "ha_area_tasks/names" });
-    } catch {
+      denied = false;
+    } catch (err) {
       names = undefined;
+      denied = err?.code === "no_access";
     }
   }
+  item.style.display = denied ? "none" : "";
   const { title, config } = hass.panels["area-tasks"] || {};
   if (!names || !config?.titles) return;
   const { titles } = config;

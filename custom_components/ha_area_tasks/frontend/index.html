@@ -768,6 +768,21 @@
       dialog::backdrop {
         background: #000000b0;
       }
+      #vraag {
+        width: min(420px, 100%);
+      }
+      #vraag > div:first-child {
+        padding: 22px 22px 18px;
+        display: grid;
+        gap: 8px;
+        overflow-wrap: anywhere;
+      }
+      #vraag .act {
+        margin: 0;
+      }
+      #vraag .act button {
+        flex: 1;
+      }
       .lim {
         display: flex;
         align-items: center;
@@ -1318,12 +1333,14 @@
   <body>
     <main id="app"></main>
     <dialog id="dlg" aria-labelledby="dt"></dialog>
+    <dialog id="vraag" role="alertdialog" aria-labelledby="vt" aria-describedby="vu"></dialog>
     <div id="toast" role="status" popover="manual"></div>
     <script>
       {
         const $ = (s) => document.querySelector(s),
           app = $("#app"),
-          dlg = $("#dlg");
+          dlg = $("#dlg"),
+          vraagDlg = $("#vraag");
         const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt() + ";");
         const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -1988,6 +2005,7 @@
             namen: namen(),
             ha: { dev: apparaten(h) },
             verborgen: data.hidden_people,
+            geen: data.no_access || [],
             pers: Object.values(h.states)
               .filter((x) => x.entity_id.startsWith("person."))
               .map((x) => ({
@@ -2034,11 +2052,13 @@
               : tx(
                   e?.code == "no_mcp_server"
                     ? "You can only turn this on when the MCP server of Home Assistant is on."
-                    : e?.code == "not_admin"
-                      ? "Only admins can get a Home Assistant task."
-                      : e?.code == "conflict"
-                        ? "Someone else just changed this task. Have a look and try again."
-                        : "Not saved. Check the connection.",
+                    : e?.code == "last_admin"
+                      ? "At least one admin needs access."
+                      : e?.code == "not_admin"
+                        ? "Only admins can get a Home Assistant task."
+                        : e?.code == "conflict"
+                          ? "Someone else just changed this task. Have a look and try again."
+                          : "Not saved. Check the connection.",
                 ),
           );
           bouw();
@@ -2122,6 +2142,14 @@
             if (!ok) throw 0;
           }
         };
+        // Een vraag vooraf, voor wat je niet per ongeluk wilt doen.
+        const vraag = (titel, uitleg, knop) =>
+          new Promise((klaar) => {
+            vraagDlg.innerHTML = `<div><h2 id="vt">${titel}</h2><p id="vu" class="sub">${esc(uitleg)}</p></div><div class="act"><button data-do="nee" autofocus>${tx("Cancel")}</button><button class="del" data-do="ja">${knop}</button></div>`;
+            vraagDlg.returnValue = "";
+            vraagDlg.onclose = () => klaar(vraagDlg.returnValue == "ja");
+            vraagDlg.showModal();
+          });
         let undo;
         const hush = () => $("#toast").matches(":popover-open") && $("#toast").hidePopover();
         const toast = (t, u) => {
@@ -2178,12 +2206,16 @@
           return `<li class="dev"><div><b>${esc(d.naam)}</b><small class="sub">${regels.filter(Boolean).join(" · ")}</small></div>${j ? `<button data-do="job" data-id="${esc(j.id)}">${tx("View task")}</button>` : p ? `<button data-do="devjob" data-id="${esc(d.id)}">${tx("Create task")}</button>` : ""}${p || stil ? `<button data-do="mute" data-id="${esc(d.id)}">${stil ? tx("Turn on alerts") : tx("Mute alerts")}</button>` : ""}</li>`;
         };
         // Home Assistant-klussen zien alleen beheerders, dus alleen zij zijn dan te kiezen. De server controleert dat ook.
-        let admins = [];
+        let admins = [],
+          gebruikers = [];
         const haalAdmins = async () => {
           if (beheer())
             try {
-              admins = (await P.hass.callWS({ type: "config/auth/list" }))
-                .filter((u) => u.is_active && (u.is_owner || u.group_ids.includes("system-admin")))
+              gebruikers = (await P.hass.callWS({ type: "config/auth/list" })).filter(
+                (u) => u.is_active && !u.system_generated,
+              );
+              admins = gebruikers
+                .filter((u) => u.is_owner || u.group_ids.includes("system-admin"))
                 .map((u) => u.id);
             } catch {}
         };
@@ -2292,6 +2324,11 @@
           !beheer()
             ? V.huis()
             : `<section class="w"><div class="top"><button class="x" data-go="${naar}" aria-label="${tx("Back")}">‹</button><h2>${t}</h2>${knop}</div>${c}</section>`;
+        // Waar Home Assistant het zijmenu verbergt, opent deze knop het.
+        const menuKnop = () =>
+          P.narrow || P.hass.dockedSidebar == "always_hidden"
+            ? `<button class="tand menu" data-do="menu" aria-label="${tx("Sidebar")}">${teken(KNOP.menu)}</button>`
+            : "";
         const V = {
           huis() {
             const res = S.jobs.filter((j) => pas(j));
@@ -2315,7 +2352,7 @@
               wees = los.filter((j) => !j.ha),
               haLos = los.filter((j) => j.ha),
               gekozen = actief();
-            return `<div class="w"><div class="balk">${P.narrow || P.hass.dockedSidebar == "always_hidden" ? `<button class="tand menu" data-do="menu" aria-label="${tx("Sidebar")}">${teken(KNOP.menu)}</button>` : ""}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
+            return `<div class="w"><div class="balk">${menuKnop()}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
  <div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.map(([v, t]) => chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null)).join("")}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
  ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
  ${F.orde == "ruimte" ? (haLos.length ? `<section class="p" aria-label="${HA}"><div class="kop"><b>${HA} <em>${haLos.length}</em></b></div>${lijst("#ha", sort(haLos))}</section>` : "") + S.rooms.map(kaart).join("") + (wees.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(wees))}</div>` : "") : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde == "nieuw" ? [...res].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0)) : F.orde == "deadline" ? sort(res).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")) : sort(res)).map(rij).join("")}</ul></div>` : ""}
@@ -2427,35 +2464,59 @@
             );
           },
           personen() {
+            // De laatste beheerder met toegang houdt die; de server controleert dat ook.
+            const baas = admins.filter((id) => !S.geen.includes(id));
+            const toegang = gebruikers
+              .map((u) => ({ ...u, naam: S.pers.find((p) => p.uid == u.id)?.naam || u.name || "?" }))
+              .sort((a, b) => a.naam.localeCompare(b.naam))
+              .map((u) => {
+                const aan = !S.geen.includes(u.id),
+                  laatste = aan && baas.length == 1 && baas[0] == u.id;
+                return schakel({
+                  doe: "toegang",
+                  id: u.id,
+                  aan,
+                  uit: laatste,
+                  naam: u.naam,
+                  uitleg: laatste
+                    ? tx("At least one admin needs access.")
+                    : [admins.includes(u.id) ? tx("Admin") : tx("User"), !aan && tx("No access")]
+                        .filter(Boolean)
+                        .join(" · "),
+                });
+              })
+              .join("");
             return sub(
               tx("People"),
-              `<div class="p"><p class="sub">${tx("Choose who you can assign tasks to. Applies to everyone in the house.")}</p>${S.pers
-                .map((p) => {
-                  const aan = !S.verborgen.includes(p.id);
-                  return schakel({
-                    doe: "persoon",
-                    id: p.id,
-                    aan,
-                    naam: p.naam,
-                    uitleg:
-                      [admins.includes(p.uid) && tx("Admin"), !aan && tx("Not offered")]
-                        .filter(Boolean)
-                        .join(" · ") || tx("User"),
-                  });
-                })
-                .join(
-                  "",
-                )}<p class="sub">${tx("Tasks that someone already has stay as they are. Home Assistant tasks can only go to admins.")}</p></div>`,
+              `<div class="p"><h3>${tx("Who can use the app")}</h3>${toegang}<p class="sub">${tx("Without access, the app is not in the sidebar and the tasks cannot be opened.")}</p></div>
+ <div class="p"><h3>${tx("Who can get tasks")}</h3>${S.pers
+   .map((p) => {
+     const aan = !S.verborgen.includes(p.id);
+     return schakel({
+       doe: "persoon",
+       id: p.id,
+       aan,
+       naam: p.naam,
+       uitleg:
+         [admins.includes(p.uid) && tx("Admin"), !aan && tx("Not offered")].filter(Boolean).join(" · ") ||
+         tx("User"),
+     });
+   })
+   .join(
+     "",
+   )}<p class="sub">${tx("Tasks that someone already has stay as they are. Home Assistant tasks can only go to admins.")}</p></div>`,
             );
           },
+          // Dit scherm is alleen in het Engels.
           over() {
-            const link = (t, titel) =>
-              `<a class="meer" target="_blank" rel="noopener" href="${esc(GITHUB + "/issues/new?title=" + encodeURIComponent(titel) + "&body=" + encodeURIComponent(`\n\nHA Area Tasks ${P.version}\nHome Assistant ${P.hass.config.version}`))}"><span>${t}</span></a>`;
+            const link = (t, url) =>
+              `<a class="meer" target="_blank" rel="noopener" href="${esc(url)}"><span>${t}</span></a>`;
+            const meld = (titel) =>
+              `${GITHUB}/issues/new?title=${encodeURIComponent(titel)}&body=${encodeURIComponent(`\n\nHA Area Tasks ${P.version}\nHome Assistant ${P.hass.config.version}`)}`;
             return sub(
-              tx("About"),
-              `<div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">${tx("Tasks per area, for Home Assistant.")}<br>${tx("Version {v}", { v: esc(P.version) })}</span></p></div></div>
- <nav class="p">${link(tx("Report a Problem"), "Problem: ")}${link(tx("Suggest a Change"), "Suggestion: ")}<a class="meer" target="_blank" rel="noopener" href="${GITHUB}"><span>${tx("View on GitHub")}</span></a></nav>
- <p class="sub uitleg">${tx("You need a GitHub account to post. Posts are public, so leave out private details.")}</p>`,
+              "About This App",
+              `<div lang="en"><div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">Tasks per area, for Home Assistant.<br>Version ${esc(P.version)}</span></p></div></div>
+ <div class="p"><h3>Found a bug? Got an idea?</h3><p class="sub">Please share it on GitHub. That is how HA Area Tasks gets better.</p>${link("Report a Problem", meld("Problem: "))}${link("Share an Idea", meld("Idea: "))}${link("View on GitHub", GITHUB)}<p class="sub">You need a GitHub account to post. Posts are public, so leave out private details.</p></div></div>`,
             );
           },
           naam() {
@@ -2523,9 +2584,14 @@
    [
      "personen",
      tx("People"),
-     S.people.length == S.pers.length
-       ? tx("Everyone")
-       : tx("{n} of {m}", { n: S.people.length, m: S.pers.length }),
+     S.geen.some((id) => gebruikers.some((u) => u.id == id))
+       ? tx("{n} of {m} with access", {
+           n: gebruikers.filter((u) => !S.geen.includes(u.id)).length,
+           m: gebruikers.length,
+         })
+       : S.people.length == S.pers.length
+         ? tx("Everyone")
+         : tx("{n} of {m}", { n: S.people.length, m: S.pers.length }),
    ],
    ["ai", tx("AI access"), !S.ai ? tx("Off") : S.aiW ? tx("Read and update") : tx("Read only")],
  ]
@@ -2797,9 +2863,24 @@
           async del() {
             const { k, x } = form;
             const old = S[k].find((y) => y.id == x.id);
+            if (!old) return dlg.close();
+            if (
+              !(await vraag(
+                tx("Delete this task?"),
+                tx("Are you sure you want to delete “{t}”?", { t: old.titel }),
+                tx("Delete"),
+              ))
+            )
+              return;
             dlg.close();
             if (!(await drop(k, x.id))) return;
-            toast(tx("Deleted: {t}", { t: old.titel || old.naam }), () => save(k, old));
+            toast(tx("Deleted: {t}", { t: old.titel }), () => save(k, old));
+          },
+          nee() {
+            vraagDlg.close();
+          },
+          ja() {
+            vraagDlg.close("ja");
           },
           undo() {
             hush();
@@ -2833,6 +2914,21 @@
           },
           aiw() {
             zetAi(S.ai, !S.aiW);
+          },
+          async toegang(d) {
+            const weg = !S.geen.includes(d.id);
+            if (
+              weg &&
+              d.id == P.hass.user.id &&
+              !(await vraag(
+                tx("Remove your own access?"),
+                tx("You can then no longer open this app. Only another admin can give you access again."),
+                tx("Remove access"),
+              ))
+            )
+              return;
+            S.geen = wissel(S.geen, d.id);
+            stuur("set_access", { user_id: d.id, allowed: !weg });
           },
           persoon(d) {
             S.verborgen = wissel(S.verborgen, d.id);
@@ -3071,7 +3167,7 @@
           if (e.target.matches("[data-ov]")) location.hash = "huis";
         });
         const melding = (a, b) =>
-          (app.innerHTML = `<div class="w"><div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`);
+          (app.innerHTML = `<div class="w">${menuKnop()}<div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`);
 
         // ---------- Start ----------
 
@@ -3098,6 +3194,17 @@
               "HA Area Tasks is unavailable",
               "Check under Settings, Devices and services, whether the integration is loaded.",
             );
+          if (P.data?.denied) {
+            data = S = undefined;
+            last = "";
+            vraagDlg.close();
+            dlg.close();
+            document.documentElement.style.overflow = "";
+            return melding(
+              "You have no access to this app",
+              "An admin of Home Assistant can give you access.",
+            );
+          }
           data = P.data;
           bouw();
         };
