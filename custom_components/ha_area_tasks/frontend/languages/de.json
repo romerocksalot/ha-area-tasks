@@ -1,10 +1,8 @@
 {
   "1 item to buy": "Noch 1 Artikel zu kaufen",
   "{n} items to buy": "Noch {n} Artikel zu kaufen",
-  "Mark {t} as done": "{t} als erledigt markieren",
   "Done on {d}": "Erledigt am {d}",
   "Done": "Erledigt",
-  "Together": "Gemeinsam",
   "Unavailable": "Nicht erreichbar",
   "check why it is unavailable": "prüfen, warum nicht erreichbar",
   "Battery {n}%": "Batterie {n} %",
@@ -23,7 +21,6 @@
   "{n} to buy": "{n} zu kaufen",
   "nothing to buy": "nichts zu kaufen",
   "Got {t}": "{t} ist da",
-  "Done: {t}": "Erledigt: {t}",
   "You have everything. {t} is ready to do.": "Alles da. „{t}“ kann erledigt werden.",
   "Deleted: {t}": "Gelöscht: {t}",
   "Idea": "Idee",

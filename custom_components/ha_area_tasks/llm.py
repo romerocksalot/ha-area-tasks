@@ -62,7 +62,7 @@ PROMPT_WRITE = (
     "agrees to it. When you have worked out with the user how to do a task, offer to "
     "save that as the approach of the task; the user can read it in the app."
 )
-EVERYONE = "everyone together"
+EVERYONE = "everyone"
 NO_AREA = "none"
 
 
@@ -104,9 +104,9 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
             "priority": PRIORITIES[task["priority"]],
             "deadline": task["due"],
             "overdue": is_overdue(task) or None,
-            "assigned_to": EVERYONE
-            if task["assignee"] == TOGETHER
-            else task["assignee"],
+            "assigned_to": [
+                EVERYONE if name == TOGETHER else name for name in task["assignees"]
+            ],
             "note": task["note"],
             "materials": [
                 {"name": item["name"], "already_have": item["have"]}
@@ -348,8 +348,8 @@ FIELDS = {
     ): str,
     probatio.Optional(
         "assigned_to",
-        description=f"Name of a person, '{EVERYONE}', or empty for nobody.",
-    ): str,
+        description="Names of one or more people, or an empty list for nobody.",
+    ): [str],
     probatio.Optional(
         "status",
         description="'materials' means that something still has to be bought.",
@@ -413,7 +413,7 @@ class WriteTool(AreaTasksTool):
         if "status" in args:
             task["status"] = args["status"].replace(" ", "_")
         if "assigned_to" in args:
-            task["assignee"] = _find_person(hass, store, args["assigned_to"])
+            task["assignees"] = _find_people(hass, store, args["assigned_to"])
         task["materials"] += [
             {"id": uuid.uuid4().hex, "name": name.strip(), "have": False}
             for name in args.get("add_materials", [])
@@ -445,22 +445,25 @@ def _find_area(hass: HomeAssistant, name: str) -> str | None:
     raise ValueError(f"There is no area '{name}'. Areas: {names}")
 
 
-def _find_person(hass: HomeAssistant, store: TaskStore, name: str) -> str:
-    """Return the name of a person as the app stores it."""
-    wanted = name.strip().casefold()
-    if not wanted:
-        return ""
-    if wanted in (EVERYONE, TOGETHER):
-        return TOGETHER
+def _find_people(hass: HomeAssistant, store: TaskStore, names: list[str]) -> list[str]:
+    """Return the names of people as the app stores them."""
     people = [
         state.name
         for state in hass.states.async_all("person")
         if state.attributes.get("id") not in store.hidden_people
     ]
-    for person in people:
-        if person.casefold() == wanted:
-            return person
-    raise ValueError(f"There is no person '{name}'. People: {', '.join(people)}")
+    known = {person.casefold(): person for person in people}
+    found = []
+    for name in filter(None, (name.strip() for name in names)):
+        if name.casefold() == EVERYONE:
+            found += people
+        elif person := known.get(name.casefold()):
+            found.append(person)
+        else:
+            raise ValueError(
+                f"There is no person '{name}'. People: {', '.join(people)}"
+            )
+    return found
 
 
 class CreateTaskTool(WriteTool):

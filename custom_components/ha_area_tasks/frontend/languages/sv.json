@@ -1,10 +1,8 @@
 {
   "1 item to buy": "1 sak att köpa",
   "{n} items to buy": "{n} saker att köpa",
-  "Mark {t} as done": "Markera {t} som klar",
   "Done on {d}": "Klar {d}",
   "Done": "Klar",
-  "Together": "Tillsammans",
   "Unavailable": "Otillgänglig",
   "check why it is unavailable": "kontrollera varför den är otillgänglig",
   "Battery {n}%": "Batteri {n} %",
@@ -23,7 +21,6 @@
   "{n} to buy": "{n} att köpa",
   "nothing to buy": "inget att köpa",
   "Got {t}": "{t} finns hemma",
-  "Done: {t}": "Klar: {t}",
   "You have everything. {t} is ready to do.": "Du har allt. ”{t}” kan göras.",
   "Deleted: {t}": "Borttagen: {t}",
   "Idea": "Idé",

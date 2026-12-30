@@ -1,10 +1,8 @@
 {
   "1 item to buy": "Nog 1 ding te halen",
   "{n} items to buy": "Nog {n} dingen te halen",
-  "Mark {t} as done": "{t} afvinken",
   "Done on {d}": "Af op {d}",
   "Done": "Af",
-  "Together": "Samen",
   "Unavailable": "Niet bereikbaar",
   "check why it is unavailable": "controleren: niet bereikbaar",
   "Battery {n}%": "Batterij {n}%",
@@ -23,7 +21,6 @@
   "{n} to buy": "{n} te halen",
   "nothing to buy": "alles in huis",
   "Got {t}": "{t} in huis",
-  "Done: {t}": "Af: {t}",
   "You have everything. {t} is ready to do.": "Alles in huis. {t} is klaar om te doen.",
   "Deleted: {t}": "Verwijderd: {t}",
   "Idea": "Idee",

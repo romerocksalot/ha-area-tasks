@@ -51,7 +51,9 @@ TASK = vol.Schema(
         vol.Optional("due", default=None): vol.Any(
             None, vol.All(cv.date, lambda value: value.isoformat())
         ),
+        # The first person. A page from before 0.12 that is still open only knows this.
         vol.Optional("assignee", default=""): text(200),
+        vol.Optional("assignees"): vol.All([text(200)], vol.Length(max=50)),
         vol.Optional("note", default=""): text(5000),
         # The first photo. A page from before 0.9.1 that is still open only knows this.
         vol.Optional("photo", default=None): vol.Any(None, PHOTO),
@@ -133,22 +135,24 @@ async def keep_an_admin(hass: HomeAssistant, store: TaskStore) -> None:
 async def assignee_allowed(
     hass: HomeAssistant, new: dict[str, Any], old: dict[str, Any] | None
 ) -> bool:
-    """Return whether the assignee may get this task.
+    """Return whether everyone it is assigned to may get this task.
 
     Only admins can get tasks about Home Assistant itself. An assignment that was
     already there does not block other changes.
     """
-    name = new["assignee"]
-    if not new["settings_only"] or name in ("", TOGETHER):
+    if not new["settings_only"]:
         return True
-    if old and old["settings_only"] and old["assignee"] == name:
+    names = set(new.get("assignees", [new["assignee"]])) - {"", TOGETHER}
+    if old and old["settings_only"]:
+        names -= set(old["assignees"])
+    if not names:
         return True
     for state in hass.states.async_all("person"):
-        if state.name == name and (user_id := state.attributes.get("user_id")):
+        if state.name in names and (user_id := state.attributes.get("user_id")):
             user = await hass.auth.async_get_user(user_id)
             if user and user.is_admin:
-                return True
-    return False
+                names.discard(state.name)
+    return not names
 
 
 @callback

@@ -89,6 +89,9 @@ class TaskStore:
             for task in self.tasks.values():
                 # Before 0.9.1 a task had one photo.
                 task.setdefault("photos", [task["photo"]] if task["photo"] else [])
+                # Before 0.12 a task had one assignee.
+                name = task["assignee"]
+                task.setdefault("assignees", [name] if name else [])
             self.areas = data["areas"]
             self.muted = data["muted"]
             self.hidden_people = data.get("hidden_people", [])
@@ -157,6 +160,16 @@ class TaskStore:
             first = [task["photo"]] if task["photo"] else []
             photos = first + (base["photos"][1:] if base else [])
         task.update(photo=photos[0] if photos else None, photos=photos)
+
+        people = task.pop("assignees", None)
+        if people is None:
+            name = task["assignee"]
+            if base and name == base["assignee"]:
+                people = base["assignees"]
+            else:
+                people = [name] if name else []
+        people = list(dict.fromkeys(filter(None, people)))
+        task.update(assignee=people[0] if people else "", assignees=people)
 
         status, before = task["status"], base["status"] if base else None
         if status != before:

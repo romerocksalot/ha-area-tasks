@@ -1,10 +1,8 @@
 {
   "1 item to buy": "1 ting at købe",
   "{n} items to buy": "{n} ting at købe",
-  "Mark {t} as done": "Markér {t} som færdig",
   "Done on {d}": "Færdig {d}",
   "Done": "Færdig",
-  "Together": "Sammen",
   "Unavailable": "Ikke tilgængelig",
   "check why it is unavailable": "tjek hvorfor den ikke er tilgængelig",
   "Battery {n}%": "Batteri {n} %",
@@ -23,7 +21,6 @@
   "{n} to buy": "{n} at købe",
   "nothing to buy": "intet at købe",
   "Got {t}": "{t} er i huset",
-  "Done: {t}": "Færdig: {t}",
   "You have everything. {t} is ready to do.": "Du har det hele. »{t}« er klar til at blive lavet.",
   "Deleted: {t}": "Slettet: {t}",
   "Idea": "Idé",

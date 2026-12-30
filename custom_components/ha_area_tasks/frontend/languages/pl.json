@@ -1,10 +1,8 @@
 {
   "1 item to buy": "Do kupienia: 1 rzecz",
   "{n} items to buy": "Rzeczy do kupienia: {n}",
-  "Mark {t} as done": "Oznacz {t} jako zrobione",
   "Done on {d}": "Zrobione {d}",
   "Done": "Zrobione",
-  "Together": "Razem",
   "Unavailable": "Niedostępne",
   "check why it is unavailable": "sprawdź, dlaczego jest niedostępne",
   "Battery {n}%": "Bateria {n}%",
@@ -23,7 +21,6 @@
   "{n} to buy": "do kupienia: {n}",
   "nothing to buy": "nic do kupienia",
   "Got {t}": "Jest w domu: {t}",
-  "Done: {t}": "Zrobione: {t}",
   "You have everything. {t} is ready to do.": "Masz już wszystko. „{t}” można zrobić.",
   "Deleted: {t}": "Usunięto: {t}",
   "Idea": "Pomysł",
