@@ -10,6 +10,7 @@ import uuid
 from aiohttp import web
 import voluptuous as vol
 
+from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant, callback
@@ -20,6 +21,7 @@ from .const import (
     DOMAIN,
     MAX_PHOTO_BYTES,
     MAX_PHOTOS,
+    MCP_SERVER,
     PHOTO_URL,
     STATUSES,
     TOGETHER,
@@ -87,12 +89,19 @@ def get_store(hass: HomeAssistant) -> TaskStore | None:
     return entries[0].runtime_data if entries else None
 
 
-def user_name(hass: HomeAssistant, connection: websocket_api.ActiveConnection) -> str:
-    """Return the person name of the logged-in user, or else the user name."""
+def user_name(hass: HomeAssistant, user: User) -> str:
+    """Return the person name of a user, or else the user name."""
     for state in hass.states.async_all("person"):
-        if state.attributes.get("user_id") == connection.user.id:
+        if state.attributes.get("user_id") == user.id:
             return state.name
-    return connection.user.name or "?"
+    return user.name or "?"
+
+
+def ai_active(hass: HomeAssistant, store: TaskStore) -> bool:
+    """Return whether an AI can reach the tasks now."""
+    return store.ai_access and bool(
+        hass.config_entries.async_loaded_entries(MCP_SERVER)
+    )
 
 
 async def is_admin_name(hass: HomeAssistant, name: str) -> bool:
@@ -143,7 +152,7 @@ def ws_subscribe(hass, connection, msg) -> None:
 
     @callback
     def send() -> None:
-        state = store.as_dict()
+        state = {**store.as_dict(), "ai_active": ai_active(hass, store)}
         if not connection.user.is_admin:
             state["tasks"] = [t for t in state["tasks"] if not t["settings_only"]]
         connection.send_event(msg["id"], state)
@@ -179,7 +188,7 @@ async def ws_save_task(hass, connection, msg) -> None:
             return
         try:
             task = await store.async_save_task(
-                dict(msg["task"]), user_name(hass, connection)
+                dict(msg["task"]), user_name(hass, connection.user)
             )
         except ConflictError as err:
             connection.send_error(msg["id"], "conflict", str(err))
@@ -273,17 +282,18 @@ async def ws_hide_person(hass, connection, msg) -> None:
     {
         vol.Required("type"): f"{DOMAIN}/set_ai_access",
         vol.Required("enabled"): bool,
+        vol.Optional("write", default=False): bool,
     }
 )
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_set_ai_access(hass, connection, msg) -> None:
-    """Allow or stop reading by an AI; admins only."""
-    if msg["enabled"] and not hass.config_entries.async_loaded_entries("mcp_server"):
+    """Allow or stop an AI reading and changing tasks; admins only."""
+    if msg["enabled"] and not hass.config_entries.async_loaded_entries(MCP_SERVER):
         connection.send_error(msg["id"], "no_mcp_server", "The MCP server is not on")
         return
     if store := _store_or_error(hass, connection, msg):
-        await store.async_set_ai_access(msg["enabled"])
+        await store.async_set_ai_access(msg["enabled"], msg["write"])
         connection.send_result(msg["id"])
 
 

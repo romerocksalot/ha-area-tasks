@@ -60,7 +60,9 @@ An AI app such as Claude can read your tasks and think along: what can I do this
 1. Add the **Model Context Protocol** integration in Home Assistant and connect your AI app to it.
 2. In the settings of HA Area Tasks, open **AI Access** and turn it on. It is off by default and only admins can change it.
 
-The AI can only read. It sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
+A second switch lets the AI create and update tasks. It can then also write an **approach**: the steps to do a task, which you read in the task. Only the AI can write there. It can never delete a task, and only add to your notes and materials.
+
+The AI sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
 
 ## Good to know
 

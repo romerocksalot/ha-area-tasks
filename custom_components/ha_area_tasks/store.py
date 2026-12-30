@@ -47,6 +47,8 @@ class TaskStore:
         self.hidden_people: list[str] = []
         # Whether an AI may read the tasks through the MCP server.
         self.ai_access = False
+        # Whether it may also create and change tasks.
+        self.ai_write = False
         # Own name of the app per language; empty means the title of the panel.
         self.names = {"nl": "", "en": ""}
         self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
@@ -58,10 +60,13 @@ class TaskStore:
             for task in self.tasks.values():
                 # Before 0.9.1 a task had one photo.
                 task.setdefault("photos", [task["photo"]] if task["photo"] else [])
+                task.setdefault("approach", "")
+                task.setdefault("approach_at", None)
             self.areas = data["areas"]
             self.muted = data["muted"]
             self.hidden_people = data.get("hidden_people", [])
             self.ai_access = data.get("ai_access", False)
+            self.ai_write = data.get("ai_write", False)
             self.names = {**self.names, **data.get("names", {})}
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {photo for task in self.tasks.values() for photo in task["photos"]}
@@ -82,6 +87,7 @@ class TaskStore:
             "muted": self.muted,
             "hidden_people": self.hidden_people,
             "ai_access": self.ai_access,
+            "ai_write": self.ai_write,
             "names": self.names,
             "limits": self.limits,
         }
@@ -97,8 +103,13 @@ class TaskStore:
             listener()
         await self._store.async_save(self.as_dict())
 
-    async def async_save_task(self, task: dict[str, Any], user: str) -> dict[str, Any]:
-        """Create or change a task, and stamp who did what and when."""
+    async def async_save_task(
+        self, task: dict[str, Any], user: str, approach: str | None = None
+    ) -> dict[str, Any]:
+        """Create or change a task, and stamp who did what and when.
+
+        Only an AI passes an approach; a save from the panel leaves it as it is.
+        """
         now = dt_util.utcnow().isoformat()
         rev = task.pop("rev", 0)
         old = self.tasks.get(task["id"])
@@ -129,6 +140,11 @@ class TaskStore:
                 elif before != STATUS_DONE or not stamps["started_by"]:
                     stamps.update(started_by=user, started_at=now)
 
+        if approach is None:
+            task["approach"] = base["approach"] if base else ""
+            task["approach_at"] = base["approach_at"] if base else None
+        else:
+            task.update(approach=approach, approach_at=now if approach else None)
         new = {**task, **stamps, "rev": (base["rev"] if base else 0) + 1}
         self.tasks[new["id"]] = new
         await self._changed()
@@ -159,9 +175,10 @@ class TaskStore:
             self.hidden_people.append(person_id)
         await self._changed()
 
-    async def async_set_ai_access(self, enabled: bool) -> None:
-        """Allow or stop reading by an AI."""
+    async def async_set_ai_access(self, enabled: bool, write: bool) -> None:
+        """Allow or stop reading by an AI, and changing tasks."""
         self.ai_access = enabled
+        self.ai_write = enabled and write
         await self._changed()
 
     async def async_save_names(self, names: dict[str, str]) -> None:

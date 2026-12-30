@@ -58,7 +58,7 @@ li+li{border-top:1px solid var(--line)}
 .job .open:active{transform:none}
 .job b,.dev b{font-size:17px;font-weight:550;display:block;line-height:1.25}
 .job small,.sub{color:var(--sub);font-size:15px}
-.namen label+label{margin-top:14px;display:block}.fotos.meer2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotos>div{position:relative}.fotos .fk{display:block;width:100%;padding:0;min-height:0;border-radius:14px;overflow:hidden;box-shadow:none;background:none}.fotos .fk img{display:block;width:100%;margin:0;border-radius:14px}.fotos.meer2>div:not(.groot) img{aspect-ratio:1;object-fit:cover}.fotos .groot{grid-column:1/-1}.fotos .wd{position:absolute;top:8px;right:8px;background:#000a;color:#fff;box-shadow:none}.fotos+.chips{margin-top:12px}.oor{display:inline-block;background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-size:13px;font-weight:650;line-height:1.5;padding:0 8px;border-radius:7px}.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
+.namen label+label{margin-top:14px;display:block}.fotos.meer2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotos>div{position:relative}.fotos .fk{display:block;width:100%;padding:0;min-height:0;border-radius:14px;overflow:hidden;box-shadow:none;background:none}.fotos .fk img{display:block;width:100%;margin:0;border-radius:14px}.fotos.meer2>div:not(.groot) img{aspect-ratio:1;object-fit:cover}.fotos .groot{grid-column:1/-1}.fotos .wd{position:absolute;top:8px;right:8px;background:#000a;color:#fff;box-shadow:none}.fotos+.chips{margin-top:12px}.plan{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 6px;line-height:1.5}.oor{display:inline-block;background:linear-gradient(#fff,#e9edf2);color:var(--deep);font-size:13px;font-weight:650;line-height:1.5;padding:0 8px;border-radius:7px}.nu{color:#a5f0c8;font-weight:650}.st{flex:none}.hot{color:var(--red);font-weight:650}
 .tick{flex:none;width:44px;min-height:44px;padding:0;background:none;box-shadow:none;display:grid;place-items:center;margin-inline-start:-8px}
 .tick i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0003;box-shadow:inset 0 0 0 2px #ffffffa6,inset 0 3px 5px #0004}
 .tick[aria-checked=true] i{background:linear-gradient(#fff,#e3e8ee);box-shadow:0 3px 8px #0005}
@@ -335,11 +335,10 @@ const TALEN={en:{
  "AI-toegang": "AI access",
  "AI mag klussen lezen": "AI can read tasks",
  "Een AI-app zoals Claude kan dan meedenken over je klussen.": "An AI app such as Claude can then think along about your tasks.",
- "De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets wijzigen. Wat hij opvraagt, gaat naar de maker van die AI.": "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot change anything. What it reads is sent to the maker of that AI.",
+ "De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets verwijderen. Wat hij opvraagt, gaat naar de maker van die AI.": "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.",
  "De MCP-server van Home Assistant staat aan.": "The MCP server of Home Assistant is on.",
  "Uitleg over koppelen": "How to Connect",
  "Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.": "The AI only sees Home Assistant tasks when it is logged in as an admin.",
- "Aan": "On",
  "Dit kan alleen aan als de MCP-server van Home Assistant aanstaat.": "You can only turn this on when the MCP server of Home Assistant is on.",
  "Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe, of zet hem daar aan.": "In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.",
  "Huishouden": "Household",
@@ -349,7 +348,15 @@ const TALEN={en:{
  "Foto’s": "Photos",
  "Foto {n} vergroten": "Enlarge photo {n}",
  "Foto {n} verwijderen": "Remove photo {n}",
- "Er passen hooguit {n} foto’s bij een klus.": "A task can have up to {n} photos."
+ "Er passen hooguit {n} foto’s bij een klus.": "A task can have up to {n} photos.",
+ "AI mag klussen maken en bijwerken": "AI can create and update tasks",
+ "Hij kan dan ook een aanpak bij een klus zetten.": "It can then also add an approach to a task.",
+ "Lezen en bijwerken": "Read and update",
+ "Alleen lezen": "Read only",
+ "Aanpak": "Approach",
+ "Geschreven door AI, {d}": "Written by AI, {d}",
+ "Nog geen aanpak. Vraag je AI-app om er een te maken.": "No approach yet. Ask your AI app to make one.",
+ "Nog geen aanpak. De AI mag nog niet schrijven; een beheerder zet dat aan bij AI-toegang.": "No approach yet. The AI cannot write yet; an admin can turn that on under AI Access."
 }};
 let taal='en',keuze='auto';
 const tx=(s,v)=>(TALEN[taal]?.[s]??s).replace(/\{(\w)\}/g,(m,k)=>v?.[k]??m),tl=a=>a.map(([k,s])=>[k,tx(s)]);
@@ -453,7 +460,7 @@ const saveF=()=>{try{localStorage.setItem('ha-area-tasks-filter',JSON.stringify(
 const ST={idea:'idee',materials:'materiaal',ready:'klaar',in_progress:'bezig',done:'af'},TS=Object.fromEntries(Object.entries(ST).map(([a,b])=>[b,a]));
 const ms=t=>t?Date.parse(t):0;
 const vanServer=t=>({id:t.id,room:t.area_id||'',dev:t.device_id||'',titel:t.title,prio:t.priority,due:t.due||'',ha:!!t.settings_only,status:ST[t.status],wie:t.assignee=='together'?'Samen':t.assignee,notitie:t.note,fotos:t.photos||(t.photo?[t.photo]:[]),
- mat:t.materials.map(m=>({id:m.id,t:m.name,ok:m.have})),door:t.created_by,gemaakt:ms(t.created_at),bezigDoor:t.started_by,bezigSinds:ms(t.started_at),af:ms(t.completed_at),rev:t.rev});
+ mat:t.materials.map(m=>({id:m.id,t:m.name,ok:m.have})),door:t.created_by,gemaakt:ms(t.created_at),bezigDoor:t.started_by,bezigSinds:ms(t.started_at),af:ms(t.completed_at),aanpak:t.approach||'',aanpakOp:ms(t.approach_at),rev:t.rev});
 const naarServer=j=>({id:j.id,area_id:j.room||null,device_id:j.dev||null,title:j.titel,priority:j.prio,due:j.due||null,settings_only:!!j.ha,status:TS[j.status],assignee:j.wie=='Samen'?'together':j.wie,note:j.notitie,photos:j.fotos,materials:j.mat.map(m=>({id:m.id,name:m.t,have:!!m.ok})),rev:j.rev||0});
 const DETAIL={kleur:'color',verf:'paint',afm:'size',vloer:'floor',lamp:'bulbs',notitie:'note'};
 
@@ -480,7 +487,7 @@ const zoekIconen=()=>{const q=izoek.trim().toLowerCase();if(!q)return ICONEN;lij
 let data,last='',wacht;
 const bouw=()=>{const h=P.hass;if(!data||!h)return;
  const act=document.activeElement?.dataset;if(act&&(act.lim||act.k))return; // Niet tekenen terwijl iemand iets invult.
- const n={dag:vandaag(),jobs:data.tasks.map(vanServer),mute:data.muted,limits:data.limits,ai:data.ai_access,kop:kop(),namen:namen(),ha:{dev:apparaten(h)},
+ const n={dag:vandaag(),jobs:data.tasks.map(vanServer),mute:data.muted,limits:data.limits,ai:data.ai_access,aiW:data.ai_write,aiNu:data.ai_active,kop:kop(),namen:namen(),ha:{dev:apparaten(h)},
   verborgen:data.hidden_people,pers:Object.values(h.states).filter(x=>x.entity_id.startsWith('person.')).map(x=>({id:x.attributes.id||x.entity_id,naam:x.attributes.friendly_name||x.entity_id,uid:x.attributes.user_id||''})).sort((a,b)=>a.naam.localeCompare(b.naam)),
   rooms:Object.values(h.areas).map((a,i)=>{const q=guess({naam:a.name},i),d=data.areas[a.area_id]||{};for(const[k,v]of Object.entries(DETAIL))if(d[v]||k!='kleur')q[k]=d[v]||'';return{...q,id:a.area_id,area:a.area_id,icon:a.icon||''}})};
  const t=JSON.stringify(n)+taal;if(t==last)return;last=t;S=n;S.people=S.pers.filter(p=>!S.verborgen.includes(p.id)).map(p=>p.naam);F.kamers=F.kamers.filter(room);if(F.wie&&!S.people.includes(F.wie))F.wie='';draw()};
@@ -587,13 +594,14 @@ naam(){const o=ontwerp??={...namen(),icoon:kop().icoon},l=zoekIconen(),nu={...na
  <div><h3>${tx('Icoon')}</h3><input id="izoek" type="search" placeholder="${tx('Zoek een icoon, in het Engels')}" aria-label="${tx('Zoek een icoon, in het Engels')}" value="${esc(izoek)}">${lijst?.length?`<div class="iconen">${lijst.map(i=>`<button data-do="picoon" data-v="${esc(i)}" aria-pressed="${i==o.icoon}" aria-label="${esc(i.slice(4).replaceAll('-',' '))}">${ico({icon:i})}</button>`).join('')}</div>`:`<p class="sub">${lijst?tx('Geen icoon gevonden.'):tx('Iconen laden…')}</p>`}</div>
  <div class="chips"><button class="main" data-do="pbewaar" ${o.nl.trim()&&o.en.trim()&&(o.nl.trim()!=nu.nl||o.en.trim()!=nu.en||o.icoon!=nu.icoon)?'':'disabled'}>${tx('Opslaan')}</button><button data-do="pstandaard">${tx('Standaard herstellen')}</button></div></div><p class="sub uitleg">${tx('Zo staat de app in het zijmenu en bovenin het overzicht. Iedereen ziet de naam in zijn eigen taal.')}</p>`)},
 ai(){return sub(tx('AI-toegang'),`<div class="p"><div class="lim"><button class="sw" role="switch" aria-checked="${S.ai}" aria-label="${tx('AI mag klussen lezen')}" data-do="ai" ${mcp||S.ai?'':'disabled'}><i></i></button><label ${mcp||S.ai?'':'class="uitgrijs"'}><span>${tx('AI mag klussen lezen')}</span><small class="sub">${tx('Een AI-app zoals Claude kan dan meedenken over je klussen.')}</small></label></div>
- <p class="sub">${tx('De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets wijzigen. Wat hij opvraagt, gaat naar de maker van die AI.')}</p>
+ <div class="lim"><button class="sw" role="switch" aria-checked="${S.aiW}" aria-label="${tx('AI mag klussen maken en bijwerken')}" data-do="aiw" ${S.ai&&mcp||S.aiW?'':'disabled'}><i></i></button><label ${S.ai&&mcp||S.aiW?'':'class="uitgrijs"'}><span>${tx('AI mag klussen maken en bijwerken')}</span><small class="sub">${tx('Hij kan dan ook een aanpak bij een klus zetten.')}</small></label></div>
+ <p class="sub">${tx('De AI ziet klussen, notities, materiaal, namen en wat je per ruimte hebt ingevuld. Hij ziet geen foto’s en kan niets verwijderen. Wat hij opvraagt, gaat naar de maker van die AI.')}</p>
  <p class="sub">${mcp?tx('De MCP-server van Home Assistant staat aan.'):`<span class="hot">${tx('Dit kan alleen aan als de MCP-server van Home Assistant aanstaat.')}</span> ${tx('Voeg in Home Assistant bij Apparaten en diensten de integratie Model Context Protocol toe, of zet hem daar aan.')}`}</p></div>
  ${mcp?'':`<nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx('Uitleg over koppelen')}</span></a></nav>`}
  <p class="sub uitleg">${tx('Home Assistant-klussen ziet de AI alleen als hij is ingelogd als beheerder.')}</p>`)},
 opties(){if(!beheer())return V.huis();const let_=aandacht(),stil=S.ha.dev.filter(d=>S.mute.includes(d.id));
  return sub(tx('Instellingen'),`<section class="p"><h3>${tx('Apparaten die aandacht vragen')}</h3>${let_.length?`<ul>${let_.slice(0,F.alleDev?1e3:4).map(d=>devRow(d)).join('')}</ul>`:`<p class="sub">${tx('Alles in orde.')}</p>`}${let_.length>4?`<div><button data-do="alleDev">${F.alleDev?tx('Minder'):tx('Nog {n}…',{n:let_.length-4})}</button></div>`:''}${stil.length?`<div><button data-do="stil">${F.stil?tx('Verberg apparaten zonder meldingen'):tx('Meldingen uit ({n})',{n:stil.length})}</button></div>${F.stil?`<ul>${stil.map(d=>devRow(d)).join('')}</ul>`:''}`:''}</section>
- <nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['naam',tx('Naam en icoon'),kop().naam],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})],['ai',tx('AI-toegang'),S.ai?tx('Aan'):tx('Uit')]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'huis',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)}
+ <nav class="p">${[['taal',tx('Taal'),{auto:tx('Zoals Home Assistant'),nl:'Nederlands',en:'English'}[keuze]],['achtergrond',tx('Weergave'),haThema?'Home Assistant':tx(THEMA.find(([,...k])=>k.join()==K.join())?.[0]||'Eigen kleuren')],['naam',tx('Naam en icoon'),kop().naam],['meldingen',tx('Meldingen van apparaten'),tx('{n} aan',{n:Object.values(S.limits).filter(g=>g.enabled).length})],['personen',tx('Personen'),S.people.length==S.pers.length?tx('Iedereen'):tx('{n} van {m}',{n:S.people.length,m:S.pers.length})],['ai',tx('AI-toegang'),!S.ai?tx('Uit'):S.aiW?tx('Lezen en bijwerken'):tx('Alleen lezen')]].map(([k,t,w])=>`<button class="meer" data-go="${k}"><span>${t}</span><em>${esc(w)}</em></button>`).join('')}</nav>`,'huis',`<button class="tand" data-go="over" aria-label="${tx('Over deze app')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg></button>`)}
 };
 const draw=()=>{
  if(!P||!data)return;
@@ -625,6 +633,7 @@ const show=()=>{const{k,x}=form,isNew=form.isNew;
  <div><h3><label for="due">${tx('Deadline')}</label></h3><div class="datum"><input id="due" type="date" value="${esc(x.due||'')}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx('Deadline wissen')}" ${x.due?'':'hidden'}>×</button></div></div></div>
  <div class="p"><div><h3>${tx('Materiaal')}</h3><div id="mats">${x.mat.map(matRow).join('')}</div><button type="button" data-do="matadd">${tx('Materiaal toevoegen')}</button></div>
  <div><h3><label for="notitie">${tx('Notitie')}</label></h3><textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></div>
+ ${!isNew&&S.aiNu?`<div id="aanpak"><h3>${tx('Aanpak')}</h3>${x.aanpak?`<p class="plan">${esc(x.aanpak)}</p><p class="sub">${tx('Geschreven door AI, {d}',{d:tijdstip(x.aanpakOp)})}</p>`:`<p class="sub">${S.aiW?tx('Nog geen aanpak. Vraag je AI-app om er een te maken.'):tx('Nog geen aanpak. De AI mag nog niet schrijven; een beheerder zet dat aan bij AI-toegang.')}</p>`}</div>`:''}
  <div><div id="fotos">${fotoVak(x)}</div><input id="foto" type="file" accept="image/*" multiple hidden></div></div>
  ${isNew?'':`<p class="sub">${esc(maker(x)||tx('Niet bekend wie deze klus heeft aangemaakt.'))}</p>`}
  <div class="act">${isNew?'':`<button type="button" class="del" data-do="del">${tx('Verwijderen')}</button>`}<button type="button" data-do="close">${tx('Annuleren')}</button><button class="main">${tx('Opslaan')}</button></div></form>`
@@ -675,7 +684,9 @@ const DO={
  picoon(d){ontwerp.icoon=d.v;draw()},
  async pbewaar(){const nl=ontwerp.nl.trim(),en=ontwerp.en.trim(),w={title:P.hass.config.language?.split('-')[0]=='nl'?nl:en};if(ontwerp.icoon!=kop().icoon)w.icon=ontwerp.icoon;await paneel(w,{nl,en})},
  async pstandaard(){await paneel({title:null,icon:null},{nl:'',en:''})},
- async ai(){S.ai=!S.ai;last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/set_ai_access',enabled:S.ai}))}catch(e){fail(e)}},
+ async aizet(ai,w){S.ai=ai;S.aiW=ai&&w;last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/set_ai_access',enabled:S.ai,write:S.aiW}))}catch(e){fail(e)}},
+ ai(){DO.aizet(!S.ai,false)},
+ aiw(){DO.aizet(S.ai,!S.aiW)},
  async persoon(d){const weg=!S.verborgen.includes(d.id);S.verborgen=weg?[...S.verborgen,d.id]:S.verborgen.filter(x=>x!=d.id);last='';draw();try{await na(()=>P.hass.callWS({type:'ha_area_tasks/hide_person',person_id:d.id,hidden:weg}))}catch(e){fail(e)}},
  lim(d){grens(d.id,{enabled:!S.limits[d.id].enabled})},
  taal(d){keuze=d.v;zetTaal();saveK();last='';bouw();draw()},

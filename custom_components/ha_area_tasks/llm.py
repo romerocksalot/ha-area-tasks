@@ -1,15 +1,19 @@
-"""Lets an AI read the tasks through Home Assistant's MCP server.
+"""Lets an AI work with the tasks through Home Assistant's MCP server.
 
-Read only, and only while an admin has turned it on in the settings of the app.
+Only while an admin has turned it on in the settings of the app. Changing tasks
+is a separate choice there. An AI can never delete anything.
 """
 
 from __future__ import annotations
 
 from datetime import date
 from typing import Any
+import uuid
 
 import probatio
+import voluptuous as vol
 
+from homeassistant.auth.models import User
 from homeassistant.components.llm import LLMTools
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
@@ -23,11 +27,19 @@ from homeassistant.helpers.llm import (
 )
 from homeassistant.util import dt as dt_util
 
-from .api import get_store
-from .const import DOMAIN, STATUS_DONE, TOGETHER
-from .store import TaskStore
+from .api import TASK, get_store, is_admin_name, user_name
+from .const import (
+    DOMAIN,
+    MCP_SERVER,
+    STATUS_DONE,
+    STATUS_IDEA,
+    STATUS_MATERIALS,
+    STATUSES,
+    TOGETHER,
+)
+from .store import ConflictError, TaskStore
 
-MCP_SERVER = "mcp_server"
+MAX_APPROACH = 10000
 MAX_TASKS = 100
 PRIORITIES = {0: "can wait", 1: "normal", 2: "urgent"}
 READ_ONLY = ToolAnnotations(
@@ -37,10 +49,17 @@ PROMPT = (
     "The ha_area_tasks tools read the household tasks (chores and repairs) of this "
     "home: what needs doing, in which area, the notes, the materials and details "
     "such as paint and dimensions. Use them for questions about open tasks, what to "
-    "buy, or how to approach a task. They cannot change anything. Photos are not "
+    "buy, or how to approach a task. They cannot delete anything. Photos are not "
     "included: when a task has photos that would help, ask the user to add them to "
     "the chat."
 )
+PROMPT_WRITE = (
+    " You can also create and change tasks, but only when the user asks for it or "
+    "agrees to it. When you have worked out with the user how to do a task, offer to "
+    "save that as the approach of the task; the user can read it in the app."
+)
+EVERYONE = "everyone together"
+NO_AREA = "none"
 
 
 async def _is_admin(hass: HomeAssistant, llm_context: LLMContext) -> bool:
@@ -85,7 +104,7 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
             "overdue": True
             if task["due"] and not done and date.fromisoformat(task["due"]) < today
             else None,
-            "assigned_to": "everyone together"
+            "assigned_to": EVERYONE
             if task["assignee"] == TOGETHER
             else task["assignee"],
             "note": task["note"],
@@ -94,6 +113,7 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
                 for item in task["materials"]
             ],
             "number_of_photos": len(task["photos"]) or None,
+            "has_approach": bool(task["approach"]) or None,
             "completed_at": task["completed_at"],
         }
     )
@@ -203,7 +223,7 @@ class GetTaskTool(AreaTasksTool):
     name = f"{DOMAIN}__get_task"
     title = "Get a household task"
     description = (
-        "Get everything about one task, including who made it and when, and the paint, "
+        "Get everything about one task, including the saved approach, and the paint, "
         "dimensions, floor and other details of its area. Use this before giving "
         "advice on how to approach a task."
     )
@@ -228,6 +248,7 @@ class GetTaskTool(AreaTasksTool):
                     data={
                         **_task(hass, task),
                         **_filled(history),
+                        "approach": task["approach"],
                         "area_details": _area_details(store, task["area_id"]),
                     }
                 )
@@ -266,6 +287,228 @@ class ListAreasTool(AreaTasksTool):
         )
 
 
+WRITE = ToolAnnotations(
+    read_only=False, destructive=False, idempotent=False, open_world=False
+)
+FIELDS = {
+    probatio.Optional(
+        "area", description=f"Name of an existing area, or '{NO_AREA}'."
+    ): str,
+    probatio.Optional("priority"): probatio.In(list(PRIORITIES.values())),
+    probatio.Optional(
+        "deadline", description="Date as YYYY-MM-DD, or empty for no deadline."
+    ): str,
+    probatio.Optional(
+        "assigned_to",
+        description=f"Name of a person, '{EVERYONE}', or empty for nobody.",
+    ): str,
+    probatio.Optional(
+        "status",
+        description="'materials' means that something still has to be bought.",
+    ): probatio.In([status.replace("_", " ") for status in STATUSES]),
+    probatio.Optional(
+        "add_materials", description="Names of things to buy, with the amount."
+    ): [str],
+    probatio.Optional(
+        "approach",
+        description=(
+            "How to do this task, step by step, in the language of the user. Plain "
+            "text without markdown, one step per line. Replaces the saved approach. "
+            "The user can read this but not change it."
+        ),
+    ): str,
+}
+
+
+class WriteTool(AreaTasksTool):
+    """Base for the tools that change a task."""
+
+    annotations = WRITE
+
+    async def answer(self, hass, store, args, llm_context) -> ToolResult:
+        """Check the permission and save the task."""
+        user = (
+            await hass.auth.async_get_user(llm_context.context.user_id)
+            if llm_context.context and llm_context.context.user_id
+            else None
+        )
+        if not store.ai_write or user is None:
+            return _error("Changing tasks is turned off in the settings of the app")
+        try:
+            return await self.write(hass, store, args, user)
+        except (ValueError, ConflictError, vol.Invalid) as err:
+            return _error(str(err))
+
+    async def write(
+        self, hass: HomeAssistant, store: TaskStore, args: dict[str, Any], user: User
+    ) -> ToolResult:
+        """Save the task."""
+        raise NotImplementedError
+
+    async def save(
+        self,
+        hass: HomeAssistant,
+        store: TaskStore,
+        task: dict[str, Any],
+        args: dict[str, Any],
+        user: User,
+    ) -> ToolResult:
+        """Apply the fields that were given to the task, and save it."""
+        task = {**task, "materials": list(task["materials"])}
+        if "title" in args:
+            task["title"] = args["title"].strip()
+        if "area" in args:
+            task["area_id"] = _find_area(hass, args["area"])
+        if "priority" in args:
+            task["priority"] = next(
+                key for key, name in PRIORITIES.items() if name == args["priority"]
+            )
+        if "deadline" in args:
+            task["due"] = args["deadline"].strip() or None
+        if "status" in args:
+            task["status"] = args["status"].replace(" ", "_")
+        if "assigned_to" in args:
+            task["assignee"] = _find_person(hass, store, args["assigned_to"])
+        task["materials"] += [
+            {"id": uuid.uuid4().hex, "name": name.strip(), "have": False}
+            for name in args.get("add_materials", [])
+            if name.strip()
+        ]
+        if (
+            task["settings_only"]
+            and task["assignee"] not in ("", TOGETHER)
+            and "assigned_to" in args
+            and not await is_admin_name(hass, task["assignee"])
+        ):
+            raise ValueError("Only an admin can be assigned to this task")
+        approach = args.get("approach")
+        if approach is not None and len(approach := approach.strip()) > MAX_APPROACH:
+            raise ValueError(f"The approach is longer than {MAX_APPROACH} characters")
+        saved = await store.async_save_task(
+            dict(TASK(task)), user_name(hass, user), approach
+        )
+        return ToolResult(
+            data={"saved": {**_task(hass, saved), "approach": saved["approach"]}}
+        )
+
+
+def _error(message: str) -> ToolResult:
+    return ToolResult(data={"error": message}, error=True)
+
+
+def _find_area(hass: HomeAssistant, name: str) -> str | None:
+    """Return the id of the area with this name."""
+    wanted = name.strip().casefold()
+    if wanted in ("", NO_AREA):
+        return None
+    areas = list(ar.async_get(hass).async_list_areas())
+    for area in areas:
+        if wanted in (area.name.casefold(), *(a.casefold() for a in area.aliases)):
+            return area.id
+    names = ", ".join(area.name for area in areas)
+    raise ValueError(f"There is no area '{name}'. Areas: {names}")
+
+
+def _find_person(hass: HomeAssistant, store: TaskStore, name: str) -> str:
+    """Return the name of a person as the app stores it."""
+    wanted = name.strip().casefold()
+    if not wanted:
+        return ""
+    if wanted in (EVERYONE, TOGETHER):
+        return TOGETHER
+    people = [
+        state.name
+        for state in hass.states.async_all("person")
+        if state.attributes.get("id") not in store.hidden_people
+    ]
+    for person in people:
+        if person.casefold() == wanted:
+            return person
+    raise ValueError(f"There is no person '{name}'. People: {', '.join(people)}")
+
+
+class CreateTaskTool(WriteTool):
+    """Create a task."""
+
+    name = f"{DOMAIN}__create_task"
+    title = "Create a household task"
+    description = (
+        "Create a household task. Look in the list of tasks first, to avoid making "
+        "the same task twice."
+    )
+    parameters = probatio.Schema(
+        {
+            probatio.Required("title", description="Short, what has to be done."): str,
+            probatio.Optional("note"): str,
+            probatio.Optional(
+                "about_home_assistant_itself",
+                description="For maintenance of Home Assistant. Only admins see it.",
+                default=False,
+            ): bool,
+            **FIELDS,
+        }
+    )
+
+    async def write(self, hass, store, args, user) -> ToolResult:
+        """Create the task."""
+        if args["about_home_assistant_itself"] and not user.is_admin:
+            return _error("Only an admin can create this kind of task")
+        task = {
+            "id": uuid.uuid4().hex,
+            "note": args.get("note", ""),
+            "status": STATUS_MATERIALS if args.get("add_materials") else STATUS_IDEA,
+            "assignee": "",
+            "materials": [],
+            "settings_only": args["about_home_assistant_itself"],
+        }
+        return await self.save(hass, store, task, args, user)
+
+
+class UpdateTaskTool(WriteTool):
+    """Change a task."""
+
+    name = f"{DOMAIN}__update_task"
+    title = "Change a household task"
+    description = (
+        "Change a household task, or complete it with the status 'done'. Give only "
+        "the fields that change. What the user wrote in the note and the list of "
+        "materials stays; you can only add to it."
+    )
+    parameters = probatio.Schema(
+        {
+            probatio.Required(
+                "task_id", description="The task_id from the list of tasks."
+            ): str,
+            probatio.Optional("title"): str,
+            probatio.Optional(
+                "add_to_note", description="Text to put below the current note."
+            ): str,
+            probatio.Optional(
+                "materials_in_house",
+                description="Names of materials on the task that are now in house.",
+            ): [str],
+            **FIELDS,
+        }
+    )
+
+    async def write(self, hass, store, args, user) -> ToolResult:
+        """Change the task."""
+        old = store.tasks.get(args["task_id"])
+        if old is None or (old["settings_only"] and not user.is_admin):
+            return _error("Task not found")
+        task = dict(old)
+        if extra := args.get("add_to_note", "").strip():
+            task["note"] = f"{old['note']}\n{extra}".strip()
+        if bought := {n.strip().casefold() for n in args.get("materials_in_house", [])}:
+            if unknown := bought - {m["name"].casefold() for m in old["materials"]}:
+                return _error(f"Not on the task: {', '.join(sorted(unknown))}")
+            task["materials"] = [
+                {**item, "have": item["have"] or item["name"].casefold() in bought}
+                for item in old["materials"]
+            ]
+        return await self.save(hass, store, task, args, user)
+
+
 @callback
 def async_get_tools(
     hass: HomeAssistant, llm_context: LLMContext, api_id: str
@@ -276,6 +519,10 @@ def async_get_tools(
     store = get_store(hass)
     if store is None or not store.ai_access:
         return None
+    tools: list[Tool] = [ListTasksTool(), GetTaskTool(), ListAreasTool()]
+    if not store.ai_write:
+        return LLMTools(tools=tools, prompt=PROMPT)
     return LLMTools(
-        tools=[ListTasksTool(), GetTaskTool(), ListAreasTool()], prompt=PROMPT
+        tools=[*tools, CreateTaskTool(), UpdateTaskTool()],
+        prompt=PROMPT + PROMPT_WRITE,
     )
