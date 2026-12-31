@@ -12,6 +12,8 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 - **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
 - **Deadlines.** The number of overdue tasks shows in the sidebar.
 - **Repeating tasks.** Tap the arrows next to the deadline to let a task come back every few weeks, months or years. When you complete it, the next one is planned and stays out of sight until shortly before its deadline.
+- **Notifications, if you want them.** Choose per person and per device who hears about new tasks and deadlines. See [Notifications](#notifications).
+- **Deadlines in your calendar.** Turn on **Calendar** in the settings to see them in the calendar of Home Assistant, next to your other calendars.
 - **Shopping list** with the materials for all tasks.
 - **Details per task:** priority, status, one or more people, photos and note.
 - **Details per area:** paint colour, dimensions, floor covering and light bulbs.
@@ -105,6 +107,19 @@ sub_button:
       action: navigate
       navigation_path: /area-tasks?area=kitchen&new=1
 ```
+
+## Notifications
+
+In the settings of HA Area Tasks, open **Notifications** and choose the phones and tablets that get them. You see every device that has the Home Assistant app with notifications allowed. All of them are off by default and only admins can change it. A device you turn on gets a notification right away, so you know that it works.
+
+A notification comes:
+
+- when someone else gives you a task;
+- at 9:00, in one message, for tasks that are due today, that became overdue, or that come up again because they repeat. On a day without news you get nothing.
+
+Tasks without a person go to everyone. Home Assistant tasks only go to admins. A tap opens the app.
+
+The calendar shows titles and areas to everyone in the house, also to people without access to the app. Home Assistant tasks are left out.
 
 ## Ask an AI about your tasks
 

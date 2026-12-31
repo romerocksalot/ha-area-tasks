@@ -1,7 +1,7 @@
 {
   "domain": "ha_area_tasks",
   "name": "HA Area Tasks",
-  "after_dependencies": ["llm"],
+  "after_dependencies": ["llm", "mobile_app"],
   "codeowners": ["@romerocksalot"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom", "person", "websocket_api"],

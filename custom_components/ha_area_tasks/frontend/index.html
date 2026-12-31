@@ -2075,6 +2075,8 @@
             aiW: data.ai_write,
             aiNu: data.ai_active,
             sensoren: data.area_sensors,
+            agenda: data.calendar,
+            telefoons: data.notify || [],
             kop: kop(),
             namen: namen(),
             ha: { dev: apparaten(h) },
@@ -2298,6 +2300,16 @@
                 .filter((u) => u.is_owner || u.group_ids.includes("system-admin"))
                 .map((u) => u.id);
             } catch {}
+        };
+        // Telefoons en tablets met de app van Home Assistant, om meldingen op te krijgen.
+        let toestellen;
+        const haalToestellen = async () => {
+          if (!beheer()) return;
+          try {
+            toestellen = await ws("phones");
+            last = "";
+            bouw();
+          } catch {}
         };
         // Draait de MCP-server van Home Assistant? Zonder die server heeft AI-toegang geen zin.
         let mcp = false;
@@ -2656,6 +2668,46 @@
  <p class="sub uitleg">${tx("The AI only sees Home Assistant tasks and the devices that need attention when it is logged in as an admin.")}</p>`,
             );
           },
+          telefoon() {
+            const naam = (id) =>
+                S.pers.find((p) => p.uid == id)?.naam || gebruikers.find((u) => u.id == id)?.name || "?",
+              per = [...new Set((toestellen || []).map((t) => t.user_id))]
+                .map((id) => [naam(id), id])
+                .sort((a, b) => a[0].localeCompare(b[0]));
+            return sub(
+              tx("Notifications"),
+              `${
+                per
+                  .map(
+                    ([n, id]) =>
+                      `<div class="p" role="group" aria-label="${esc(n)}"><h3>${esc(n)}</h3>${toestellen
+                        .filter((t) => t.user_id == id)
+                        .map((t) =>
+                          schakel({
+                            doe: "telefoon",
+                            id: t.id,
+                            aan: S.telefoons.includes(t.id),
+                            naam: t.name,
+                            uitleg: S.geen.includes(id) ? tx("No access") : "",
+                          }),
+                        )
+                        .join("")}</div>`,
+                  )
+                  .join("") ||
+                (toestellen
+                  ? `<div class="p"><p class="leeg">${tx("No devices found. Install the Home Assistant app on a phone or tablet and allow notifications.")}</p></div>`
+                  : "")
+              }
+ <div class="p"><p class="sub">${tx("A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.")}</p><p class="sub">${tx("Tasks without a person go to everyone. Home Assistant tasks only go to admins.")}</p></div>`,
+            );
+          },
+          agenda() {
+            return sub(
+              tx("Calendar"),
+              `<div class="p">${schakel({ doe: "agenda", aan: S.agenda, naam: tx("Deadlines in the calendar"), uitleg: tx("Shows the deadlines in the calendar of Home Assistant. You change them in this app.") })}
+ <p class="sub">${tx("Home Assistant tasks are left out. Everyone in the house can see the calendar, also people without access to this app.")}</p></div>`,
+            );
+          },
           sensoren() {
             return sub(
               tx("Sensors per area"),
@@ -2702,6 +2754,8 @@
          ? tx("Everyone")
          : tx("{n} of {m}", { n: S.people.length, m: S.pers.length }),
    ],
+   ["telefoon", tx("Notifications"), S.telefoons.length ? tx("On") : tx("Off")],
+   ["agenda", tx("Calendar"), S.agenda ? tx("On") : tx("Off")],
    ["sensoren", tx("Sensors per area"), S.sensoren ? tx("On") : tx("Off")],
    ["ai", tx("AI access"), !S.ai ? tx("Off") : S.aiW ? tx("Read and update") : tx("Read only")],
  ]
@@ -3125,6 +3179,14 @@
             S.sensoren = !S.sensoren;
             stuur("set_area_sensors", { enabled: S.sensoren });
           },
+          agenda() {
+            S.agenda = !S.agenda;
+            stuur("set_calendar", { enabled: S.agenda });
+          },
+          telefoon(d) {
+            S.telefoons = wissel(S.telefoons, d.id);
+            stuur("set_notify", { phone_id: d.id, enabled: S.telefoons.includes(d.id) });
+          },
           async toegang(d) {
             const weg = !S.geen.includes(d.id);
             if (
@@ -3353,7 +3415,18 @@
         let terug = 0,
           toenF,
           instY = 0;
-        const SUB = ["ai", "sensoren", "naam", "over", "personen", "opties", "achtergrond", "meldingen"];
+        const SUB = [
+          "ai",
+          "sensoren",
+          "telefoon",
+          "agenda",
+          "naam",
+          "over",
+          "personen",
+          "opties",
+          "achtergrond",
+          "meldingen",
+        ];
         const laag = (h) => /^#(kamer-|filters$)/.test(h);
         addEventListener("hashchange", (e) => {
           const oud = new URL(e.oldURL).hash,
@@ -3372,6 +3445,7 @@
           if (oud == "#opties") instY = scrollY;
           haalAdmins();
           if (location.hash == "#opties" || location.hash == "#ai") haalMcp();
+          if (location.hash == "#telefoon") haalToestellen();
           draw();
           if (nu) $(".x")?.focus({ preventScroll: true });
           else
@@ -3404,6 +3478,7 @@
         window.haStart = async (p) => {
           P = p;
           await Promise.all([zetTaal(), haalK(), haalAdmins()]);
+          if (location.hash == "#telefoon") haalToestellen();
           begonnen = true;
           kleur();
           const t = sessionStorage.getItem(TERUG);

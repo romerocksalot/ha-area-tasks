@@ -119,15 +119,19 @@ class TaskSensor(SensorEntity):
 
     async def async_added_to_hass(self) -> None:
         """Follow changes, and count again when a new day starts."""
-        self.async_on_remove(self._store.async_listen(self.async_write_ha_state))
+        self.async_on_remove(self._store.async_listen(self._refresh))
 
         @callback
         def new_day(_now: datetime) -> None:
-            self.async_write_ha_state()
+            self._refresh()
 
         self.async_on_remove(
             async_track_time_change(self.hass, new_day, hour=0, minute=0, second=1)
         )
+
+    @callback
+    def _refresh(self) -> None:
+        self.async_write_ha_state()
 
     def _household(self) -> list[dict[str, Any]]:
         """Return the tasks, without those for admins or planned for later."""
@@ -205,11 +209,18 @@ class AreaTasks(TaskSensor):
 
         @callback
         def areas_changed(_event: Event) -> None:
-            self.async_write_ha_state()
+            self._refresh()
 
         self.async_on_remove(
             self.hass.bus.async_listen(ar.EVENT_AREA_REGISTRY_UPDATED, areas_changed)
         )
+
+    @callback
+    def _refresh(self) -> None:
+        # Not while this sensor is being removed.
+        areas = ar.async_get(self.hass)
+        if self._store.area_sensors and areas.async_get_area(self._area_id):
+            super()._refresh()
 
     @property
     def name(self) -> str:

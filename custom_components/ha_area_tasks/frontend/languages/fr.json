@@ -238,5 +238,19 @@
   "Done today? Then the next one is due on {d}.": "Terminée aujourd’hui ? La prochaine échéance sera le {d}.",
   "Done. The next one is due on {d}.": "Terminée. La prochaine échéance est le {d}.",
   "Planned": "Planifiées",
-  "Shows up on {d}": "Apparaît le {d}"
+  "Shows up on {d}": "Apparaît le {d}",
+  "Notifications": "Notifications",
+  "Calendar": "Calendrier",
+  "Notifications are on for this device.": "Les notifications sont activées sur cet appareil.",
+  "{n} gave you a task": "{n} vous a confié une tâche",
+  "Tasks for today": "Tâches du jour",
+  "Overdue: {t}": "En retard : {t}",
+  "Due today: {t}": "À faire aujourd’hui : {t}",
+  "Coming up: {t}": "Bientôt : {t}",
+  "No devices found. Install the Home Assistant app on a phone or tablet and allow notifications.": "Aucun appareil trouvé. Installez l’application Home Assistant sur un téléphone ou une tablette et autorisez les notifications.",
+  "A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.": "Une notification arrive quand quelqu’un d’autre vous confie une tâche. Et à 9 h 00, seulement les jours où l’une de vos tâches arrive à échéance, vient de prendre du retard ou revient.",
+  "Tasks without a person go to everyone. Home Assistant tasks only go to admins.": "Les tâches sans personne vont à tout le monde. Les tâches Home Assistant ne vont qu’aux administrateurs.",
+  "Deadlines in the calendar": "Échéances dans le calendrier",
+  "Shows the deadlines in the calendar of Home Assistant. You change them in this app.": "Affiche les échéances dans le calendrier de Home Assistant. Vous les modifiez dans cette application.",
+  "Home Assistant tasks are left out. Everyone in the house can see the calendar, also people without access to this app.": "Les tâches Home Assistant n’y figurent pas. Tout le monde dans la maison peut voir le calendrier, même les personnes sans accès à cette application."
 }

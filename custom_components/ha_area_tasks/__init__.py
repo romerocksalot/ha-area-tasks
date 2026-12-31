@@ -25,12 +25,13 @@ from .const import (
     TITLES,
     default_title,
 )
+from .notifications import async_setup_notifications
 from .store import TaskStore
 
 type AreaTasksConfigEntry = ConfigEntry[TaskStore]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.CALENDAR, Platform.SENSOR]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -76,6 +77,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
     badge = f"{STATIC_URL}/badge.js?v={version}"
     frontend.add_extra_js_url(hass, badge)
     entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, badge))
+    entry.async_on_unload(async_setup_notifications(hass, store))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

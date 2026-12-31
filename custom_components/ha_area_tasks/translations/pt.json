@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Prazos das tarefas"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Tarefas por fazer",

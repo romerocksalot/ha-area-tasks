@@ -238,5 +238,19 @@
   "Done today? Then the next one is due on {d}.": "Zrobione dzisiaj? Następny termin: {d}.",
   "Done. The next one is due on {d}.": "Zrobione. Następny termin: {d}.",
   "Planned": "Zaplanowane",
-  "Shows up on {d}": "Pojawi się {d}"
+  "Shows up on {d}": "Pojawi się {d}",
+  "Notifications": "Powiadomienia",
+  "Calendar": "Kalendarz",
+  "Notifications are on for this device.": "Powiadomienia na tym urządzeniu są włączone.",
+  "{n} gave you a task": "Nowe zadanie od: {n}",
+  "Tasks for today": "Zadania na dziś",
+  "Overdue: {t}": "Po terminie: {t}",
+  "Due today: {t}": "Termin dzisiaj: {t}",
+  "Coming up: {t}": "Wkrótce: {t}",
+  "No devices found. Install the Home Assistant app on a phone or tablet and allow notifications.": "Nie znaleziono urządzeń. Zainstaluj aplikację Home Assistant na telefonie lub tablecie i zezwól na powiadomienia.",
+  "A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.": "Powiadomienie przychodzi, gdy ktoś inny przydzieli Ci zadanie. Oraz o 9:00, ale tylko w dniu, w którym mija termin jednego z Twoich zadań, termin właśnie minął lub zadanie znów się zbliża.",
+  "Tasks without a person go to everyone. Home Assistant tasks only go to admins.": "Zadania bez osoby trafiają do wszystkich. Zadania Home Assistant trafiają tylko do administratorów.",
+  "Deadlines in the calendar": "Terminy w kalendarzu",
+  "Shows the deadlines in the calendar of Home Assistant. You change them in this app.": "Pokazuje terminy w kalendarzu Home Assistant. Zmienisz je w tej aplikacji.",
+  "Home Assistant tasks are left out. Everyone in the house can see the calendar, also people without access to this app.": "Zadania Home Assistant są pominięte. Kalendarz widzą wszyscy domownicy, także osoby bez dostępu do tej aplikacji."
 }

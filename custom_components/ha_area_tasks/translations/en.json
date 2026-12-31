@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Area task deadlines"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Open area tasks",

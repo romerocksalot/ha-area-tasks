@@ -238,5 +238,19 @@
   "Done today? Then the next one is due on {d}.": "Færdig i dag? Så er næste frist {d}.",
   "Done. The next one is due on {d}.": "Færdig. Næste frist er {d}.",
   "Planned": "Planlagte",
-  "Shows up on {d}": "Vises {d}"
+  "Shows up on {d}": "Vises {d}",
+  "Notifications": "Notifikationer",
+  "Calendar": "Kalender",
+  "Notifications are on for this device.": "Notifikationer er slået til på denne enhed.",
+  "{n} gave you a task": "{n} gav dig en opgave",
+  "Tasks for today": "Opgaver til i dag",
+  "Overdue: {t}": "Overskredet: {t}",
+  "Due today: {t}": "Frist i dag: {t}",
+  "Coming up: {t}": "På vej: {t}",
+  "No devices found. Install the Home Assistant app on a phone or tablet and allow notifications.": "Ingen enheder fundet. Installer Home Assistant-appen på en telefon eller tablet, og tillad notifikationer.",
+  "A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.": "Der kommer en notifikation, når en anden giver dig en opgave. Og kl. 9:00, kun på dage, hvor en af dine opgaver har frist, lige er blevet overskredet eller er på vej igen.",
+  "Tasks without a person go to everyone. Home Assistant tasks only go to admins.": "Opgaver uden person går til alle. Home Assistant-opgaver går kun til administratorer.",
+  "Deadlines in the calendar": "Frister i kalenderen",
+  "Shows the deadlines in the calendar of Home Assistant. You change them in this app.": "Viser fristerne i Home Assistants kalender. Du ændrer dem i denne app.",
+  "Home Assistant tasks are left out. Everyone in the house can see the calendar, also people without access to this app.": "Home Assistant-opgaver er ikke med. Alle i huset kan se kalenderen, også personer uden adgang til denne app."
 }

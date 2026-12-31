@@ -238,5 +238,19 @@
   "Done today? Then the next one is due on {d}.": "Vandaag af? Dan is de volgende deadline {d}.",
   "Done. The next one is due on {d}.": "Af. De volgende deadline is {d}.",
   "Planned": "Gepland",
-  "Shows up on {d}": "Verschijnt op {d}"
+  "Shows up on {d}": "Verschijnt op {d}",
+  "Notifications": "Meldingen",
+  "Calendar": "Agenda",
+  "Notifications are on for this device.": "Meldingen staan aan op dit apparaat.",
+  "{n} gave you a task": "{n} gaf je een klus",
+  "Tasks for today": "Klussen voor vandaag",
+  "Overdue: {t}": "Te laat: {t}",
+  "Due today: {t}": "Vandaag klaar: {t}",
+  "Coming up: {t}": "Komt eraan: {t}",
+  "No devices found. Install the Home Assistant app on a phone or tablet and allow notifications.": "Geen apparaten gevonden. Installeer de app van Home Assistant op een telefoon of tablet en sta meldingen toe.",
+  "A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.": "Er komt een melding als iemand anders je een klus geeft. En om 9:00, alleen op een dag dat een van je klussen klaar moet zijn, te laat is geworden of weer aan de beurt komt.",
+  "Tasks without a person go to everyone. Home Assistant tasks only go to admins.": "Klussen zonder persoon gaan naar iedereen. Home Assistant-klussen gaan alleen naar beheerders.",
+  "Deadlines in the calendar": "Deadlines in de agenda",
+  "Shows the deadlines in the calendar of Home Assistant. You change them in this app.": "Toont de deadlines in de agenda van Home Assistant. Wijzigen doe je in deze app.",
+  "Home Assistant tasks are left out. Everyone in the house can see the calendar, also people without access to this app.": "Home Assistant-klussen staan er niet in. Iedereen in huis kan de agenda zien, ook mensen zonder toegang tot deze app."
 }

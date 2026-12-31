@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Deadlines för uppgifter"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Öppna uppgifter",

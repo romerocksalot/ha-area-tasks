@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Échéances des tâches"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Tâches ouvertes",

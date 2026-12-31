@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Deadlines van klussen"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Open klussen",

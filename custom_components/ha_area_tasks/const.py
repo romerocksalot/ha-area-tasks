@@ -8,6 +8,7 @@ PHOTO_URL = "/api/ha_area_tasks/photo"
 MAX_PHOTO_BYTES = 8_000_000
 MAX_PHOTOS = 10
 MCP_SERVER = "mcp_server"
+MOBILE_APP = "mobile_app"
 
 # Stands for everyone in tasks from before 0.12, when you could not combine names.
 TOGETHER = "together"

@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Frister for opgaver"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Åbne opgaver",

@@ -32,6 +32,7 @@ from .const import (
     TOGETHER,
     UNITS,
 )
+from .notifications import async_notify_assigned, async_notify_on, phones
 from .store import ConflictError, TaskStore
 
 PHOTO_NAME = re.compile(r"[0-9a-f]{32}\.jpg\Z")
@@ -186,6 +187,9 @@ def async_register(hass: HomeAssistant) -> None:
         ws_set_access,
         ws_set_ai_access,
         ws_set_area_sensors,
+        ws_set_calendar,
+        ws_phones,
+        ws_set_notify,
         ws_names,
         ws_save_names,
     ):
@@ -223,7 +227,7 @@ def ws_subscribe(hass, connection, msg) -> None:
         state = {**store.as_dict(), "ai_active": store.ai_access and mcp_active(hass)}
         if not connection.user.is_admin:
             state["tasks"] = [t for t in state["tasks"] if not t["settings_only"]]
-            del state["no_access"]
+            del state["no_access"], state["notify"]
         connection.send_event(msg["id"], state)
 
     connection.subscriptions[msg["id"]] = store.async_listen(send)
@@ -239,6 +243,7 @@ async def ws_save_task(hass, connection, msg) -> None:
     """Create or change a task."""
     if store := _store_or_error(hass, connection, msg):
         new, old = msg["task"], store.tasks.get(msg["task"]["id"])
+        before = old["assignees"] if old else []
         if not connection.user.is_admin and (
             new["settings_only"] or (old and old["settings_only"])
         ):
@@ -248,11 +253,17 @@ async def ws_save_task(hass, connection, msg) -> None:
             connection.send_error(msg["id"], "not_admin", "Assignee is not an admin")
             return
         try:
-            task = await store.async_save_task(new, user_name(hass, connection.user))
+            name = user_name(hass, connection.user)
+            task = await store.async_save_task(new, name)
         except ConflictError as err:
             connection.send_error(msg["id"], "conflict", str(err))
         else:
             connection.send_result(msg["id"], task)
+            # An undone delete is not a new task.
+            if old or task["rev"] == 1:
+                await async_notify_assigned(
+                    hass, store, task, before, connection.user, name
+                )
 
 
 @websocket_api.websocket_command(
@@ -398,6 +409,56 @@ async def ws_set_area_sensors(hass, connection, msg) -> None:
     if store := _store_or_error(hass, connection, msg):
         await store.async_set_area_sensors(msg["enabled"])
         connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/set_calendar", vol.Required("enabled"): bool}
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_calendar(hass, connection, msg) -> None:
+    """Add or remove the calendar with deadlines; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_set_calendar(msg["enabled"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/phones"})
+@websocket_api.require_admin
+@callback
+def ws_phones(hass, connection, msg) -> None:
+    """Return the devices that can get notifications; admins only."""
+    if _store_or_error(hass, connection, msg):
+        connection.send_result(
+            msg["id"],
+            [{key: p[key] for key in ("id", "name", "user_id")} for p in phones(hass)],
+        )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_notify",
+        vol.Required("phone_id"): text(255),
+        vol.Required("enabled"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_notify(hass, connection, msg) -> None:
+    """Turn notifications on a device on or off; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        known = {phone["id"]: phone for phone in phones(hass)}
+        phone = known.get(msg["phone_id"])
+        if msg["enabled"] and phone is None:
+            connection.send_error(msg["id"], "not_found", "Device not found")
+            return
+        others = [item for item in store.notify if item != msg["phone_id"]]
+        await store.async_set_notify(
+            [*others, msg["phone_id"]] if msg["enabled"] else others
+        )
+        connection.send_result(msg["id"])
+        if phone and msg["enabled"]:
+            await async_notify_on(hass, phone)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/names"})

@@ -41,6 +41,7 @@ from .const import (
     UNITS,
 )
 from .devices import devices_with_problems
+from .notifications import async_notify_assigned
 from .repeat import is_planned
 from .store import ConflictError, TaskStore, is_overdue
 
@@ -467,9 +468,10 @@ class WriteTool(AreaTasksTool):
         approach = args.get("approach")
         if approach is not None and len(approach := approach.strip()) > MAX_APPROACH:
             raise ValueError(f"The approach is longer than {MAX_APPROACH} characters")
-        saved = await store.async_save_task(
-            dict(TASK(task)), user_name(hass, user), approach
-        )
+        before = old["assignees"] if old else []
+        name = user_name(hass, user)
+        saved = await store.async_save_task(dict(TASK(task)), name, approach)
+        await async_notify_assigned(hass, store, saved, before, user, name)
         return ToolResult(
             data={"saved": {**_task(hass, saved), "approach": saved["approach"]}}
         )

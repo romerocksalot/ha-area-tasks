@@ -14,6 +14,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "deadlines": {
+        "name": "Fechas límite de las tareas"
+      }
+    },
     "sensor": {
       "open_tasks": {
         "name": "Tareas pendientes",
