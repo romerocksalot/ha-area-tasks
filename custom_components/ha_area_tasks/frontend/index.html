@@ -2353,6 +2353,16 @@
             : "";
         // De ruimte waarvan de details open staan. Dicht zodra je de ruimte verlaat.
         let details = "";
+        // Wat een link op een dashboard opende: "ruimte" of "klus". Sluiten gaat dan terug naar dat dashboard.
+        let van = "",
+          eerste = true;
+        const sluit = () => {
+          if (!van) return void (location.hash = "huis");
+          van = "";
+          P.back();
+          // Mocht er niets zijn om naar terug te gaan, dan toch het overzicht.
+          setTimeout(() => (location.hash = "huis"), 1500);
+        };
         const V = {
           huis() {
             const res = S.jobs.filter((j) => pas(j));
@@ -3081,7 +3091,8 @@
           const b = e.target.closest("button");
           if (!b) return;
           const d = b.dataset;
-          if (d.go) location.hash = d.go;
+          if (d.go == "huis") sluit();
+          else if (d.go) location.hash = d.go;
           else if (d.f) {
             F[d.f] = d.f == "kamers" ? (d.v ? wissel(F.kamers, d.v) : []) : d.f == "prio" ? +d.v : d.v;
             saveF();
@@ -3125,7 +3136,10 @@
           else e.target.value = S.limits[k].value;
         });
         app.addEventListener("focusout", () => setTimeout(bouw));
-        dlg.addEventListener("close", () => (form = null));
+        dlg.addEventListener("close", () => {
+          form = null;
+          if (van == "klus") sluit();
+        });
         // Op een telefoon is er geen plek voor het kalendericoon; tikken op het veld opent de kalender.
         dlg.addEventListener("click", (e) => {
           if (e.target.id == "due")
@@ -3189,7 +3203,7 @@
             terug = scrollY;
             toenF = JSON.stringify(F);
           }
-          details = "";
+          details = van = "";
           if (oud == "#naam") {
             ontwerp = null;
             alleTalen = false;
@@ -3214,10 +3228,10 @@
           passive: true,
         });
         addEventListener("keydown", (e) => {
-          if (e.key == "Escape" && !dlg.open && $(".ov")) location.hash = "huis";
+          if (e.key == "Escape" && !dlg.open && $(".ov")) sluit();
         });
         app.addEventListener("click", (e) => {
-          if (e.target.matches("[data-ov]")) location.hash = "huis";
+          if (e.target.matches("[data-ov]")) sluit();
         });
         const melding = (a, b) =>
           (app.innerHTML = `<div class="w">${menuKnop()}<div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`);
@@ -3250,6 +3264,7 @@
           if (P.data?.denied) {
             data = S = undefined;
             last = "";
+            van = "";
             vraagDlg.close();
             dlg.close();
             document.documentElement.style.overflow = "";
@@ -3265,7 +3280,9 @@
         // Een link naar een ruimte of een nieuwe klus. Wie net iets invult, wordt niet gestoord.
         window.haLink = () => {
           if (!begonnen || !S || dlg.open) return;
-          const l = P.takeLink();
+          const l = P.takeLink(),
+            vers = eerste;
+          eerste = false;
           if (!l) return;
           const naam = l.area.toLowerCase(),
             r = S.rooms.find((r) => r.id == l.area || r.naam.toLowerCase() == naam);
@@ -3273,6 +3290,8 @@
           history.replaceState(null, "", r ? "#kamer-" + r.id : "#huis");
           draw();
           scrollTo(0, 0);
+          focus(); // Zodat Escape meteen werkt.
+          if (l.back && vers) van = l.isNew ? "klus" : r ? "ruimte" : "";
           if (l.isNew) DO.new({});
         };
         // Home Assistant meldt elke verandering in huis; hooguit eens per 2 seconden kijken of er voor dit scherm iets anders is.

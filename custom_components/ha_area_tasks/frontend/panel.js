@@ -1,5 +1,8 @@
 // Panel for HA Area Tasks. It shows index.html in a frame of the same origin, so
 // that its styles and its hash navigation stay apart from Home Assistant's own.
+// Whether Home Assistant itself was opened with a link to an area or a new task, for
+// example from a notification. There is no dashboard to go back to then.
+let direct = /[?&](area|new)=/.test(performance.getEntriesByType("navigation")[0]?.name);
 class HaAreaTasksPanel extends HTMLElement {
   // A link on a dashboard or in a notification, while the app is already open.
   _link = () => this._tell("haLink");
@@ -74,10 +77,15 @@ class HaAreaTasksPanel extends HTMLElement {
     const query = new URLSearchParams(location.search);
     if (!query.has("area") && !query.has("new")) return;
     history.replaceState(history.state, "", location.pathname);
-    return { area: query.get("area") || "", isNew: query.has("new") };
+    const back = !direct;
+    direct = false;
+    return { area: query.get("area") || "", isNew: query.has("new"), back };
   }
   toggleMenu() {
     this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
+  }
+  back() {
+    history.back();
   }
   navigate(path) {
     history.pushState(null, "", path);

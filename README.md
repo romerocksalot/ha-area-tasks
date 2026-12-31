@@ -62,7 +62,7 @@ In the settings of HA Area Tasks, open **Sensors per Area** and turn it on. Ever
 
 The sensors never show titles, and Home Assistant tasks are not counted. Everyone in the house can see them, also people without access to the app. If you turn the setting off, the sensors are removed. To leave out a single area, disable its sensor in Home Assistant.
 
-These links open the app where you want it. Use the ID or the name of the area. You also find both links as `path` and `new_task_path` in the attributes of each sensor.
+These links open the app where you want it. Use the ID or the name of the area. When you close the area or the new task, you are back on your dashboard. You also find both links as `path` and `new_task_path` in the attributes of each sensor.
 
 | Link | Opens |
 | --- | --- |
