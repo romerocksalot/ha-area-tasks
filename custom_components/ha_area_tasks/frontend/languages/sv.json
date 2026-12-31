@@ -192,7 +192,7 @@
   "Remove photo {n}": "Ta bort foto {n}",
   "A task can have up to {n} photos.": "En uppgift kan ha högst {n} foton.",
   "AI can create and update tasks": "AI får skapa och ändra uppgifter",
-  "It can then also add an approach to a task.": "Den kan då också lägga till en plan för en uppgift.",
+  "An AI app such as Claude can create and update tasks, for example with an approach.": "En AI-app som Claude kan skapa och ändra uppgifter, till exempel med en plan.",
   "Read and update": "Läsa och ändra",
   "Read only": "Bara läsa",
   "Approach": "Plan",

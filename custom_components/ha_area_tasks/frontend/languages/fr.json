@@ -192,7 +192,7 @@
   "Remove photo {n}": "Retirer la photo {n}",
   "A task can have up to {n} photos.": "Une tâche peut avoir jusqu’à {n} photos.",
   "AI can create and update tasks": "L’IA peut créer et modifier des tâches",
-  "It can then also add an approach to a task.": "Elle peut alors aussi ajouter une méthode à une tâche.",
+  "An AI app such as Claude can create and update tasks, for example with an approach.": "Une appli d’IA comme Claude peut créer et modifier des tâches, par exemple en y ajoutant une méthode.",
   "Read and update": "Lire et modifier",
   "Read only": "Lecture seule",
   "Approach": "Méthode",

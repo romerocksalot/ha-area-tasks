@@ -192,7 +192,7 @@
   "Remove photo {n}": "Foto {n} verwijderen",
   "A task can have up to {n} photos.": "Er passen hooguit {n} foto’s bij een klus.",
   "AI can create and update tasks": "AI mag klussen maken en bijwerken",
-  "It can then also add an approach to a task.": "Hij kan dan ook een aanpak bij een klus zetten.",
+  "An AI app such as Claude can create and update tasks, for example with an approach.": "Een AI-app zoals Claude kan klussen maken en bijwerken, bijvoorbeeld met een aanpak.",
   "Read and update": "Lezen en bijwerken",
   "Read only": "Alleen lezen",
   "Approach": "Aanpak",

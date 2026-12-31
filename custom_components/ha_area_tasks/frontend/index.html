@@ -2683,7 +2683,7 @@
             return sub(
               tx("AI access"),
               `<div class="p">${schakel({ doe: "ai", aan: S.ai, uit: !mcp && !S.ai, naam: tx("AI can read tasks"), uitleg: tx("An AI app such as Claude can think along about your tasks.") })}
- ${schakel({ doe: "aiw", aan: S.aiW, uit: !(S.ai && mcp) && !S.aiW, naam: tx("AI can create and update tasks"), uitleg: tx("It can then also add an approach to a task.") })}
+ ${schakel({ doe: "aiw", aan: S.aiW, uit: !(S.ai && mcp) && !S.aiW, naam: tx("AI can create and update tasks"), uitleg: tx("An AI app such as Claude can create and update tasks, for example with an approach.") })}
  <p class="sub">${tx("The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.")}</p>
  <p class="sub">${mcp ? tx("The MCP server of Home Assistant is on.") : `<span class="hot">${tx("You can only turn this on when the MCP server of Home Assistant is on.")}</span> ${tx("In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.")}`}</p></div>
  ${mcp ? "" : `<nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx("How to Connect")}</span></a></nav>`}
