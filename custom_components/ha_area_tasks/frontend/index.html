@@ -2410,6 +2410,7 @@
         const kopHtml = ({ naam, icoon }) =>
           `<span class="pot">${icoon == ROLLER ? POT : ico({ icon: icoon })}</span><span class="hico">${ico({ icon: icoon })}</span><b class="titel ${eigen(naam) ? "eigen" : ""}" aria-hidden="true">${esc(naam)}</b>`;
         const GITHUB = "https://github.com/romerocksalot/ha-area-tasks";
+        const KOFI = "https://ko-fi.com/romerocksalot";
         // Een regel met een schakelaar; 'veld' en 'rest' zijn voor een invoerveld erachter.
         const schakel = ({
           doe,
@@ -2651,7 +2652,8 @@
             return sub(
               "About This App",
               `<div lang="en"><div class="p"><div class="over">${POT}<p><b>HA Area Tasks</b><span class="sub">Tasks per area, for Home Assistant.<br>Version ${esc(P.version)}</span></p></div></div>
- <div class="p"><h3>Found a bug? Got an idea?</h3><p class="sub">Please share it on GitHub. That is how HA Area Tasks gets better.</p>${link("Report a Problem or Share an Idea", meld)}${link("View on GitHub", GITHUB)}<p class="sub">You need a GitHub account to post. Posts are public, so leave out private details.</p></div></div>`,
+ <div class="p"><h3>Found a bug? Got an idea?</h3><p class="sub">Please share it on GitHub. That is how HA Area Tasks gets better.</p>${link("Report a Problem or Share an Idea", meld)}${link("View on GitHub", GITHUB)}<p class="sub">You need a GitHub account to post. Posts are public, so leave out private details.</p></div>
+ <div class="p"><h3>Powered by coffee</h3><p class="sub">HA Area Tasks is free. But years of careful research show that more coffee leads to more new features.</p>${link("Buy Me a Coffee", KOFI)}</div></div>`,
             );
           },
           naam() {
