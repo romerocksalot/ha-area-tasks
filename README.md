@@ -78,7 +78,25 @@ Most translations were made by AI. Corrections and new languages are welcome: co
 ## Good to know
 
 - **Access:** every user who can log in to Home Assistant can see and change the household tasks, unless an admin turns this off for a user under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access. The sensors stay visible to everyone; the one for overdue tasks contains the titles of those tasks. Home Assistant tasks are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
-- **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you remove the integration.
+- **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you [remove the app](#removing-the-app).
+
+## Removing the app
+
+1. Go to **Settings > Devices & services > HA Area Tasks**, open the menu with the three dots and choose **Delete**. The app and its sensors disappear right away.
+2. Remove HA Area Tasks in HACS, or delete the folder `custom_components/ha_area_tasks` if you installed it manually.
+3. Restart Home Assistant.
+
+Your tasks, photos and settings are kept on purpose: when you install the app again, everything is back. Dashboards and automations that use the sensors are not changed; remove the sensors there yourself.
+
+**To erase your data as well**, first follow the steps above. Then delete these two in your configuration folder:
+
+- the file `.storage/ha_area_tasks`
+- the folder `ha_area_tasks`
+
+> [!WARNING]
+> This erases all tasks and photos for everyone, and you cannot undo it. Only a backup can bring them back. Do not touch other files in `.storage`: Home Assistant needs them.
+
+Backups you made earlier still contain your tasks. Home Assistant also keeps the style and colors that each user chose; these are harmless and contain no tasks.
 
 ## Questions and problems
 
