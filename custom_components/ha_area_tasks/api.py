@@ -73,7 +73,7 @@ TASK = vol.Schema(
             ],
             vol.Length(max=100),
         ),
-        # A task about Home Assistant itself; only admins get to see it.
+        # Hidden from everyone but admins.
         vol.Optional("settings_only", default=False): bool,
         # Left out by a page from before 0.14 that is still open.
         vol.Optional("repeat"): vol.Any(
@@ -155,7 +155,7 @@ async def assignee_allowed(
 ) -> bool:
     """Return whether everyone it is assigned to may get this task.
 
-    Only admins can get tasks about Home Assistant itself. An assignment that was
+    Only admins can get a task that is hidden from others. An assignment that was
     already there does not block other changes.
     """
     if not new["settings_only"]:

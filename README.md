@@ -35,7 +35,7 @@ The details stay out of the way until you tap the **i** next to the name of the 
 
 ### For admins only
 
-Tasks about Home Assistant itself are in the same overview, with a **Home Assistant** label. They can belong to an area, and you can filter on them. Only admins see these tasks and can be assigned to them.
+An admin can turn on **Only for Admins** in a task to hide it from other users, for example for maintenance of Home Assistant or a surprise. Such a task has an **Only Admins** label, admins can filter on it, and only admins can be assigned to it.
 
 The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the appearance, the name in each language and the icon, the alert limits, who can use the app and who can be assigned a task.
 
@@ -57,13 +57,13 @@ Copy `custom_components/ha_area_tasks` to the `custom_components` folder in your
 
 ## Sensors
 
-The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Home Assistant tasks are not counted.
+The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Tasks for admins are not counted.
 
 ## On your dashboard
 
 In the settings of HA Area Tasks, open **Sensors per Area** and turn it on. Every area then gets its own sensor with the number of open tasks, such as `sensor.ha_area_tasks_kitchen`. New areas are added by themselves. It is off by default and only admins can change it.
 
-The sensors never show titles, and Home Assistant tasks are not counted. Everyone in the house can see them, also people without access to the app. If you turn the setting off, the sensors are removed. To leave out a single area, disable its sensor in Home Assistant.
+The sensors never show titles, and tasks for admins are not counted. Everyone in the house can see them, also people without access to the app. If you turn the setting off, the sensors are removed. To leave out a single area, disable its sensor in Home Assistant.
 
 These links open the app where you want it. Use the ID or the name of the area. When you close the area or the new task, you are back on your dashboard. You also find both links as `path` and `new_task_path` in the attributes of each sensor.
 
@@ -117,9 +117,9 @@ A notification comes:
 - when someone else gives you a task;
 - at 9:00, in one message, for tasks that are due today, that became overdue, or that come up again because they repeat. On a day without news you get nothing.
 
-Tasks without a person go to everyone. Home Assistant tasks only go to admins. A tap opens the app.
+Tasks without a person go to everyone. Tasks for admins only go to admins. A tap opens the app.
 
-The calendar shows titles and areas to everyone in the house, also to people without access to the app. Home Assistant tasks are left out.
+The calendar shows titles and areas to everyone in the house, also to people without access to the app. Tasks for admins are left out.
 
 ## Ask an AI about your tasks
 
@@ -146,7 +146,7 @@ Most translations were made by AI. Corrections and new languages are welcome: co
 
 ## Good to know
 
-- **Access:** every user who can log in to Home Assistant can see and change the household tasks, unless an admin turns this off for a user under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access. The sensors stay visible to everyone; the one for overdue tasks contains the titles of those tasks. Home Assistant tasks are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
+- **Access:** every user who can log in to Home Assistant can see and change the household tasks, unless an admin turns this off for a user under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access. The sensors stay visible to everyone; the one for overdue tasks contains the titles of those tasks. Tasks for admins are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
 - **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you [remove the app](#removing-the-app).
 
 ## Removing the app

@@ -106,7 +106,7 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
             "task_id": task["id"],
             "title": task["title"],
             "area": _area_name(hass, task["area_id"]),
-            "about_home_assistant_itself": task["settings_only"] or None,
+            "only_for_admins": task["settings_only"] or None,
             "status": task["status"].replace("_", " "),
             "priority": PRIORITIES[task["priority"]],
             "deadline": task["due"],
@@ -525,8 +525,8 @@ class CreateTaskTool(WriteTool):
             probatio.Required("title", description="Short, what has to be done."): str,
             probatio.Optional("note"): str,
             probatio.Optional(
-                "about_home_assistant_itself",
-                description="For maintenance of Home Assistant. Only admins see it.",
+                "only_for_admins",
+                description="Hide it from other users. Only when an admin asks for this.",
                 default=False,
             ): bool,
             probatio.Optional(
@@ -543,8 +543,8 @@ class CreateTaskTool(WriteTool):
     async def write(self, hass, store, args, user) -> ToolResult:
         """Create the task."""
         device_id = args.get("device_id") or None
-        about_ha = args["about_home_assistant_itself"] or device_id is not None
-        if about_ha and not user.is_admin:
+        hidden = args["only_for_admins"]
+        if (hidden or device_id) and not user.is_admin:
             return _error("Only an admin can create this kind of task")
         area_id = None
         if device_id:
@@ -561,7 +561,7 @@ class CreateTaskTool(WriteTool):
             "status": STATUS_MATERIALS if args.get("add_materials") else STATUS_IDEA,
             "assignee": "",
             "materials": [],
-            "settings_only": about_ha,
+            "settings_only": hidden,
             "device_id": device_id,
             "area_id": area_id,
         }
