@@ -165,7 +165,7 @@ A second switch lets the AI create and update tasks. It can then also write an *
 
 An admin can also ask which devices need attention, for example "which batteries do I have to replace?", and have the AI create a task for them. You do not have to expose those devices to Assist.
 
-The AI sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
+The AI sees everything in your tasks except the photos, and the details of each area. When it is logged in as an admin, it also sees the tasks that are only for admins. What it reads is sent to the maker of that AI.
 
 **Why no photos?** Home Assistant can only pass text to an AI for now ([known issue](https://github.com/home-assistant/core/issues/191949)). The AI does see how many photos a task has. Until Home Assistant supports images, add a photo to the chat yourself when it would help.
 
