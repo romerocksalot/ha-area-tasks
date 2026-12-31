@@ -203,6 +203,10 @@ Backups you made earlier still contain your tasks. Home Assistant also keeps the
 
 Please [open an issue](https://github.com/romerocksalot/ha-area-tasks/issues) and mention your version of Home Assistant and of HA Area Tasks. Admins can also do this from the app: open the settings and tap the **i**; both versions are then filled in for you.
 
+## Powered by coffee
+
+HA Area Tasks is free. But years of careful research show that more coffee leads to more new features. [Buy me a coffee on Ko-fi](https://ko-fi.com/romerocksalot).
+
 ## License
 
 HA Area Tasks is open source under the [GNU Affero General Public License v3.0](LICENSE). You can use, change and share it. When you share a changed version, or let others use it over a network, you must make your changed code available under the same license.
