@@ -20,6 +20,9 @@ from homeassistant.helpers import config_validation as cv
 from .const import (
     DEFAULT_LIMITS,
     DOMAIN,
+    FROM_DEADLINE,
+    FROM_DONE,
+    MAX_EVERY,
     MAX_PHOTO_BYTES,
     MAX_PHOTOS,
     MCP_SERVER,
@@ -27,6 +30,7 @@ from .const import (
     STATUSES,
     TITLES,
     TOGETHER,
+    UNITS,
 )
 from .store import ConflictError, TaskStore
 
@@ -70,6 +74,19 @@ TASK = vol.Schema(
         ),
         # A task about Home Assistant itself; only admins get to see it.
         vol.Optional("settings_only", default=False): bool,
+        # Left out by a page from before 0.14 that is still open.
+        vol.Optional("repeat"): vol.Any(
+            None,
+            {
+                vol.Required("unit"): vol.In(UNITS),
+                vol.Optional("every", default=1): vol.All(
+                    int, vol.Range(min=1, max=MAX_EVERY)
+                ),
+                vol.Optional("from", default=FROM_DONE): vol.In(
+                    [FROM_DONE, FROM_DEADLINE]
+                ),
+            },
+        ),
         vol.Optional("rev", default=0): int,
     },
     extra=vol.REMOVE_EXTRA,

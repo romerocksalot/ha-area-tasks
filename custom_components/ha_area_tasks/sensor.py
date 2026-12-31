@@ -16,6 +16,7 @@ from homeassistant.helpers.event import async_track_time_change
 
 from . import AreaTasksConfigEntry
 from .const import DOMAIN, PANEL_URL, STATUS_DONE, STATUS_IN_PROGRESS
+from .repeat import is_planned
 from .store import TaskStore, is_overdue
 
 
@@ -129,8 +130,12 @@ class TaskSensor(SensorEntity):
         )
 
     def _household(self) -> list[dict[str, Any]]:
-        """Return all tasks, except those that only admins can see."""
-        return [t for t in self._store.tasks.values() if not t["settings_only"]]
+        """Return the tasks, without those for admins or planned for later."""
+        return [
+            t
+            for t in self._store.tasks.values()
+            if not t["settings_only"] and not is_planned(t)
+        ]
 
     def _tasks(self) -> list[dict[str, Any]]:
         raise NotImplementedError

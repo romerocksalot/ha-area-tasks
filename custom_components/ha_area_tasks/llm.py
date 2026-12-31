@@ -29,14 +29,19 @@ from homeassistant.util import dt as dt_util
 from .api import TASK, assignee_allowed, get_store, user_name
 from .const import (
     DOMAIN,
+    FROM_DONE,
+    MAX_EVERY,
     MCP_SERVER,
     STATUS_DONE,
     STATUS_IDEA,
     STATUS_MATERIALS,
     STATUSES,
     TOGETHER,
+    UNIT_MONTH,
+    UNITS,
 )
 from .devices import devices_with_problems
+from .repeat import is_planned
 from .store import ConflictError, TaskStore, is_overdue
 
 MAX_APPROACH = 10000
@@ -64,6 +69,7 @@ PROMPT_WRITE = (
 )
 EVERYONE = "everyone"
 NO_AREA = "none"
+NEVER = "never"
 
 
 async def _user(hass: HomeAssistant, llm_context: LLMContext) -> User | None:
@@ -104,6 +110,8 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
             "priority": PRIORITIES[task["priority"]],
             "deadline": task["due"],
             "overdue": is_overdue(task) or None,
+            "repeats": _repeats(task),
+            "planned_shows_up_on": task["show_from"] if is_planned(task) else None,
             "assigned_to": [
                 EVERYONE if name == TOGETHER else name for name in task["assignees"]
             ],
@@ -117,6 +125,13 @@ def _task(hass: HomeAssistant, task: dict[str, Any]) -> dict[str, Any]:
             "completed_at": task["completed_at"],
         }
     )
+
+
+def _repeats(task: dict[str, Any]) -> str | None:
+    if not (repeat := task["repeat"]):
+        return None
+    start = "when it is done" if repeat["from"] == FROM_DONE else "the deadline"
+    return f"every {repeat['every']} {repeat['unit']}(s), counted from {start}"
 
 
 def _area_details(store: TaskStore, area_id: str | None) -> dict[str, Any]:
@@ -183,7 +198,8 @@ class ListTasksTool(AreaTasksTool):
     title = "List household tasks"
     description = (
         "List the open household tasks with area, status, priority, deadline, note "
-        "and materials. Urgent and overdue tasks come first. "
+        "and materials. Urgent and overdue tasks come first. Repeating tasks that "
+        "are planned for later are left out, unless you ask for them. "
         f"Returns at most {MAX_TASKS} tasks."
     )
     parameters = probatio.Schema(
@@ -196,6 +212,11 @@ class ListTasksTool(AreaTasksTool):
                 description="List completed tasks, latest first, instead of open ones.",
                 default=False,
             ): bool,
+            probatio.Optional(
+                "planned",
+                description="List only the repeating tasks that are planned for later.",
+                default=False,
+            ): bool,
         }
     )
 
@@ -204,7 +225,10 @@ class ListTasksTool(AreaTasksTool):
         tasks = [
             task
             for task in await _visible_tasks(hass, store, llm_context)
-            if (task["status"] == STATUS_DONE) == args["completed"]
+            if is_planned(task) == args["planned"]
+            and (
+                args["planned"] or (task["status"] == STATUS_DONE) == args["completed"]
+            )
         ]
         if wanted := args.get("area", "").strip().casefold():
             tasks = [
@@ -212,7 +236,7 @@ class ListTasksTool(AreaTasksTool):
                 for task in tasks
                 if (_area_name(hass, task["area_id"]) or "").casefold() == wanted
             ]
-        if args["completed"]:
+        if args["completed"] and not args["planned"]:
             tasks.sort(key=lambda task: task["completed_at"] or "", reverse=True)
         else:
             tasks.sort(
@@ -285,7 +309,7 @@ class ListAreasTool(AreaTasksTool):
         tasks = [
             task
             for task in await _visible_tasks(hass, store, llm_context)
-            if task["status"] != STATUS_DONE
+            if task["status"] != STATUS_DONE and not is_planned(task)
         ]
         return ToolResult(
             data={
@@ -346,6 +370,16 @@ FIELDS = {
     probatio.Optional(
         "deadline", description="Date as YYYY-MM-DD, or empty for no deadline."
     ): str,
+    probatio.Optional(
+        "repeat_unit",
+        description=(
+            "For a task that has to come back. The deadline is the first time. "
+            f"'{NEVER}' stops it."
+        ),
+    ): probatio.In([NEVER, *UNITS]),
+    probatio.Optional(
+        "repeat_every", description=f"Number of units, 1 to {MAX_EVERY}."
+    ): int,
     probatio.Optional(
         "assigned_to",
         description="Names of one or more people, or an empty list for nobody.",
@@ -410,6 +444,15 @@ class WriteTool(AreaTasksTool):
             )
         if "deadline" in args:
             task["due"] = args["deadline"].strip() or None
+            if not task["due"]:
+                task["repeat"] = None
+        if (unit := args.get("repeat_unit")) == NEVER:
+            task["repeat"] = None
+        elif unit or "repeat_every" in args:
+            repeat = {**(task.get("repeat") or {"unit": UNIT_MONTH})}
+            repeat |= {"unit": unit} if unit else {}
+            repeat |= {"every": args["repeat_every"]} if "repeat_every" in args else {}
+            task["repeat"] = repeat
         if "status" in args:
             task["status"] = args["status"].replace(" ", "_")
         if "assigned_to" in args:

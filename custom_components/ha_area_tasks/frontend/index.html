@@ -947,6 +947,47 @@
         font-weight: 400;
         line-height: 1;
       }
+      .herhaal {
+        display: grid;
+        place-items: center;
+      }
+      .herhaal svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+      }
+      .herhaal.aan,
+      .herhaal.aan:hover {
+        background: linear-gradient(#fff, #e9edf2);
+        color: var(--deep);
+      }
+      #hervak:not(:empty) {
+        /* Ruimte voor de knoppen die onderaan blijven staan. */
+        scroll-margin-bottom: 110px;
+        margin-top: 16px;
+        display: grid;
+        gap: 18px;
+      }
+      #hervak p {
+        margin: 0;
+      }
+      .stap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .stap b {
+        font-weight: 600;
+        min-width: 130px;
+        text-align: center;
+      }
+      .her svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+        vertical-align: -2px;
+        margin-inline-end: 4px;
+      }
       form img {
         display: block;
         width: 100%;
@@ -973,6 +1014,7 @@
         box-shadow: 0 10px 30px #0008;
       }
       #toast button {
+        flex: none;
         background: var(--deep);
         color: #fff;
         box-shadow: none;
@@ -1071,6 +1113,11 @@
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ht) 28%, transparent);
         border-radius: 10px;
         min-height: 40px;
+      }
+      .ha .herhaal.aan,
+      .ha .herhaal.aan:hover {
+        background: var(--hp);
+        color: var(--hpk);
       }
       .ha .del {
         color: var(--red);
@@ -1451,6 +1498,7 @@
           kar: "M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z",
           tandwiel:
             "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
+          herhaal: "M17,17H7V14L3,18L7,22V19H19V13H17M7,7H17V10L21,6L17,2V5H5V11H7V7Z",
           filter: "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z",
           info: "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z",
         };
@@ -1769,7 +1817,10 @@
           if (!["ruimte", "urgent", "deadline", "nieuw"].includes(F.orde)) F.orde = "ruimte";
         } catch {}
         const room = (id) => S.rooms.find((r) => r.id == id),
-          open = (j) => j.status != "af";
+          open = (j) => j.status != "af",
+          // Een terugkerende klus die nog niet aan de beurt is; de server doet hetzelfde in repeat.py.
+          gepland = (j) => open(j) && j.status != "bezig" && !!j.vanaf && j.vanaf > vandaag(),
+          nu = (j) => open(j) && !gepland(j);
         // Vandaag volgens de tijdzone van Home Assistant, als jjjj-mm-dd.
         const vandaag = () => {
           const o = { year: "numeric", month: "2-digit", day: "2-digit" };
@@ -1848,6 +1899,8 @@
           titel: t.title,
           prio: t.priority,
           due: t.due || "",
+          her: t.repeat || null,
+          vanaf: t.show_from || "",
           ha: !!t.settings_only,
           status: ST[t.status],
           wie: t.assignees,
@@ -1861,6 +1914,7 @@
           af: ms(t.completed_at),
           aanpak: t.approach || "",
           aanpakOp: ms(t.approach_at),
+          volgt: t.next_id || "",
           rev: t.rev,
         });
         const naarServer = (j) => ({
@@ -1870,6 +1924,7 @@
           title: j.titel,
           priority: j.prio,
           due: j.due || null,
+          repeat: j.her || null,
           settings_only: !!j.ha,
           status: TS[j.status],
           assignees: j.wie,
@@ -2198,6 +2253,7 @@
           const door = wieNaam(j.wie) || j.bezigDoor;
           if (j.status == "bezig")
             return `<span class="nu">${esc(door ? tx("In progress: {t}, since {d}", { t: door, d: tijdstip(j.bezigSinds) }) : tx("In progress"))}</span>`;
+          if (gepland(j)) return tx("Shows up on {d}", { d: datum(j.vanaf + "T12:00") });
           const n = j.mat.filter((m) => !m.ok).length;
           if (j.status == "materiaal" && n)
             return n == 1 ? tx("1 item to buy") : tx("{n} items to buy", { n });
@@ -2208,7 +2264,7 @@
           (j.ha ? `<span class="oor">${HA}</span> ` : "") + delen.filter(Boolean).join(" · ");
         const row = (j, where = true) => {
           const r = room(j.room);
-          return `<li class="job ${open(j) ? "" : "done"}"><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "", deadline(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("Start {t}", { t: j.titel }))}">${tx("Start")}</button>` : ""}</li>`;
+          return `<li class="job ${open(j) ? "" : "done"}"><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "", j.her && open(j) ? `<span class="her" role="img" aria-label="${esc(vaak(j.her))}">${teken(KNOP.herhaal)}</span>${deadline(j)}` : deadline(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("Start {t}", { t: j.titel }))}">${tx("Start")}</button>` : ""}</li>`;
         };
         const devRow = (d) => {
           const p = issue(d),
@@ -2269,9 +2325,13 @@
           ["bezig", "In progress"],
           ["materiaal", "Materials"],
           ["idee", "Ideas"],
+          ["gepland", "Planned"],
           ["af", "Done"],
         ];
-        const isT = (j, t) => (t == "open" ? open(j) : t == "telaat" ? laat(j) : j.status == t);
+        const isT = (j, t) =>
+          t == "gepland"
+            ? gepland(j)
+            : !gepland(j) && (t == "open" ? open(j) : t == "telaat" ? laat(j) : j.status == t);
         // Alle filters behalve die in 'zonder', zodat tellers op de knoppen kloppen met wat je krijgt.
         const pas = (j, zonder) => {
           const q = F.zoek.toLowerCase();
@@ -2368,7 +2428,7 @@
             const res = S.jobs.filter((j) => pas(j));
             const vragen = aandacht().length,
               koop = S.jobs
-                .filter(open)
+                .filter(nu)
                 .flatMap((j) => j.mat)
                 .filter((m) => !m.ok).length;
             const rij = (j) => row(j, F.orde != "ruimte"),
@@ -2387,10 +2447,18 @@
               haLos = los.filter((j) => j.ha),
               gekozen = actief();
             return `<div class="w"><div class="balk">${menuKnop()}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
- <div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.map(([v, t]) => chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null)).join("")}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
+ <div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.filter(
+   ([v]) => v != "gepland" || F.toon == v || S.jobs.some(gepland),
+ )
+   .map(([v, t]) =>
+     chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null),
+   )
+   .join(
+     "",
+   )}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
  ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
  ${F.orde == "ruimte" ? (haLos.length ? `<section class="p" aria-label="${HA}"><div class="kop"><b>${HA} <em>${haLos.length}</em></b></div>${lijst("#ha", sort(haLos))}</section>` : "") + S.rooms.map(kaart).join("") + (wees.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(wees))}</div>` : "") : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde == "nieuw" ? [...res].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0)) : F.orde == "deadline" ? sort(res).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")) : sort(res)).map(rij).join("")}</ul></div>` : ""}
- ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(open) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
+ ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(nu) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
           },
           filters() {
             const n = S.jobs.filter((j) => pas(j)).length,
@@ -2425,7 +2493,7 @@
  <div class="voet">${actief().length ? `<button data-do="wis">${tx("Clear filters")}</button>` : ""}<button class="main" data-go="huis">${n == 1 ? tx("Show 1 task") : tx("Show {n} tasks", { n })}</button></div></div></div>`;
           },
           bouwmarkt() {
-            const js = S.jobs.filter((j) => open(j) && j.mat.length),
+            const js = S.jobs.filter((j) => nu(j) && j.mat.length),
               n = js.flatMap((j) => j.mat).filter((m) => !m.ok).length;
             return `<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx("Back")}">‹</button><h2>${n ? (n == 1 ? tx("1 item to buy") : tx("{n} items to buy", { n })) : tx("Nothing to buy")}</h2>${n ? `<button data-do="copy">${tx("Copy list")}</button>` : ""}</div>${
               js.length
@@ -2446,7 +2514,7 @@
             const r = room(id);
             if (!r) return V.huis();
             const alles = sort(S.jobs.filter((j) => j.room == id)),
-              a = alles.filter((j) => F.afZicht || open(j)),
+              a = alles.filter((j) => (open(j) ? nu(j) : F.afZicht)),
               af = alles.filter((j) => !open(j)).length,
               gegevens = `<aside class="p" aria-label="${tx("Area details")}"><div class="verf"><i style="background:${hex(r.kleur)}"></i><span>${esc(r.verf || tx("Wall colour"))}</span></div><dl>${[
                 ["afm", tx("Dimensions")],
@@ -2713,6 +2781,62 @@
             )
             .join("")}</div>`;
         };
+        // Een aantal weken, maanden of jaren, in de juiste vorm voor elke taal.
+        const periode = (h) =>
+          new Intl.NumberFormat(land(), { style: "unit", unit: h.unit, unitDisplay: "long" }).format(h.every);
+        const VAAK = { week: "Weekly", month: "Monthly", year: "Yearly" };
+        const vaak = (h) => (h.every == 1 ? tx(VAAK[h.unit]) : tx("Every {t}", { t: periode(h) }));
+        // De volgende deadline als de klus vandaag af is. De server doet hetzelfde in repeat.py. Houd beide gelijk.
+        const volgende = (due, h) => {
+          const dag = 864e5,
+            v = Date.parse(vandaag()),
+            d = Date.parse(due),
+            klaar = h.from == "done",
+            erbij = (van, keer, vast) => {
+              if (h.unit == "week") return van + keer * h.every * 7 * dag;
+              const x = new Date(van),
+                m = x.getUTCMonth() + keer * h.every * (h.unit == "year" ? 12 : 1),
+                laatste = new Date(Date.UTC(x.getUTCFullYear(), m + 1, 0)).getUTCDate();
+              return Date.UTC(x.getUTCFullYear(), m, Math.min(vast || x.getUTCDate(), laatste));
+            };
+          if (!klaar) {
+            let n = 1;
+            while (erbij(d, n, h.day) <= v) n++;
+            return erbij(d, n, h.day);
+          }
+          const x = erbij(v, 1);
+          if (h.unit != "week") return x;
+          const verschil = new Date(d).getUTCDay() - new Date(x).getUTCDay();
+          return x + (((((verschil + 3) % 7) + 7) % 7) - 3) * dag;
+        };
+        // Herhalen: het symbool achter de deadline opent de keuzes; dicht staat er alleen hoe vaak.
+        const herVak = (h, due, op) => {
+          const k = (doe, v, t, aan) =>
+            `<button type="button" class="chip" data-do="${doe}" data-v="${v}" aria-pressed="${aan}">${t}</button>`;
+          if (!op) return h ? `<p class="sub">${esc(vaak(h))}</p>` : "";
+          const eerst = h && { ...h, day: h.day && due == form.x.due ? h.day : +due.slice(8) };
+          return `<div role="group" aria-label="${tx("Repeat")}"><h3>${tx("Repeat")}</h3><div class="chips">${k("her", "", tx("Never"), !h)}${Object.entries(
+            VAAK,
+          )
+            .map(([u, t]) => k("her", u, tx(t), h?.unit == u))
+            .join("")}</div></div>${
+            h
+              ? `<div class="stap"><button type="button" class="wd" data-do="stap" data-v="-1" aria-label="${tx("Shorter")}" ${h.every < 2 ? "disabled" : ""}>−</button><b role="status">${esc(periode(h))}</b><button type="button" class="wd" data-do="stap" data-v="1" aria-label="${tx("Longer")}" ${h.every > 51 ? "disabled" : ""}>+</button></div>
+ <div role="group" aria-label="${tx("Next deadline counts from")}"><h3>${tx("Next deadline counts from")}</h3><div class="chips">${k("tel", "done", tx("When done"), h.from == "done")}${k("tel", "deadline", tx("Fixed date"), h.from != "done")}</div></div>
+ <p class="sub">${esc(tx("Done today? Then the next one is due on {d}.", { d: datum(new Date(volgende(due, eerst)).toISOString().slice(0, 10) + "T12:00") }))}</p>`
+              : ""
+          }`;
+        };
+        const hernieuw = (h, op) => {
+          const b = $("[data-do=herhaal]");
+          if (!b) return;
+          $("#her").value = h ? JSON.stringify(h) : "";
+          op ??= b.getAttribute("aria-expanded") == "true";
+          b.setAttribute("aria-expanded", op);
+          b.classList.toggle("aan", !!h);
+          $("#hervak").innerHTML = herVak(h, $("#due").value, op);
+        };
+        const herNu = () => JSON.parse($("#her").value || "null");
         const matRow = (m) =>
           `<div class="mat" data-m="${esc(m.id)}" data-ok="${m.ok ? 1 : ""}"><input value="${esc(m.t)}" aria-label="${tx("Materials")}" placeholder="${tx("E.g. masking tape")}"><button type="button" data-do="matx">${tx("Remove")}</button></div>`;
         // Een foto is een naam op de server, of een nieuw bestand dat bij het opslaan wordt verstuurd. Tikken vergroot.
@@ -2736,7 +2860,7 @@
    Object.entries(STATUS).map(([k, t]) => [k, tx(t)]),
    x.status,
  )}
- <div><h3><label for="due">${tx("Deadline")}</label></h3><div class="datum"><input id="due" type="date" value="${esc(x.due || "")}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx("Clear deadline")}" ${x.due ? "" : "hidden"}>×</button></div></div></div>
+ <div><h3><label for="due">${tx("Deadline")}</label></h3><div class="datum"><input id="due" type="date" value="${esc(x.due || "")}"><button type="button" class="wd" data-do="geendatum" aria-label="${tx("Clear deadline")}" ${x.due ? "" : "hidden"}>×</button>${open(x) ? `<button type="button" class="wd herhaal ${x.her ? "aan" : ""}" data-do="herhaal" aria-expanded="false" aria-controls="hervak" aria-label="${tx("Repeat")}">${teken(KNOP.herhaal)}</button>` : ""}</div><input type="hidden" id="her" value="${esc(x.her ? JSON.stringify(x.her) : "")}"><div id="hervak">${open(x) ? herVak(x.her, x.due, false) : ""}</div></div></div>
  <div class="p"><div><h3>${tx("Materials")}</h3><div id="mats">${x.mat.map(matRow).join("")}</div><button type="button" data-do="matadd">${tx("Add material")}</button></div>
  <div><h3><label for="notitie">${tx("Note")}</label></h3><textarea id="notitie" rows="2">${esc(x.notitie)}</textarea></div>
  ${!isNew && S.aiNu ? `<div id="aanpak"><h3>${tx("Approach")}</h3>${x.aanpak ? `<p class="plan">${esc(x.aanpak)}</p><p class="sub">${tx("Written by AI, {d}", { d: tijdstip(x.aanpakOp) })}</p>` : `<p class="sub">${S.aiW ? tx("No approach yet. Ask your AI app to make one.") : tx("No approach yet. The AI cannot write yet; an admin can turn that on under AI Access.")}</p>`}</div>` : ""}
@@ -2759,6 +2883,7 @@
           for (const i of ["titel", "room", "status", "due", "notitie"]) x[i] = v(i);
           x.wie = JSON.parse(v("wie"));
           x.prio = +v("prio");
+          x.her = JSON.parse(v("her") || "null");
           if (beheer()) x.ha = !!v("ha");
           x.mat = [...dlg.querySelectorAll(".mat")].map((e) => ({
             id: e.dataset.m,
@@ -2909,6 +3034,34 @@
           geendatum(d, b) {
             $("#due").value = "";
             b.hidden = true;
+            hernieuw(null);
+          },
+          herhaal(d, b) {
+            hernieuw(herNu(), b.getAttribute("aria-expanded") != "true");
+            $("#hervak").scrollIntoView({ block: "nearest" });
+          },
+          her(d) {
+            // De deadline is de eerste keer; zonder deadline begint het vandaag.
+            if (d.v && !$("#due").value) {
+              $("#due").value = vandaag();
+              $("[data-do=geendatum]").hidden = false;
+            }
+            const h = herNu();
+            hernieuw(
+              d.v ? { from: h?.from || "done", unit: d.v, every: h?.unit == d.v ? h.every : 1 } : null,
+            );
+            $(`[data-do=her][data-v="${d.v}"]`).focus();
+            $("#hervak").scrollIntoView({ block: "nearest" });
+          },
+          stap(d) {
+            const h = herNu();
+            hernieuw({ ...h, every: Math.min(52, Math.max(1, h.every + +d.v)) });
+            const b = $(`[data-do=stap][data-v="${d.v}"]`);
+            (b.disabled ? $("[data-do=stap]:enabled") : b).focus();
+          },
+          tel(d) {
+            hernieuw({ ...herNu(), from: d.v });
+            $(`[data-do=tel][data-v="${d.v}"]`).focus();
           },
           close() {
             dlg.close();
@@ -3038,7 +3191,7 @@
           },
           async copy() {
             const t = S.jobs
-              .filter(open)
+              .filter(nu)
               .flatMap((j) => j.mat.filter((m) => !m.ok).map((m) => `- ${m.t} (${j.titel})`))
               .join("\n");
             try {
@@ -3076,7 +3229,10 @@
           },
         };
         dlg.addEventListener("change", (e) => {
-          if (e.target.id == "due") dlg.querySelector("[data-do=geendatum]").hidden = !e.target.value;
+          if (e.target.id == "due") {
+            dlg.querySelector("[data-do=geendatum]").hidden = !e.target.value;
+            hernieuw(e.target.value ? herNu() : null);
+          }
           if (e.target.id == "foto") {
             const l = form.x.fotos,
               n = [...e.target.files],
@@ -3187,8 +3343,12 @@
           // Pas sluiten als het is bewaard, zodat wat je hebt ingevuld bij een storing niet weg is.
           const gelukt = await save(f.k, x, true);
           if (form != f) return;
-          if (gelukt) dlg.close();
-          else klaar();
+          if (gelukt) {
+            dlg.close();
+            const na = f.k == "jobs" && x.her && x.status == "af" && (f.isNew || open(f.x));
+            const j = na && S.jobs.find((y) => y.id == S.jobs.find((z) => z.id == x.id)?.volgt);
+            if (j) toast(tx("Done. The next one is due on {d}.", { d: datum(j.due + "T12:00") }));
+          } else klaar();
         });
         let terug = 0,
           toenF,

@@ -223,5 +223,20 @@
   "A sensor for every area": "En sensor for hvert område",
   "Shows on your dashboards how many tasks an area has.": "Viser på dine dashboards, hvor mange opgaver et område har.",
   "Home Assistant tasks are not counted. Everyone in the house can see these sensors, also people without access to this app.": "Home Assistant-opgaver tælles ikke med. Alle i huset kan se disse sensorer, også dem uden adgang til appen.",
-  "How to Use on a Dashboard": "Sådan bruger du det på et dashboard"
+  "How to Use on a Dashboard": "Sådan bruger du det på et dashboard",
+  "Repeat": "Gentag",
+  "Never": "Aldrig",
+  "Weekly": "Hver uge",
+  "Monthly": "Hver måned",
+  "Yearly": "Hvert år",
+  "Every {t}": "Interval: {t}",
+  "Shorter": "Kortere",
+  "Longer": "Længere",
+  "Next deadline counts from": "Næste frist tæller fra",
+  "When done": "Når den er færdig",
+  "Fixed date": "Fast dato",
+  "Done today? Then the next one is due on {d}.": "Færdig i dag? Så er næste frist {d}.",
+  "Done. The next one is due on {d}.": "Færdig. Næste frist er {d}.",
+  "Planned": "Planlagte",
+  "Shows up on {d}": "Vises {d}"
 }

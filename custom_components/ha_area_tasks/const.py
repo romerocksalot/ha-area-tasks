@@ -25,6 +25,15 @@ STATUSES = [
     STATUS_DONE,
 ]
 
+# How often a task comes back, and what the next deadline counts from.
+UNIT_WEEK = "week"
+UNIT_MONTH = "month"
+UNIT_YEAR = "year"
+UNITS = [UNIT_WEEK, UNIT_MONTH, UNIT_YEAR]
+FROM_DONE = "done"
+FROM_DEADLINE = "deadline"
+MAX_EVERY = 52
+
 # Alerts for devices: type -> on or off, and the limit. Admins can change them.
 DEFAULT_LIMITS = {
     "battery": {"enabled": True, "value": 20},

@@ -6,13 +6,23 @@ from collections.abc import Callable
 from pathlib import Path
 import time
 from typing import Any
+import uuid
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_LIMITS, DOMAIN, STATUS_DONE, STATUS_IN_PROGRESS, TITLES
+from .const import (
+    DEFAULT_LIMITS,
+    DOMAIN,
+    STATUS_DONE,
+    STATUS_IN_PROGRESS,
+    STATUS_MATERIALS,
+    STATUS_READY,
+    TITLES,
+)
+from .repeat import next_due, show_from
 
 # Stamped by the server. Values sent by a client are ignored.
 STAMPS = (
@@ -30,6 +40,12 @@ DEFAULTS = {
     "settings_only": False,
     "approach": "",
     "approach_at": None,
+    # How often it comes back; the deadline is the first time.
+    "repeat": None,
+    # Only for a task that was planned after the previous one was done.
+    "show_from": None,
+    # Only for a task that is done: the one that was planned after it.
+    "next_id": None,
 }
 
 
@@ -191,10 +207,70 @@ class TaskStore:
             task["approach_at"] = base["approach_at"] if base else None
         else:
             task.update(approach=approach, approach_at=now if approach else None)
+        self._set_repeat(task, base)
         new = {**task, **stamps, "rev": (base["rev"] if base else 0) + 1}
         self.tasks[new["id"]] = new
+        if new["repeat"] and status == STATUS_DONE and before != STATUS_DONE:
+            self._plan_next(new, user, now)
         await self._changed()
         return new
+
+    def _set_repeat(self, task: dict[str, Any], base: dict[str, Any] | None) -> None:
+        """Fill in everything about repeating, before a task is saved."""
+        base = base or DEFAULTS
+        if "repeat" in task:
+            repeat = task["repeat"]
+            if repeat and not task["due"]:
+                task["due"] = dt_util.now().date().isoformat()
+        else:
+            repeat = base["repeat"] if task["due"] else None
+
+        next_id = base["next_id"]
+        if next_id and task["status"] != STATUS_DONE:
+            # It was not done after all. Take back the next one, unless someone has
+            # changed or deleted it: then that one goes on, and this one stops.
+            following = self.tasks.get(next_id)
+            if following and following["rev"] == 1:
+                del self.tasks[next_id]
+            else:
+                repeat = None
+            next_id = None
+
+        if repeat:
+            day = int(task["due"][-2:])
+            if base["repeat"] and base["due"] == task["due"]:
+                day = base["repeat"]["day"]
+            repeat = {**repeat, "day": day}
+        wait = repeat and base["show_from"] and task["status"] != STATUS_IN_PROGRESS
+        task.update(
+            repeat=repeat,
+            show_from=show_from(task["due"], repeat) if wait else None,
+            next_id=next_id,
+        )
+
+    def _plan_next(self, done: dict[str, Any], user: str, now: str) -> None:
+        """Create the task that follows a repeating task that is done."""
+        due = next_due(done["due"], done["repeat"], dt_util.now().date()).isoformat()
+        done["next_id"] = uuid.uuid4().hex
+        self.tasks[done["next_id"]] = {
+            **done,
+            **dict.fromkeys(STAMPS),
+            "id": done["next_id"],
+            "created_by": user,
+            "created_at": now,
+            "status": STATUS_MATERIALS if done["materials"] else STATUS_READY,
+            "due": due,
+            "materials": [
+                {**item, "id": uuid.uuid4().hex, "have": False}
+                for item in done["materials"]
+            ],
+            "photo": None,
+            "photos": [],
+            "device_id": None,
+            "show_from": show_from(due, done["repeat"]),
+            "next_id": None,
+            "rev": 1,
+        }
 
     async def async_delete_task(self, task_id: str) -> None:
         """Delete a task."""

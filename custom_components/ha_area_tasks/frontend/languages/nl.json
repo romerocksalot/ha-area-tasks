@@ -223,5 +223,20 @@
   "A sensor for every area": "Een sensor voor elke ruimte",
   "Shows on your dashboards how many tasks an area has.": "Laat op je dashboards zien hoeveel klussen een ruimte heeft.",
   "Home Assistant tasks are not counted. Everyone in the house can see these sensors, also people without access to this app.": "Home Assistant-klussen tellen niet mee. Iedereen in huis kan deze sensoren zien, ook wie geen toegang tot deze app heeft.",
-  "How to Use on a Dashboard": "Uitleg voor je dashboard"
+  "How to Use on a Dashboard": "Uitleg voor je dashboard",
+  "Repeat": "Herhalen",
+  "Never": "Nooit",
+  "Weekly": "Wekelijks",
+  "Monthly": "Maandelijks",
+  "Yearly": "Jaarlijks",
+  "Every {t}": "Elke {t}",
+  "Shorter": "Korter",
+  "Longer": "Langer",
+  "Next deadline counts from": "Volgende deadline telt vanaf",
+  "When done": "Afronden",
+  "Fixed date": "Vaste datum",
+  "Done today? Then the next one is due on {d}.": "Vandaag af? Dan is de volgende deadline {d}.",
+  "Done. The next one is due on {d}.": "Af. De volgende deadline is {d}.",
+  "Planned": "Gepland",
+  "Shows up on {d}": "Verschijnt op {d}"
 }

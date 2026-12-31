@@ -223,5 +223,20 @@
   "A sensor for every area": "Ein Sensor für jeden Bereich",
   "Shows on your dashboards how many tasks an area has.": "Zeigt auf deinen Dashboards, wie viele Aufgaben ein Bereich hat.",
   "Home Assistant tasks are not counted. Everyone in the house can see these sensors, also people without access to this app.": "Home Assistant-Aufgaben werden nicht gezählt. Alle im Haus können diese Sensoren sehen, auch Personen ohne Zugriff auf diese App.",
-  "How to Use on a Dashboard": "So nutzt du es auf einem Dashboard"
+  "How to Use on a Dashboard": "So nutzt du es auf einem Dashboard",
+  "Repeat": "Wiederholen",
+  "Never": "Nie",
+  "Weekly": "Wöchentlich",
+  "Monthly": "Monatlich",
+  "Yearly": "Jährlich",
+  "Every {t}": "Alle {t}",
+  "Shorter": "Kürzer",
+  "Longer": "Länger",
+  "Next deadline counts from": "Nächste Frist zählt ab",
+  "When done": "Erledigung",
+  "Fixed date": "Festes Datum",
+  "Done today? Then the next one is due on {d}.": "Heute erledigt? Dann ist die nächste Frist der {d}.",
+  "Done. The next one is due on {d}.": "Erledigt. Die nächste Frist ist der {d}.",
+  "Planned": "Geplant",
+  "Shows up on {d}": "Erscheint am {d}"
 }

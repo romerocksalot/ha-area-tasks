@@ -11,6 +11,7 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 - **Uses what you already have.** Areas, icons, people and devices come straight from Home Assistant.
 - **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
 - **Deadlines.** The number of overdue tasks shows in the sidebar.
+- **Repeating tasks.** Tap the arrows next to the deadline to let a task come back every few weeks, months or years. When you complete it, the next one is planned and stays out of sight until shortly before its deadline.
 - **Shopping list** with the materials for all tasks.
 - **Details per task:** priority, status, one or more people, photos and note.
 - **Details per area:** paint colour, dimensions, floor covering and light bulbs.
