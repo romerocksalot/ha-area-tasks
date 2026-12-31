@@ -1,6 +1,6 @@
 name: Release
 
-# Adds a zip file to every published release. HACS installs that file, and
+# Adds a zip file to every published release. The Marketplace installs that file, and
 # GitHub counts how often it is downloaded.
 on:
   release:

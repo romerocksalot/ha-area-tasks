@@ -13,5 +13,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # HACS only accepts open source licenses in its default list; ours is noncommercial.
-          ignore: license

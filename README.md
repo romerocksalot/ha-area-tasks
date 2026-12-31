@@ -2,7 +2,7 @@
 
 Household tasks per Home Assistant area, for everyone in the house. One overview in the sidebar shows what needs doing, where, and who is working on it.
 
-[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=romerocksalot&repository=ha-area-tasks&category=integration)
+[![Open HA Area Tasks in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=romerocksalot&repository=ha-area-tasks&category=integration)
 
 ![Overview with all tasks per area and filters at the top](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/overview.jpg)
 
@@ -39,10 +39,10 @@ The details stay out of the way until you tap the **i** next to the name of the 
 
 Requires Home Assistant 2026.12 or newer.
 
-### HACS
+### Marketplace
 
-1. Select the button at the top of this page. Or add `https://github.com/romerocksalot/ha-area-tasks` in HACS as a custom repository of the type integration.
-2. Download **HA Area Tasks** and restart Home Assistant.
+1. Select the button at the top of this page. Or go to **Settings > Marketplace**, select **Add from link** and add `https://github.com/romerocksalot/ha-area-tasks`.
+2. Install **HA Area Tasks** and restart Home Assistant.
 3. Go to **Settings > Devices & services > Add integration** and choose **HA Area Tasks**.
 
 ### Manual
@@ -184,7 +184,7 @@ Most translations were made by AI. Corrections and new languages are welcome: co
 ## Removing the app
 
 1. Go to **Settings > Devices & services > HA Area Tasks**, open the menu with the three dots and choose **Delete**. The app and its sensors disappear right away.
-2. Remove HA Area Tasks in HACS, or delete the folder `custom_components/ha_area_tasks` if you installed it manually.
+2. Uninstall HA Area Tasks in the Marketplace, or delete the folder `custom_components/ha_area_tasks` if you installed it manually.
 3. Restart Home Assistant.
 
 Your tasks, photos and settings are kept on purpose: when you install the app again, everything is back. Dashboards and automations that use the sensors are not changed; remove the sensors there yourself.
@@ -205,6 +205,8 @@ Please [open an issue](https://github.com/romerocksalot/ha-area-tasks/issues) an
 
 ## License
 
-You can use, change and share HA Area Tasks for free, as long as it is not for commercial purposes: see the [PolyForm Noncommercial License 1.0.0](LICENSE). Selling it, or using it in something you earn money with, is not allowed. Versions up to 0.13.0 were released under the MIT License.
+HA Area Tasks is open source under the [GNU Affero General Public License v3.0](LICENSE). You can use, change and share it. When you share a changed version, or let others use it over a network, you must make your changed code available under the same license.
+
+Versions up to 0.13.0 were released under the MIT License, and versions 0.13.1 to 0.14.1 under the PolyForm Noncommercial License 1.0.0.
 
 The icons come from [Material Design Icons](https://github.com/Templarian/MaterialDesign) (Apache License 2.0).
