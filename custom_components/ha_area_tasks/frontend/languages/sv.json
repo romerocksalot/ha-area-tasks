@@ -184,7 +184,7 @@
   "The AI cannot see your tasks right now.": "AI:n kan inte se dina uppgifter just nu.",
   "The AI sees everything in your tasks except the photos, and what you filled in per area.": "AI:n ser allt i dina uppgifter utom fotona, och det du har fyllt i per område.",
   "It cannot change or delete anything.": "Den kan inte ändra eller ta bort något.",
-  "It can create and update tasks, but never delete anything.": "Den kan skapa och ändra uppgifter, men aldrig ta bort något.",
+  "It can create and update tasks, but never delete a task.": "Den kan skapa och ändra uppgifter, men aldrig ta bort en uppgift.",
   "What it reads is sent to the maker of that AI.": "Det den läser skickas till företaget bakom AI:n.",
   "The MCP server of Home Assistant is on.": "MCP-servern i Home Assistant är på.",
   "How to Connect": "Så ansluter du",

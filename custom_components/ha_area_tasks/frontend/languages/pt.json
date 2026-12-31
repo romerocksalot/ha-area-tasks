@@ -184,7 +184,7 @@
   "The AI cannot see your tasks right now.": "Neste momento, a IA não pode ver as suas tarefas.",
   "The AI sees everything in your tasks except the photos, and what you filled in per area.": "A IA vê tudo o que está nas suas tarefas, exceto as fotos, e o que preencheu por área.",
   "It cannot change or delete anything.": "Não pode alterar nem eliminar nada.",
-  "It can create and update tasks, but never delete anything.": "Pode criar e alterar tarefas, mas nunca eliminar nada.",
+  "It can create and update tasks, but never delete a task.": "Pode criar e alterar tarefas, mas nunca eliminar uma tarefa.",
   "What it reads is sent to the maker of that AI.": "O que lê é enviado para o fabricante dessa IA.",
   "The MCP server of Home Assistant is on.": "O servidor MCP do Home Assistant está ligado.",
   "How to Connect": "Como ligar",

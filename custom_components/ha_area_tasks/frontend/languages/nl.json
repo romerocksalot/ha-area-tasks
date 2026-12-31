@@ -184,7 +184,7 @@
   "The AI cannot see your tasks right now.": "De AI kan je klussen nu niet zien.",
   "The AI sees everything in your tasks except the photos, and what you filled in per area.": "De AI ziet alles in je klussen behalve de foto’s, en wat je per ruimte hebt ingevuld.",
   "It cannot change or delete anything.": "Hij kan niets wijzigen of verwijderen.",
-  "It can create and update tasks, but never delete anything.": "Hij kan klussen maken en bijwerken, maar nooit iets verwijderen.",
+  "It can create and update tasks, but never delete a task.": "Hij kan klussen maken en bijwerken, maar nooit een klus verwijderen.",
   "What it reads is sent to the maker of that AI.": "Wat hij opvraagt, gaat naar de maker van die AI.",
   "The MCP server of Home Assistant is on.": "De MCP-server van Home Assistant staat aan.",
   "How to Connect": "Uitleg over koppelen",
