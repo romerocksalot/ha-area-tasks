@@ -154,3 +154,9 @@ Backups you made earlier still contain your tasks. Home Assistant also keeps the
 ## Questions and problems
 
 Please [open an issue](https://github.com/romerocksalot/ha-area-tasks/issues) and mention your version of Home Assistant and of HA Area Tasks. Admins can also do this from the app: open the settings and tap the **i**; both versions are then filled in for you.
+
+## License
+
+You can use, change and share HA Area Tasks for free, as long as it is not for commercial purposes: see the [PolyForm Noncommercial License 1.0.0](LICENSE). Selling it, or using it in something you earn money with, is not allowed. Versions up to 0.13.0 were released under the MIT License.
+
+The icons come from [Material Design Icons](https://github.com/Templarian/MaterialDesign) (Apache License 2.0).
