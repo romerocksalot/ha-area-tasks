@@ -217,5 +217,11 @@
   "You can then no longer open this app. Only another admin can give you access again.": "Nie otworzysz już tej aplikacji. Tylko inny administrator może przywrócić ci dostęp.",
   "Remove access": "Odbierz dostęp",
   "You have no access to this app": "Nie masz dostępu do tej aplikacji",
-  "An admin of Home Assistant can give you access.": "Administrator Home Assistant może dać ci dostęp."
+  "An admin of Home Assistant can give you access.": "Administrator Home Assistant może dać ci dostęp.",
+  "On": "Włączone",
+  "Sensors per area": "Czujniki dla obszarów",
+  "A sensor for every area": "Czujnik dla każdego obszaru",
+  "Shows on your dashboards how many tasks an area has.": "Pokazuje na pulpitach, ile zadań ma dany obszar.",
+  "Home Assistant tasks are not counted. Everyone in the house can see these sensors, also people without access to this app.": "Zadania Home Assistant nie są liczone. Te czujniki widzą wszyscy domownicy, także osoby bez dostępu do tej aplikacji.",
+  "How to Use on a Dashboard": "Jak użyć na pulpicie"
 }

@@ -26,6 +26,9 @@
       "overdue_tasks": {
         "name": "Attività in ritardo",
         "unit_of_measurement": "attività"
+      },
+      "area_tasks": {
+        "unit_of_measurement": "attività"
       }
     }
   }

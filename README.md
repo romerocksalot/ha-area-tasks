@@ -24,6 +24,8 @@ HA Area Tasks reads your devices but never switches anything.
 
 ![Area with its tasks, paint colour and dimensions](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
 
+The details stay out of the way until you tap the **i** next to the name of the area.
+
 ### On your phone
 
 <img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="Overview and task form on a phone" width="600">
@@ -53,6 +55,55 @@ Copy `custom_components/ha_area_tasks` to the `custom_components` folder in your
 ## Sensors
 
 The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Home Assistant tasks are not counted.
+
+## On your dashboard
+
+In the settings of HA Area Tasks, open **Sensors per Area** and turn it on. Every area then gets its own sensor with the number of open tasks, such as `sensor.ha_area_tasks_kitchen`. New areas are added by themselves. It is off by default and only admins can change it.
+
+The sensors never show titles, and Home Assistant tasks are not counted. Everyone in the house can see them, also people without access to the app. If you turn the setting off, the sensors are removed. To leave out a single area, disable its sensor in Home Assistant.
+
+These links open the app where you want it. Use the ID or the name of the area. You also find both links as `path` and `new_task_path` in the attributes of each sensor.
+
+| Link | Opens |
+| --- | --- |
+| `/area-tasks?area=kitchen` | the tasks of the kitchen |
+| `/area-tasks?area=kitchen&new=1` | a new task for the kitchen |
+
+A standard tile card:
+
+```yaml
+type: tile
+entity: sensor.ha_area_tasks_kitchen
+name: Kitchen
+tap_action:
+  action: navigate
+  navigation_path: /area-tasks?area=kitchen
+```
+
+[Bubble Card](https://github.com/Clooos/Bubble-Card), with a button that only shows when there are tasks and a button for a new task:
+
+```yaml
+type: custom:bubble-card
+card_type: button
+button_type: name
+name: Kitchen
+icon: mdi:silverware-fork-knife
+sub_button:
+  - entity: sensor.ha_area_tasks_kitchen
+    icon: mdi:format-paint
+    state_content: state
+    visibility:
+      - condition: numeric_state
+        entity: sensor.ha_area_tasks_kitchen
+        above: 0
+    tap_action:
+      action: navigate
+      navigation_path: /area-tasks?area=kitchen
+  - icon: mdi:plus
+    tap_action:
+      action: navigate
+      navigation_path: /area-tasks?area=kitchen&new=1
+```
 
 ## Ask an AI about your tasks
 

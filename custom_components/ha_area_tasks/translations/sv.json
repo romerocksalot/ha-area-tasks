@@ -26,6 +26,9 @@
       "overdue_tasks": {
         "name": "Försenade uppgifter",
         "unit_of_measurement": "uppgifter"
+      },
+      "area_tasks": {
+        "unit_of_measurement": "uppgifter"
       }
     }
   }

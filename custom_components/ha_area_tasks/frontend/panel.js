@@ -1,6 +1,8 @@
 // Panel for HA Area Tasks. It shows index.html in a frame of the same origin, so
 // that its styles and its hash navigation stay apart from Home Assistant's own.
 class HaAreaTasksPanel extends HTMLElement {
+  // A link on a dashboard or in a notification, while the app is already open.
+  _link = () => this._tell("haLink");
   set hass(hass) {
     this._hass = hass;
     if (this.isConnected && !this._sub) this._subscribe();
@@ -29,8 +31,10 @@ class HaAreaTasksPanel extends HTMLElement {
       "display:block;height:calc(100dvh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px))";
     this._build();
     if (this._hass && !this._sub) this._subscribe();
+    window.addEventListener("location-changed", this._link);
   }
   disconnectedCallback() {
+    window.removeEventListener("location-changed", this._link);
     this._sub?.then((stop) => stop()).catch(() => {});
     this._sub = undefined;
   }
@@ -63,6 +67,14 @@ class HaAreaTasksPanel extends HTMLElement {
   }
   _tell(name) {
     this._frame?.contentWindow?.[name]?.();
+  }
+  // What a link asks for, such as /area-tasks?area=kitchen&new=1. Works once, so that
+  // refreshing the page does not open it again.
+  takeLink() {
+    const query = new URLSearchParams(location.search);
+    if (!query.has("area") && !query.has("new")) return;
+    history.replaceState(history.state, "", location.pathname);
+    return { area: query.get("area") || "", isNew: query.has("new") };
   }
   toggleMenu() {
     this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));

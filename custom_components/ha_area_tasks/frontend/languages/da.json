@@ -217,5 +217,11 @@
   "You can then no longer open this app. Only another admin can give you access again.": "Du kan så ikke længere åbne appen. Kun en anden administrator kan give dig adgang igen.",
   "Remove access": "Fjern adgang",
   "You have no access to this app": "Du har ikke adgang til denne app",
-  "An admin of Home Assistant can give you access.": "En administrator af Home Assistant kan give dig adgang."
+  "An admin of Home Assistant can give you access.": "En administrator af Home Assistant kan give dig adgang.",
+  "On": "Til",
+  "Sensors per area": "Sensorer pr. område",
+  "A sensor for every area": "En sensor for hvert område",
+  "Shows on your dashboards how many tasks an area has.": "Viser på dine dashboards, hvor mange opgaver et område har.",
+  "Home Assistant tasks are not counted. Everyone in the house can see these sensors, also people without access to this app.": "Home Assistant-opgaver tælles ikke med. Alle i huset kan se disse sensorer, også dem uden adgang til appen.",
+  "How to Use on a Dashboard": "Sådan bruger du det på et dashboard"
 }

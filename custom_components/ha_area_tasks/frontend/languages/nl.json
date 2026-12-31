@@ -217,5 +217,11 @@
   "You can then no longer open this app. Only another admin can give you access again.": "Je kunt deze app dan niet meer openen. Alleen een andere beheerder kan je weer toegang geven.",
   "Remove access": "Toegang weghalen",
   "You have no access to this app": "Je hebt geen toegang tot deze app",
-  "An admin of Home Assistant can give you access.": "Een beheerder van Home Assistant kan je toegang geven."
+  "An admin of Home Assistant can give you access.": "Een beheerder van Home Assistant kan je toegang geven.",
+  "On": "Aan",
+  "Sensors per area": "Sensoren per ruimte",
+  "A sensor for every area": "Een sensor voor elke ruimte",
+  "Shows on your dashboards how many tasks an area has.": "Laat op je dashboards zien hoeveel klussen een ruimte heeft.",
+  "Home Assistant tasks are not counted. Everyone in the house can see these sensors, also people without access to this app.": "Home Assistant-klussen tellen niet mee. Iedereen in huis kan deze sensoren zien, ook wie geen toegang tot deze app heeft.",
+  "How to Use on a Dashboard": "Uitleg voor je dashboard"
 }

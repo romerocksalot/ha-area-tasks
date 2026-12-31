@@ -78,6 +78,8 @@ class TaskStore:
         self.ai_access = False
         # Whether it may also create and change tasks.
         self.ai_write = False
+        # Whether every area gets a sensor with its number of open tasks.
+        self.area_sensors = False
         # Own name of the app per language; a language without one gets the English one.
         self.names: dict[str, str] = {}
         self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
@@ -98,6 +100,7 @@ class TaskStore:
             self.no_access = data.get("no_access", [])
             self.ai_access = data.get("ai_access", False)
             self.ai_write = data.get("ai_write", False)
+            self.area_sensors = data.get("area_sensors", False)
             self.names = own_names(data.get("names", {}))
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {photo for task in self.tasks.values() for photo in task["photos"]}
@@ -120,6 +123,7 @@ class TaskStore:
             "no_access": self.no_access,
             "ai_access": self.ai_access,
             "ai_write": self.ai_write,
+            "area_sensors": self.area_sensors,
             "names": self.names,
             "limits": self.limits,
         }
@@ -226,6 +230,11 @@ class TaskStore:
         """Allow or stop reading by an AI, and changing tasks."""
         self.ai_access = enabled
         self.ai_write = enabled and write
+        await self._changed()
+
+    async def async_set_area_sensors(self, enabled: bool) -> None:
+        """Add or remove the sensor of every area."""
+        self.area_sensors = enabled
         await self._changed()
 
     async def async_save_names(self, names: dict[str, str]) -> None:

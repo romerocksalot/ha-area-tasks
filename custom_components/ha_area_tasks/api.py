@@ -168,6 +168,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_hide_person,
         ws_set_access,
         ws_set_ai_access,
+        ws_set_area_sensors,
         ws_names,
         ws_save_names,
     ):
@@ -364,6 +365,21 @@ async def ws_set_ai_access(hass, connection, msg) -> None:
             connection.send_error(msg["id"], "no_mcp_server", "MCP server is not on")
             return
         await store.async_set_ai_access(msg["enabled"], msg["write"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_area_sensors",
+        vol.Required("enabled"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_area_sensors(hass, connection, msg) -> None:
+    """Add or remove the sensor of every area; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_set_area_sensors(msg["enabled"])
         connection.send_result(msg["id"])
 
 

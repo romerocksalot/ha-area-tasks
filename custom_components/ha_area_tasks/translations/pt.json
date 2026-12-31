@@ -26,6 +26,9 @@
       "overdue_tasks": {
         "name": "Tarefas em atraso",
         "unit_of_measurement": "tarefas"
+      },
+      "area_tasks": {
+        "unit_of_measurement": "tarefas"
       }
     }
   }

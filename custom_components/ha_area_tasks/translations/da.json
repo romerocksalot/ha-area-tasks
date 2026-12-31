@@ -26,6 +26,9 @@
       "overdue_tasks": {
         "name": "Overskredne opgaver",
         "unit_of_measurement": "opgaver"
+      },
+      "area_tasks": {
+        "unit_of_measurement": "opgaver"
       }
     }
   }
