@@ -69,6 +69,8 @@ An admin can also ask which devices need attention, for example "which batteries
 
 The AI sees tasks, notes, materials, names and the details of each area, but not the photos. What it reads is sent to the maker of that AI.
 
+**Why no photos?** Home Assistant can only pass text to an AI for now ([known issue](https://github.com/home-assistant/core/issues/191949)). The AI does see how many photos a task has. Until Home Assistant supports images, add a photo to the chat yourself when it would help.
+
 ## Languages
 
 Danish, Dutch, English, French, German, Italian, Polish, Portuguese, Spanish and Swedish. Everyone sees the app in the language of their own Home Assistant profile. With any other language, the app is in English.
