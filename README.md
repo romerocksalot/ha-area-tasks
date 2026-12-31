@@ -110,7 +110,7 @@ sub_button:
 
 ## Notifications
 
-In the settings of HA Area Tasks, open **Notifications** and choose the phones and tablets that get them. You see every device that has the Home Assistant app with notifications allowed. All of them are off by default and only admins can change it. A device you turn on gets a notification right away, so you know that it works.
+In the settings of HA Area Tasks, open **People** and choose per person the phones and tablets that get them. You see every device that has the Home Assistant app with notifications allowed. All of them are off by default and only admins can change it. A device you turn on gets a notification right away, so you know that it works.
 
 A notification comes:
 

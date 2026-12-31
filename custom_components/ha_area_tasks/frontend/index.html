@@ -2410,8 +2410,18 @@
           `<span class="pot">${icoon == ROLLER ? POT : ico({ icon: icoon })}</span><span class="hico">${ico({ icon: icoon })}</span><b class="titel ${eigen(naam) ? "eigen" : ""}" aria-hidden="true">${esc(naam)}</b>`;
         const GITHUB = "https://github.com/romerocksalot/ha-area-tasks";
         // Een regel met een schakelaar; 'veld' en 'rest' zijn voor een invoerveld erachter.
-        const schakel = ({ doe, id = "", aan, uit = false, naam, uitleg, veld = "", rest = "" }) =>
-          `<div class="lim"><button type="button" class="sw" role="switch" aria-checked="${aan}" aria-label="${esc(naam)}" data-do="${doe}" data-id="${esc(id)}" ${uit ? "disabled" : ""}><i></i></button><label ${veld ? `for="${veld}"` : ""} class="${uit ? "uitgrijs" : ""}"><span>${esc(naam)}</span><small class="sub">${uitleg}</small></label>${rest}</div>`;
+        const schakel = ({
+          doe,
+          id = "",
+          aan,
+          uit = false,
+          naam,
+          label = naam,
+          uitleg,
+          veld = "",
+          rest = "",
+        }) =>
+          `<div class="lim"><button type="button" class="sw" role="switch" aria-checked="${aan}" aria-label="${esc(label)}" data-do="${doe}" data-id="${esc(id)}" ${uit ? "disabled" : ""}><i></i></button><label ${veld ? `for="${veld}"` : ""} class="${uit ? "uitgrijs" : ""}"><span>${esc(naam)}</span>${uitleg ? `<small class="sub">${uitleg}</small>` : ""}</label>${rest}</div>`;
         // Een scherm onder de instellingen, met een knop terug.
         const sub = (t, c, naar = "opties", knop = "") =>
           !beheer()
@@ -2574,48 +2584,55 @@
                 .join("")}</div>`,
             );
           },
+          // Alles van een persoon bij elkaar. Een gebruiker kan zonder persoon bestaan, en een persoon zonder gebruiker.
           personen() {
             // De laatste beheerder met toegang houdt die; de server controleert dat ook.
             const baas = admins.filter((id) => !S.geen.includes(id));
-            const toegang = gebruikers
-              .map((u) => ({ ...u, naam: S.pers.find((p) => p.uid == u.id)?.naam || u.name || "?" }))
-              .sort((a, b) => a.naam.localeCompare(b.naam))
-              .map((u) => {
-                const aan = !S.geen.includes(u.id),
-                  laatste = aan && baas.length == 1 && baas[0] == u.id;
-                return schakel({
-                  doe: "toegang",
-                  id: u.id,
-                  aan,
-                  uit: laatste,
-                  naam: u.naam,
-                  uitleg: laatste
-                    ? tx("At least one admin needs access.")
-                    : [admins.includes(u.id) ? tx("Admin") : tx("User"), !aan && tx("No access")]
-                        .filter(Boolean)
-                        .join(" · "),
-                });
-              })
-              .join("");
+            const mensen = [
+              ...S.pers.map((p) => ({ naam: p.naam, pid: p.id, uid: p.uid })),
+              ...gebruikers
+                .filter((u) => !S.pers.some((p) => p.uid == u.id))
+                .map((u) => ({ naam: u.name || "?", uid: u.id })),
+            ].sort((a, b) => a.naam.localeCompare(b.naam));
+            const vak = ({ naam, pid, uid }) => {
+              const toegang = !S.geen.includes(uid),
+                laatste = toegang && baas.length == 1 && baas[0] == uid,
+                knop = (o) => schakel({ ...o, label: `${naam}: ${o.naam}` });
+              return `<div class="p" role="group" aria-label="${esc(naam)}"><h3>${esc(naam)}${uid ? ` <small class="sub">${admins.includes(uid) ? tx("Admin") : tx("User")}</small>` : ""}</h3>${
+                gebruikers.some((u) => u.id == uid)
+                  ? knop({
+                      doe: "toegang",
+                      id: uid,
+                      aan: toegang,
+                      uit: laatste,
+                      naam: tx("Can use the app"),
+                      uitleg: laatste ? tx("At least one admin needs access.") : "",
+                    })
+                  : ""
+              }${pid ? knop({ doe: "persoon", id: pid, aan: !S.verborgen.includes(pid), naam: tx("Can get tasks"), uitleg: "" }) : ""}${(
+                toestellen || []
+              )
+                .filter((t) => t.user_id == uid)
+                .map((t) =>
+                  knop({
+                    doe: "telefoon",
+                    id: t.id,
+                    aan: toegang && S.telefoons.includes(t.id),
+                    uit: !toegang,
+                    naam: tx("Notifications on {t}", { t: t.name }),
+                    uitleg: "",
+                  }),
+                )
+                .join("")}</div>`;
+            };
             return sub(
               tx("People"),
-              `<div class="p"><h3>${tx("Who can use the app")}</h3>${toegang}<p class="sub">${tx("Without access, the app is not in the sidebar and the tasks cannot be opened.")}</p></div>
- <div class="p"><h3>${tx("Who can get tasks")}</h3>${S.pers
-   .map((p) => {
-     const aan = !S.verborgen.includes(p.id);
-     return schakel({
-       doe: "persoon",
-       id: p.id,
-       aan,
-       naam: p.naam,
-       uitleg:
-         [admins.includes(p.uid) && tx("Admin"), !aan && tx("Not offered")].filter(Boolean).join(" · ") ||
-         tx("User"),
-     });
-   })
-   .join(
-     "",
-   )}<p class="sub">${tx("Tasks that someone already has stay as they are. Tasks for admins can only go to admins.")}</p></div>`,
+              `${mensen.map(vak).join("")}
+ <div class="p"><p class="sub">${tx("Without access, the app is not in the sidebar and the tasks cannot be opened.")}</p><p class="sub">${tx("Tasks that someone already has stay as they are. Tasks for admins can only go to admins.")}</p><p class="sub">${
+   toestellen && !toestellen.length
+     ? tx("For notifications, install the Home Assistant app on a phone or tablet and allow notifications.")
+     : `${tx("A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.")} ${tx("Tasks without a person go to everyone.")}`
+ }</p></div>`,
             );
           },
           // Dit scherm is alleen in het Engels.
@@ -2663,39 +2680,6 @@
  <p class="sub">${mcp ? tx("The MCP server of Home Assistant is on.") : `<span class="hot">${tx("You can only turn this on when the MCP server of Home Assistant is on.")}</span> ${tx("In Home Assistant, go to Devices & services and add or enable the Model Context Protocol integration.")}`}</p></div>
  ${mcp ? "" : `<nav class="p"><a class="meer" target="_blank" rel="noopener" href="https://www.home-assistant.io/integrations/mcp_server/"><span>${tx("How to Connect")}</span></a></nav>`}
  <p class="sub uitleg">${tx("The AI only sees tasks for admins and the devices that need attention when it is logged in as an admin.")}</p>`,
-            );
-          },
-          telefoon() {
-            const naam = (id) =>
-                S.pers.find((p) => p.uid == id)?.naam || gebruikers.find((u) => u.id == id)?.name || "?",
-              per = [...new Set((toestellen || []).map((t) => t.user_id))]
-                .map((id) => [naam(id), id])
-                .sort((a, b) => a[0].localeCompare(b[0]));
-            return sub(
-              tx("Notifications"),
-              `${
-                per
-                  .map(
-                    ([n, id]) =>
-                      `<div class="p" role="group" aria-label="${esc(n)}"><h3>${esc(n)}</h3>${toestellen
-                        .filter((t) => t.user_id == id)
-                        .map((t) =>
-                          schakel({
-                            doe: "telefoon",
-                            id: t.id,
-                            aan: S.telefoons.includes(t.id),
-                            naam: t.name,
-                            uitleg: S.geen.includes(id) ? tx("No access") : "",
-                          }),
-                        )
-                        .join("")}</div>`,
-                  )
-                  .join("") ||
-                (toestellen
-                  ? `<div class="p"><p class="leeg">${tx("No devices found. Install the Home Assistant app on a phone or tablet and allow notifications.")}</p></div>`
-                  : "")
-              }
- <div class="p"><p class="sub">${tx("A notification comes when someone else gives you a task. And at 9:00, only on a day when one of your tasks is due, became overdue or comes up again.")}</p><p class="sub">${tx("Tasks without a person go to everyone. Tasks for admins only go to admins.")}</p></div>`,
             );
           },
           agenda() {
@@ -2751,7 +2735,6 @@
          ? tx("Everyone")
          : tx("{n} of {m}", { n: S.people.length, m: S.pers.length }),
    ],
-   ["telefoon", tx("Notifications"), S.telefoons.length ? tx("On") : tx("Off")],
    ["agenda", tx("Calendar"), S.agenda ? tx("On") : tx("Off")],
    ["sensoren", tx("Sensors per area"), S.sensoren ? tx("On") : tx("Off")],
    ["ai", tx("AI access"), !S.ai ? tx("Off") : S.aiW ? tx("Read and update") : tx("Read only")],
@@ -3416,7 +3399,6 @@
         const SUB = [
           "ai",
           "sensoren",
-          "telefoon",
           "agenda",
           "naam",
           "over",
@@ -3443,7 +3425,7 @@
           if (oud == "#opties") instY = scrollY;
           haalAdmins();
           if (location.hash == "#opties" || location.hash == "#ai") haalMcp();
-          if (location.hash == "#telefoon") haalToestellen();
+          if (location.hash == "#personen") haalToestellen();
           draw();
           if (nu) $(".x")?.focus({ preventScroll: true });
           else
@@ -3476,7 +3458,7 @@
         window.haStart = async (p) => {
           P = p;
           await Promise.all([zetTaal(), haalK(), haalAdmins()]);
-          if (location.hash == "#telefoon") haalToestellen();
+          if (location.hash == "#personen") haalToestellen();
           begonnen = true;
           kleur();
           const t = sessionStorage.getItem(TERUG);
