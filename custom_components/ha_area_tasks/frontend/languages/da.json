@@ -180,7 +180,7 @@
   "Saved.": "Gemt.",
   "AI access": "AI-adgang",
   "AI can read tasks": "AI må læse opgaver",
-  "An AI app such as Claude can then think along about your tasks.": "En AI-app som Claude kan så tænke med om dine opgaver.",
+  "An AI app such as Claude can think along about your tasks.": "En AI-app som Claude kan tænke med om dine opgaver.",
   "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.": "AI’en ser opgaver, noter, materialer, navne og det, du har udfyldt pr. område. Den ser ingen fotos og kan ikke slette noget. Det, den læser, sendes til firmaet bag AI’en.",
   "The MCP server of Home Assistant is on.": "MCP-serveren i Home Assistant er slået til.",
   "How to Connect": "Sådan forbinder du",

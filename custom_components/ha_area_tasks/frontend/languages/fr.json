@@ -180,7 +180,7 @@
   "Saved.": "Enregistré.",
   "AI access": "Accès de l’IA",
   "AI can read tasks": "L’IA peut lire les tâches",
-  "An AI app such as Claude can then think along about your tasks.": "Une appli d’IA comme Claude peut alors réfléchir avec vous à vos tâches.",
+  "An AI app such as Claude can think along about your tasks.": "Une appli d’IA comme Claude peut réfléchir avec vous à vos tâches.",
   "The AI sees tasks, notes, materials, names and what you filled in per area. It does not see photos and cannot delete anything. What it reads is sent to the maker of that AI.": "L’IA voit les tâches, les notes, le matériel, les noms et ce que vous avez renseigné par pièce. Elle ne voit pas les photos et ne peut rien supprimer. Ce qu’elle lit est envoyé à l’éditeur de cette IA.",
   "The MCP server of Home Assistant is on.": "Le serveur MCP de Home Assistant est activé.",
   "How to Connect": "Comment se connecter",
