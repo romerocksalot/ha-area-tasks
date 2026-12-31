@@ -80,20 +80,23 @@ class DeadlineCalendar(CalendarEntity):
         areas = ar.async_get(self.hass)
         events = []
         for task in self._store.tasks.values():
-            if task["due"] and not task["settings_only"]:
-                if task["status"] == STATUS_DONE:
-                    continue
-                day = date.fromisoformat(task["due"])
-                area = areas.async_get_area(task["area_id"] or "")
-                events.append(
-                    CalendarEvent(
-                        start=day,
-                        end=day + timedelta(days=1),
-                        summary=task["title"],
-                        location=area.name if area else None,
-                        uid=task["id"],
-                    )
+            if (
+                not task["due"]
+                or task["status"] == STATUS_DONE
+                or task["settings_only"]
+            ):
+                continue
+            day = date.fromisoformat(task["due"])
+            area = areas.async_get_area(task["area_id"] or "")
+            events.append(
+                CalendarEvent(
+                    start=day,
+                    end=day + timedelta(days=1),
+                    summary=task["title"],
+                    location=area.name if area else None,
+                    uid=task["id"],
                 )
+            )
         return sorted(events, key=lambda event: (event.start, event.summary))
 
     @property

@@ -303,9 +303,10 @@ async def ws_save_area(hass, connection, msg) -> None:
         vol.Required("muted"): bool,
     }
 )
+@websocket_api.require_admin
 @websocket_api.async_response
 async def ws_mute(hass, connection, msg) -> None:
-    """Turn alerts for a device off or on."""
+    """Turn alerts for a device off or on; admins only."""
     if store := _store_or_error(hass, connection, msg):
         await store.async_mute(msg["device_id"], msg["muted"])
         connection.send_result(msg["id"])

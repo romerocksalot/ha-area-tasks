@@ -1801,7 +1801,7 @@
             wie: "",
             prio: -1,
             zoek: "",
-            soort: "",
+            zicht: "",
             orde: "ruimte",
             alleDev: false,
           },
@@ -1820,7 +1820,7 @@
           open = (j) => j.status != "af",
           // Een terugkerende klus die nog niet aan de beurt is; de server doet hetzelfde in repeat.py.
           gepland = (j) => open(j) && j.status != "bezig" && !!j.vanaf && j.vanaf > vandaag(),
-          nu = (j) => open(j) && !gepland(j);
+          actueel = (j) => open(j) && !gepland(j);
         // Vandaag volgens de tijdzone van Home Assistant, als jjjj-mm-dd.
         const vandaag = () => {
           const o = { year: "numeric", month: "2-digit", day: "2-digit" };
@@ -1901,11 +1901,11 @@
           due: t.due || "",
           her: t.repeat || null,
           vanaf: t.show_from || "",
-          ha: !!t.settings_only,
+          geheim: !!t.settings_only,
           status: ST[t.status],
           wie: t.assignees,
           notitie: t.note,
-          fotos: t.photos || (t.photo ? [t.photo] : []),
+          fotos: t.photos,
           mat: t.materials.map((m) => ({ id: m.id, t: m.name, ok: m.have })),
           door: t.created_by,
           gemaakt: ms(t.created_at),
@@ -1925,7 +1925,7 @@
           priority: j.prio,
           due: j.due || null,
           repeat: j.her || null,
-          settings_only: !!j.ha,
+          settings_only: !!j.geheim,
           status: TS[j.status],
           assignees: j.wie,
           note: j.notitie,
@@ -2103,7 +2103,7 @@
           S = n;
           S.people = S.pers.filter((p) => !S.verborgen.includes(p.id)).map((p) => p.naam);
           for (const j of S.jobs) {
-            const l = who(j.ha);
+            const l = who(j.geheim);
             if (j.wie.includes("together") && l.length) j.wie = l;
           }
           // Zolang Home Assistant nog start, zijn er even geen ruimtes of personen; het filter blijft dan staan.
@@ -2263,7 +2263,8 @@
         };
         // De kleine regel onder een klus; een klus alleen voor beheerders krijgt vooraan een label.
         const regel = (j, delen) =>
-          (j.ha ? `<span class="oor">${tx("Only admins")}</span> ` : "") + delen.filter(Boolean).join(" · ");
+          (j.geheim ? `<span class="oor">${tx("Only admins")}</span> ` : "") +
+          delen.filter(Boolean).join(" · ");
         const row = (j, where = true) => {
           const r = room(j.room);
           return `<li class="job ${open(j) ? "" : "done"}"><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "", j.her && open(j) ? `<span class="her" role="img" aria-label="${esc(vaak(j.her))}">${teken(KNOP.herhaal)}</span>${deadline(j)}` : deadline(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("Start {t}", { t: j.titel }))}">${tx("Start")}</button>` : ""}</li>`;
@@ -2325,8 +2326,8 @@
             }
           } catch {}
         };
-        const who = (ha) =>
-          ha
+        const who = (geheim) =>
+          geheim
             ? S.pers.filter((p) => admins.includes(p.uid) && S.people.includes(p.naam)).map((p) => p.naam)
             : S.people;
         const mine = (j) => !F.wie || !j.wie.length || j.wie.includes(F.wie) || j.wie.includes("together");
@@ -2351,13 +2352,13 @@
             (zonder == "toon" || isT(j, F.toon)) &&
             (zonder == "kamers" || !F.kamers.length || F.kamers.includes(j.room)) &&
             mine(j) &&
-            (!F.soort || !beheer() || (F.soort == "ha") == j.ha) &&
+            (!F.zicht || !beheer() || (F.zicht == "admins") == j.geheim) &&
             (F.prio < 0 || j.prio == F.prio) &&
             (!q ||
               (
                 j.titel +
                 " " +
-                (j.ha ? tx("Only admins") + " " : "") +
+                (j.geheim ? tx("Only admins") + " " : "") +
                 (room(j.room)?.naam || "") +
                 " " +
                 j.notitie +
@@ -2380,11 +2381,11 @@
         const actief = () =>
           [
             ...F.kamers.map((id) => ["kamers", id, room(id)?.naam]),
-            F.soort &&
+            F.zicht &&
               beheer() && [
-                "soort",
+                "zicht",
                 "",
-                `${tx("Visible to")}: ${F.soort == "ha" ? tx("Only admins") : tx("Everyone")}`,
+                `${tx("Visible to")}: ${F.zicht == "admins" ? tx("Only admins") : tx("Everyone")}`,
               ],
             F.wie && ["wie", "", F.wie],
             F.prio >= 0 && ["prio", -1, PR().find((p) => p[0] == F.prio)?.[1]],
@@ -2417,7 +2418,7 @@
           uit = false,
           naam,
           label = naam,
-          uitleg,
+          uitleg = "",
           veld = "",
           rest = "",
         }) =>
@@ -2449,7 +2450,7 @@
             const res = S.jobs.filter((j) => pas(j));
             const vragen = aandacht().length,
               koop = S.jobs
-                .filter(nu)
+                .filter(actueel)
                 .flatMap((j) => j.mat)
                 .filter((m) => !m.ok).length;
             const rij = (j) => row(j, F.orde != "ruimte"),
@@ -2477,7 +2478,7 @@
    )}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
  ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
  ${F.orde == "ruimte" ? S.rooms.map(kaart).join("") + (los.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(los))}</div>` : "") : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde == "nieuw" ? [...res].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0)) : F.orde == "deadline" ? sort(res).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")) : sort(res)).map(rij).join("")}</ul></div>` : ""}
- ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(nu) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
+ ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(actueel) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
           },
           filters() {
             const n = S.jobs.filter((j) => pas(j)).length,
@@ -2490,10 +2491,10 @@
    beheer()
      ? vak(
          tx("Visible to"),
-         r("soort", [
+         r("zicht", [
            ["", tx("All")],
-           ["huis", tx("Everyone")],
-           ["ha", tx("Only admins")],
+           ["iedereen", tx("Everyone")],
+           ["admins", tx("Only admins")],
          ]),
        )
      : ""
@@ -2512,7 +2513,7 @@
  <div class="voet">${actief().length ? `<button data-do="wis">${tx("Clear filters")}</button>` : ""}<button class="main" data-go="huis">${n == 1 ? tx("Show 1 task") : tx("Show {n} tasks", { n })}</button></div></div></div>`;
           },
           bouwmarkt() {
-            const js = S.jobs.filter((j) => nu(j) && j.mat.length),
+            const js = S.jobs.filter((j) => actueel(j) && j.mat.length),
               n = js.flatMap((j) => j.mat).filter((m) => !m.ok).length;
             return `<section class="w"><div class="top"><button class="x" data-go="huis" aria-label="${tx("Back")}">‹</button><h2>${n ? (n == 1 ? tx("1 item to buy") : tx("{n} items to buy", { n })) : tx("Nothing to buy")}</h2>${n ? `<button data-do="copy">${tx("Copy list")}</button>` : ""}</div>${
               js.length
@@ -2533,7 +2534,7 @@
             const r = room(id);
             if (!r) return V.huis();
             const alles = sort(S.jobs.filter((j) => j.room == id)),
-              a = alles.filter((j) => (open(j) ? nu(j) : F.afZicht)),
+              a = alles.filter((j) => (open(j) ? actueel(j) : F.afZicht)),
               af = alles.filter((j) => !open(j)).length,
               gegevens = `<aside class="p" aria-label="${tx("Area details")}"><div class="verf"><i style="background:${hex(r.kleur)}"></i><span>${esc(r.verf || tx("Wall colour"))}</span></div><dl>${[
                 ["afm", tx("Dimensions")],
@@ -2594,40 +2595,47 @@
                 .filter((u) => !S.pers.some((p) => p.uid == u.id))
                 .map((u) => ({ naam: u.name || "?", uid: u.id })),
             ].sort((a, b) => a.naam.localeCompare(b.naam));
-            const vak = ({ naam, pid, uid }) => {
-              const toegang = !S.geen.includes(uid),
+            const persoon = ({ naam, pid, uid }) => {
+              const gebruiker = gebruikers.some((u) => u.id == uid),
+                toegang = !S.geen.includes(uid),
                 laatste = toegang && baas.length == 1 && baas[0] == uid,
-                knop = (o) => schakel({ ...o, label: `${naam}: ${o.naam}` });
-              return `<div class="p" role="group" aria-label="${esc(naam)}"><h3>${esc(naam)}${uid ? ` <small class="sub">${admins.includes(uid) ? tx("Admin") : tx("User")}</small>` : ""}</h3>${
-                gebruikers.some((u) => u.id == uid)
-                  ? knop({
-                      doe: "toegang",
-                      id: uid,
-                      aan: toegang,
-                      uit: laatste,
-                      naam: tx("Can use the app"),
-                      uitleg: laatste ? tx("At least one admin needs access.") : "",
-                    })
-                  : ""
-              }${pid ? knop({ doe: "persoon", id: pid, aan: !S.verborgen.includes(pid), naam: tx("Can get tasks"), uitleg: "" }) : ""}${(
-                toestellen || []
-              )
-                .filter((t) => t.user_id == uid)
-                .map((t) =>
+                knop = (o) => schakel({ ...o, label: `${naam}: ${o.naam}` }),
+                schermen = (toestellen || []).filter((t) => t.user_id == uid);
+              const regels = [
+                gebruiker &&
+                  knop({
+                    doe: "toegang",
+                    id: uid,
+                    aan: toegang,
+                    uit: laatste,
+                    naam: tx("Can use the app"),
+                    uitleg: laatste ? tx("At least one admin needs access.") : "",
+                  }),
+                pid &&
+                  knop({
+                    doe: "persoon",
+                    id: pid,
+                    aan: !S.verborgen.includes(pid),
+                    naam: tx("Can get tasks"),
+                  }),
+                ...schermen.map((t) =>
                   knop({
                     doe: "telefoon",
                     id: t.id,
                     aan: toegang && S.telefoons.includes(t.id),
                     uit: !toegang,
                     naam: tx("Notifications on {t}", { t: t.name }),
-                    uitleg: "",
                   }),
-                )
-                .join("")}</div>`;
+                ),
+              ];
+              const rol = gebruiker
+                ? ` <small class="sub">${admins.includes(uid) ? tx("Admin") : tx("User")}</small>`
+                : "";
+              return `<div class="p" role="group" aria-label="${esc(naam)}"><h3>${esc(naam)}${rol}</h3>${regels.filter(Boolean).join("")}</div>`;
             };
             return sub(
               tx("People"),
-              `${mensen.map(vak).join("")}
+              `${mensen.map(persoon).join("")}
  <div class="p"><p class="sub">${tx("Without access, the app is not in the sidebar and the tasks cannot be opened.")}</p><p class="sub">${tx("Tasks that someone already has stay as they are. Tasks for admins can only go to admins.")}</p><p class="sub">${
    toestellen && !toestellen.length
      ? tx("For notifications, install the Home Assistant app on a phone or tablet and allow notifications.")
@@ -2799,11 +2807,11 @@
         const keus = (id, t, o, v) =>
           `<div role="group" aria-label="${t}"><h3>${t}</h3><input type="hidden" id="${id}" value="${esc(v)}"><div class="chips">${knoppen(id, o, v)}</div></div>`;
         // Meer personen mag; niemand gekozen is "Maakt niet uit". Een klus voor beheerders kan alleen naar een beheerder.
-        const wieVak = (ha, wie) => {
-          const mag = who(ha),
+        const wieVak = (geheim, wie) => {
+          const mag = who(geheim),
             gekozen = [
               ...mag.filter((p) => wie.includes(p)),
-              ...(ha ? [] : wie.filter((p) => !mag.includes(p))),
+              ...(geheim ? [] : wie.filter((p) => !mag.includes(p))),
             ];
           return `<input type="hidden" id="wie" value="${esc(JSON.stringify(gekozen))}"><div class="chips">${[
             "",
@@ -2885,8 +2893,8 @@
               ? `<form><h2 id="dt">${isNew ? tx("New task") : tx("Edit task")}</h2>
  <label>${tx("What needs doing?")}<input id="titel" required maxlength="120" value="${esc(x.titel)}"></label>
  <div class="p">${keus("room", tx("Area"), [...S.rooms.map((r) => [r.id, r.naam]), ["", tx("No area")]], x.room)}
- <div role="group" id="wievak" aria-label="${tx("Who")}"><h3>${tx("Who")}</h3><div>${wieVak(x.ha, x.wie)}</div></div>
- ${beheer() ? `<div>${schakel({ doe: "alleen", aan: !!x.ha, naam: tx("Only for admins"), uitleg: tx("Other users do not see this task.") })}<input type="hidden" id="ha" value="${x.ha ? "1" : ""}"></div>` : ""}
+ <div role="group" id="wievak" aria-label="${tx("Who")}"><h3>${tx("Who")}</h3><div>${wieVak(x.geheim, x.wie)}</div></div>
+ ${beheer() ? `<div>${schakel({ doe: "alleen", aan: !!x.geheim, naam: tx("Only for admins"), uitleg: tx("Other users do not see this task.") })}<input type="hidden" id="geheim" value="${x.geheim ? "1" : ""}"></div>` : ""}
  ${keus("prio", tx("Priority"), PR(), x.prio)}
  ${keus(
    "status",
@@ -2918,7 +2926,7 @@
           x.wie = JSON.parse(v("wie"));
           x.prio = +v("prio");
           x.her = JSON.parse(v("her") || "null");
-          if (beheer()) x.ha = !!v("ha");
+          if (beheer()) x.geheim = !!v("geheim");
           x.mat = [...dlg.querySelectorAll(".mat")].map((e) => ({
             id: e.dataset.m,
             t: e.querySelector("input").value.trim(),
@@ -2994,7 +3002,7 @@
               "jobs",
               {
                 id: uid(),
-                ha: F.soort == "ha" && beheer(),
+                geheim: F.zicht == "admins" && beheer(),
                 room: d.room || (h.startsWith("#kamer-") ? h.slice(7) : F.kamers.find(room) || ""),
                 titel: "",
                 prio: 1,
@@ -3039,14 +3047,14 @@
           },
           wie(d) {
             const l = JSON.parse($("#wie").value);
-            $("#wievak > div").innerHTML = wieVak(!!+$("#ha")?.value, d.v ? wissel(l, d.v) : []);
+            $("#wievak > div").innerHTML = wieVak(!!+$("#geheim")?.value, d.v ? wissel(l, d.v) : []);
             [...dlg.querySelectorAll("[data-do=wie]")].find((c) => c.dataset.v == d.v)?.focus();
           },
           // Een klus die alleen beheerders zien, kan alleen naar een beheerder.
           alleen(d, b) {
             const aan = b.getAttribute("aria-checked") != "true";
             b.setAttribute("aria-checked", aan);
-            $("#ha").value = aan ? "1" : "";
+            $("#geheim").value = aan ? "1" : "";
             $("#wievak > div").innerHTML = wieVak(aan, JSON.parse($("#wie").value));
           },
           kies(d, b) {
@@ -3229,13 +3237,13 @@
             draw();
           },
           wis(d) {
-            F = { ...F, toon: d.v ? "open" : F.toon, kamers: [], wie: "", soort: "", prio: -1, zoek: "" };
+            F = { ...F, toon: d.v ? "open" : F.toon, kamers: [], wie: "", zicht: "", prio: -1, zoek: "" };
             saveF();
             draw();
           },
           async copy() {
             const t = S.jobs
-              .filter(nu)
+              .filter(actueel)
               .flatMap((j) => j.mat.filter((m) => !m.ok).map((m) => `- ${m.t} (${j.titel})`))
               .join("\n");
             try {
@@ -3388,8 +3396,8 @@
           if (form != f) return;
           if (gelukt) {
             dlg.close();
-            const na = f.k == "jobs" && x.her && x.status == "af" && (f.isNew || open(f.x));
-            const j = na && S.jobs.find((y) => y.id == S.jobs.find((z) => z.id == x.id)?.volgt);
+            const komtTerug = f.k == "jobs" && x.her && x.status == "af" && (f.isNew || open(f.x));
+            const j = komtTerug && S.jobs.find((y) => y.id == S.jobs.find((z) => z.id == x.id)?.volgt);
             if (j) toast(tx("Done. The next one is due on {d}.", { d: datum(j.due + "T12:00") }));
           } else klaar();
         });

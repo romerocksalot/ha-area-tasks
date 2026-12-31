@@ -37,6 +37,8 @@ STAMPS = (
 # Fields that were added later; a task saved by an older version may not have them.
 DEFAULTS = {
     "due": None,
+    # Hidden from everyone but admins. Before 0.14 this was a task about Home Assistant
+    # itself, which explains the name.
     "settings_only": False,
     "approach": "",
     "approach_at": None,

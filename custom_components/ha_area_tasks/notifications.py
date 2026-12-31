@@ -37,9 +37,7 @@ def phones(hass: HomeAssistant) -> list[dict[str, str]]:
     if not entries:
         return []
     # Only when it is there: not every installation has what this needs.
-    from homeassistant.components.mobile_app.util import (
-        get_notify_service,
-    )
+    from homeassistant.components.mobile_app.util import get_notify_service
 
     return [
         {

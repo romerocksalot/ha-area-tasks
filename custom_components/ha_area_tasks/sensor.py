@@ -19,6 +19,9 @@ from .const import DOMAIN, PANEL_URL, STATUS_DONE, STATUS_IN_PROGRESS
 from .repeat import is_planned
 from .store import TaskStore, is_overdue
 
+# The unique id of the sensor of an area: this, and the id of the area.
+AREA_PREFIX = f"{DOMAIN}_area_"
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -100,10 +103,6 @@ class AreaSensors:
             self._add(AreaTasks(self._store, area_id) for area_id in new)
 
 
-# The unique id of the sensor of an area: this, and the id of the area.
-AREA_PREFIX = f"{DOMAIN}_area_"
-
-
 class TaskSensor(SensorEntity):
     """Base for a sensor that follows the store."""
 
@@ -133,7 +132,7 @@ class TaskSensor(SensorEntity):
     def _refresh(self) -> None:
         self.async_write_ha_state()
 
-    def _household(self) -> list[dict[str, Any]]:
+    def _counted(self) -> list[dict[str, Any]]:
         """Return the tasks, without those for admins or planned for later."""
         return [
             t
@@ -154,7 +153,7 @@ class OpenTasks(TaskSensor):
     """Number of tasks that are not done, with the number per area."""
 
     def _tasks(self) -> list[dict[str, Any]]:
-        return [t for t in self._household() if t["status"] != STATUS_DONE]
+        return [t for t in self._counted() if t["status"] != STATUS_DONE]
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -171,18 +170,18 @@ class ActiveTasks(TaskSensor):
     """Number of tasks in progress."""
 
     def _tasks(self) -> list[dict[str, Any]]:
-        return [t for t in self._household() if t["status"] == STATUS_IN_PROGRESS]
+        return [t for t in self._counted() if t["status"] == STATUS_IN_PROGRESS]
 
 
 class OverdueTasks(TaskSensor):
     """Number of open tasks whose deadline has passed."""
 
     def _tasks(self) -> list[dict[str, Any]]:
-        return [t for t in self._household() if is_overdue(t)]
+        return [t for t in self._counted() if is_overdue(t)]
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the titles for notifications, and the number only admins see."""
+        """Return the titles, and the number of overdue tasks that only admins see."""
         tasks = self._tasks()
         every = sum(is_overdue(task) for task in self._store.tasks.values())
         return {
@@ -199,8 +198,8 @@ class AreaTasks(TaskSensor):
 
     def __init__(self, store: TaskStore, area_id: str) -> None:
         """Initialize the sensor."""
-        super().__init__(store, f"area_{area_id}")
-        self._attr_translation_key = "area_tasks"
+        super().__init__(store, "area_tasks")
+        self._attr_unique_id = AREA_PREFIX + area_id
         self._area_id = area_id
 
     async def async_added_to_hass(self) -> None:
@@ -231,7 +230,7 @@ class AreaTasks(TaskSensor):
     def _tasks(self) -> list[dict[str, Any]]:
         return [
             t
-            for t in self._household()
+            for t in self._counted()
             if t["status"] != STATUS_DONE and t["area_id"] == self._area_id
         ]
 

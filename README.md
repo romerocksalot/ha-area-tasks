@@ -11,10 +11,12 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 - **Uses what you already have.** Areas, icons, people and devices come straight from Home Assistant.
 - **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
 - **Deadlines.** The number of overdue tasks shows in the sidebar.
-- **Repeating tasks.** Tap the arrows next to the deadline to let a task come back every few weeks, months or years. When you complete it, the next one is planned and stays out of sight until shortly before its deadline.
-- **Notifications, if you want them.** Choose per person and per device who hears about new tasks and deadlines. See [Notifications](#notifications).
-- **Deadlines in your calendar.** Turn on **Calendar** in the settings to see them in the calendar of Home Assistant, next to your other calendars.
+- **Repeating tasks.** Let a task come back every few weeks, months or years. See [Repeating tasks](#repeating-tasks).
+- **Notifications, if you want them.** Choose per person and per device. See [Notifications](#notifications).
+- **Deadlines in your calendar**, next to your other calendars in Home Assistant. See [Calendar](#calendar).
+- **On your dashboard.** A sensor per area shows how many tasks are open, and a tap opens them. See [On your dashboard](#on-your-dashboard).
 - **Shopping list** with the materials for all tasks.
+- **Works with AI, if you want.** Ask an AI app such as Claude about your tasks. See [Ask an AI about your tasks](#ask-an-ai-about-your-tasks).
 - **Details per task:** priority, status, one or more people, photos and note.
 - **Details per area:** paint colour, dimensions, floor covering and light bulbs.
 - **Device alerts for admins.** Turn a low battery, an unreachable device, or a humidity, CO2 or temperature reading into a task. You set the limits.
@@ -33,14 +35,6 @@ The details stay out of the way until you tap the **i** next to the name of the 
 
 <img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="Overview and task form on a phone" width="600">
 
-### For admins only
-
-An admin can turn on **Only for Admins** in a task to hide it from other users, for example for maintenance of Home Assistant or a surprise. Such a task has an **Only Admins** label, admins can filter on it, and only admins can be assigned to it.
-
-The gear icon opens the settings and shows how many devices need attention now, such as a low battery. Those devices are at the top. Below them you choose the appearance, the name in each language and the icon, the alert limits, who can use the app and who can be assigned a task.
-
-![Settings with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
-
 ## Installation
 
 Requires Home Assistant 2026.12 or newer.
@@ -55,15 +49,48 @@ Requires Home Assistant 2026.12 or newer.
 
 Copy `custom_components/ha_area_tasks` to the `custom_components` folder in your configuration folder, restart Home Assistant and follow step 3 above.
 
-## Sensors
+## Settings
 
-The integration adds sensors for the number of open tasks, tasks in progress and overdue tasks. You can use them on a dashboard or in an automation. Tasks for admins are not counted.
+Only admins of Home Assistant see the gear icon that opens the settings. The number next to it shows how many devices need attention, such as a low battery. Those devices are at the top, and you can turn each one into a task or mute its alerts.
+
+![Settings with devices that need attention](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/settings.jpg)
+
+| Setting | What you choose |
+| --- | --- |
+| **Appearance** | The glass style with your own background, or the Home Assistant style. This one is only for yourself. |
+| **Name and Icon** | How the app is called in the sidebar, in each language. |
+| **Device Alerts** | When a device needs attention: battery, unavailable, CO2, temperature and humidity. |
+| **People** | Per person: who can use the app, who can get tasks, and which devices get [notifications](#notifications). |
+| **Calendar** | Deadlines in the [calendar](#calendar) of Home Assistant. Off by default. |
+| **Sensors per Area** | A sensor for every area, for [your dashboard](#on-your-dashboard). Off by default. |
+| **AI Access** | Whether [an AI](#ask-an-ai-about-your-tasks) can read your tasks, or also create and update them. Off by default. |
+
+### Everything per person
+
+<img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/people.jpg" alt="The settings of each person, and a task that only admins can see" width="600">
+
+Under **People**, everything about a person is in one place. Whether someone is an admin or a user comes from Home Assistant.
+
+### Tasks that only admins see
+
+An admin can turn on **Only for admins** in a task to hide it from other users, for example for maintenance of Home Assistant or a surprise. Such a task has an **Only admins** label, and only admins can be assigned to it. It is left out of the sensors, the calendar and the notifications of other users. Admins can filter on these tasks.
+
+## Repeating tasks
+
+Tap the arrows next to the deadline of a task and choose how often it comes back, such as every 3 months. Then choose what the next deadline counts from:
+
+- **When done:** counts from the day you complete it. Good for cleaning a filter.
+- **Fixed date:** keeps to the calendar, also when you are late. Good for a yearly inspection.
+
+When you complete the task, the next one is planned for you. It stays out of sight until two weeks before its deadline, or two days for a task that repeats every one to three weeks. Until then you find it under **Planned**.
 
 ## On your dashboard
 
-In the settings of HA Area Tasks, open **Sensors per Area** and turn it on. Every area then gets its own sensor with the number of open tasks, such as `sensor.ha_area_tasks_kitchen`. New areas are added by themselves. It is off by default and only admins can change it.
+There are always three sensors: the number of open tasks, tasks in progress and overdue tasks. You can also use them in an automation.
 
-The sensors never show titles, and tasks for admins are not counted. Everyone in the house can see them, also people without access to the app. If you turn the setting off, the sensors are removed. To leave out a single area, disable its sensor in Home Assistant.
+For a sensor per area, open **Sensors per Area** in the settings of HA Area Tasks and turn it on. Every area then gets its own sensor with the number of open tasks, such as `sensor.ha_area_tasks_kitchen`. New areas are added by themselves.
+
+The sensors per area never show titles. Everyone in the house can see them, also people without access to the app. Tasks that only admins see are not counted. If you turn the setting off, the sensors are removed. To leave out a single area, disable its sensor in Home Assistant.
 
 These links open the app where you want it. Use the ID or the name of the area. When you close the area or the new task, you are back on your dashboard. You also find both links as `path` and `new_task_path` in the attributes of each sensor.
 
@@ -110,23 +137,27 @@ sub_button:
 
 ## Notifications
 
-In the settings of HA Area Tasks, open **People** and choose per person the phones and tablets that get them. You see every device that has the Home Assistant app with notifications allowed. All of them are off by default and only admins can change it. A device you turn on gets a notification right away, so you know that it works.
+In the settings of HA Area Tasks, open **People** and choose per person the phones and tablets that get them. You see every device that has the Home Assistant app with notifications allowed. All of them are off by default. A device you turn on gets a notification right away, so you know that it works.
 
 A notification comes:
 
 - when someone else gives you a task;
 - at 9:00, in one message, for tasks that are due today, that became overdue, or that come up again because they repeat. On a day without news you get nothing.
 
-Tasks without a person go to everyone. Tasks for admins only go to admins. A tap opens the app.
+Tasks without a person go to everyone. A tap opens the app. Someone without access to the app gets no notifications.
 
-The calendar shows titles and areas to everyone in the house, also to people without access to the app. Tasks for admins are left out.
+## Calendar
+
+In the settings of HA Area Tasks, open **Calendar** and turn it on. Home Assistant then gets a calendar with the deadlines of all open tasks. It is only for looking: you change a deadline in the app.
+
+Everyone in the house can see the titles and areas in this calendar, also people without access to the app. Tasks that only admins see are left out.
 
 ## Ask an AI about your tasks
 
 An AI app such as Claude can read your tasks and think along: what can I do this weekend, what do I need to buy, how do I approach this repair? This uses the [Model Context Protocol](https://www.home-assistant.io/integrations/mcp_server/) integration of Home Assistant.
 
 1. Add the **Model Context Protocol** integration in Home Assistant and connect your AI app to it.
-2. In the settings of HA Area Tasks, open **AI Access** and turn it on. It is off by default and only admins can change it.
+2. In the settings of HA Area Tasks, open **AI Access** and turn it on.
 
 A second switch lets the AI create and update tasks. It can then also write an **approach**: the steps to do a task, which you read in the task. Only the AI can write there. It can never delete a task, and only add to your notes and materials.
 
@@ -146,7 +177,8 @@ Most translations were made by AI. Corrections and new languages are welcome: co
 
 ## Good to know
 
-- **Access:** every user who can log in to Home Assistant can see and change the household tasks, unless an admin turns this off for a user under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access. The sensors stay visible to everyone; the one for overdue tasks contains the titles of those tasks. Tasks for admins are only sent to admins, and only admins can change them. The number of overdue ones is an attribute of the sensor for overdue tasks, which everyone can see.
+- **Access:** everyone who can log in to Home Assistant can see and change the tasks, unless an admin turns this off for someone under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access.
+- **What everyone can see:** Home Assistant does not limit who sees a sensor or a calendar. The sensor for overdue tasks contains the titles of those tasks, and the number of overdue tasks that only admins see. Their titles are only sent to admins.
 - **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you [remove the app](#removing-the-app).
 
 ## Removing the app

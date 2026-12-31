@@ -1,7 +1,8 @@
-// Hides the panel in the sidebar for users without access, and shows two things at the panel in the sidebar: the number of overdue tasks, in the
-// same way as Home Assistant does for Settings, and the name in the language of the
-// user. Home Assistant has no official way to do this for a custom panel. If its
-// sidebar changes, only this disappears; the server itself refuses users without access.
+// Takes care of the panel in the sidebar: shows the number of overdue tasks, in the same
+// way as Home Assistant does for Settings, and the name in the language of the user, and
+// hides the panel for users without access. Home Assistant has no official way to do this
+// for a custom panel. If its sidebar changes, only this disappears; the server itself
+// refuses users without access.
 let names, seenPanels, denied;
 const label = async (hass, item) => {
   if (hass.panels !== seenPanels) {
@@ -46,7 +47,7 @@ const show = () => {
     (e) => e.platform === "ha_area_tasks" && e.translation_key === "overdue_tasks",
   );
   const state = hass.states[entity?.entity_id];
-  // Only admins see the tasks about Home Assistant itself, so only they get those counted.
+  // Only admins see the tasks that are hidden from others, so only they get those counted.
   const count =
     (Number(state?.state) || 0) + (hass.user?.is_admin ? Number(state?.attributes.settings_only) || 0 : 0);
   let badges = item.querySelectorAll(".badge");
