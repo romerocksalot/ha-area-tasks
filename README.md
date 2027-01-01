@@ -36,9 +36,9 @@ Select **Areas** at the top to see the tasks per area instead. The app remembers
 
 ### Everything about one area
 
-![Area with its tasks, paint colour and dimensions](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
+![Area with its tasks](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
 
-Select the name of an area in the list to open it. The details stay out of the way until you tap the **i** next to the name.
+Select the name of an area in the list to open it. Tap the **i** next to the name for the paint colour, dimensions, floor covering and light bulbs.
 
 ### On your phone
 
