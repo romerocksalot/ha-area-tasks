@@ -128,7 +128,7 @@
       .w {
         max-width: 620px;
         margin: auto;
-        padding: 0 18px 20px;
+        padding: 0 18px calc(20px + var(--onder, 0px));
       }
       .held {
         padding: 18px 0 10px;
@@ -255,7 +255,7 @@
         display: flex;
         gap: 10px;
         margin: 14px -18px 0;
-        padding: 12px 18px 16px;
+        padding: 12px 18px max(16px, var(--onder, 0px));
         background: var(--bg);
       }
       .voet .main {
@@ -645,7 +645,7 @@
       .fab {
         position: fixed;
         z-index: 3;
-        bottom: 20px;
+        bottom: max(20px, calc(var(--onder, 0px) + 4px));
         right: max(18px, calc(50% - 292px));
         min-height: 54px;
         padding-inline: 24px;
@@ -654,7 +654,7 @@
         box-shadow: 0 8px 24px #0008;
       }
       .w:has(> .fab) {
-        padding-bottom: 96px;
+        padding-bottom: calc(96px + var(--onder, 0px));
       }
       .ha .fab {
         box-shadow: 0 4px 14px #0006;
@@ -998,7 +998,7 @@
       }
       #toast:popover-open {
         position: fixed;
-        inset: auto 16px 16px;
+        inset: auto 16px max(16px, var(--onder, 0px));
         margin: auto;
         border: 0;
         width: fit-content;
@@ -1030,9 +1030,6 @@
         .een {
           width: 30px;
         }
-        .kleur label {
-          font-size: 15px;
-        }
         .act button {
           padding-inline: 13px;
         }
@@ -1057,15 +1054,15 @@
           margin-left: -14px;
           padding-left: 14px;
         }
-        h1 {
-          font-size: 30px;
-        }
         .chip {
           padding-inline: 13px;
         }
         dialog {
           margin: auto 0 0;
           border-radius: 32px 32px 0 0;
+        }
+        .act {
+          padding-bottom: max(16px, var(--onder, 0px));
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1451,7 +1448,7 @@
         height: 100dvh;
         display: flex;
         flex-direction: column;
-        padding-bottom: 0;
+        padding-bottom: var(--onder, 0px);
       }
       .bord {
         flex: 1;
@@ -1595,17 +1592,58 @@
         background: var(--vlak);
         box-shadow: 0 10px 26px #0007;
       }
-      /* Telefoon: compacter, zodat er meer klussen in beeld passen. */
+      /* Telefoon: compacter, zodat er meer klussen in beeld passen. Letters zo groot als op de
+         kaarten van Home Assistant; invoervelden blijven 16px, anders zoomt een iPhone in. */
       @media (max-width: 600px) {
+        body,
+        h3,
+        .meer,
+        .fab {
+          font-size: 15px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        button,
+        .kleur label,
+        .een {
+          font-size: 14px;
+        }
+        input,
+        textarea {
+          font-size: 16px;
+        }
+        .sub,
+        .meer em,
+        .kop em,
+        .actief button,
+        dt {
+          font-size: 13px;
+        }
+        .chip small,
+        .tand small {
+          font-size: 12px;
+        }
+        .over b {
+          font-size: 18px;
+        }
         .job {
           min-height: 50px;
           padding-block: 2px;
         }
-        .job b {
-          font-size: 15px;
+        .job b,
+        .dev b {
+          font-size: 14px;
         }
         .job small {
-          font-size: 13px;
+          font-size: 12px;
+        }
+        .oor {
+          font-size: 11px;
+          line-height: 1.35;
         }
         .job .open {
           min-height: 46px;
@@ -1616,19 +1654,25 @@
           position: relative;
           min-height: 32px;
           padding: 4px 13px;
-          font-size: 14px;
+          font-size: 13px;
         }
         .job .st::after {
           content: "";
           position: absolute;
           inset: -7px 0;
         }
+        .p > ul:first-child {
+          padding-top: 5px;
+        }
+        .p > ul:last-child {
+          padding-bottom: 5px;
+        }
         .kop {
           min-height: 44px;
           padding-block: 4px;
         }
         .kop .naam {
-          font-size: 16px;
+          font-size: 15px;
           min-height: 36px;
         }
         .kop .ico svg {
@@ -1640,7 +1684,7 @@
           padding-block: 4px;
         }
         .klap span {
-          font-size: 14px;
+          font-size: 13px;
         }
         .w > .p {
           margin-top: 10px;
@@ -1650,7 +1694,7 @@
         }
         .rol .chip {
           min-height: 36px;
-          font-size: 15px;
+          font-size: 14px;
         }
       }
     </style>
