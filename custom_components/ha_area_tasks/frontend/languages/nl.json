@@ -254,5 +254,8 @@
   "Can use the app": "Kan de app gebruiken",
   "Can get tasks": "Kan klussen krijgen",
   "Notifications on {t}": "Meldingen op {t}",
-  "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Installeer voor meldingen de app van Home Assistant op een telefoon of tablet en sta meldingen toe."
+  "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Installeer voor meldingen de app van Home Assistant op een telefoon of tablet en sta meldingen toe.",
+  "Board": "Bord",
+  "Areas": "Ruimtes",
+  "View": "Weergave"
 }

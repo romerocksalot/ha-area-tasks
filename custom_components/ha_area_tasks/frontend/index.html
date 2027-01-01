@@ -1394,6 +1394,247 @@
           border-radius: 24px 24px 0 0;
         }
       }
+      /* Groot scherm: een bord met kolommen, of de ruimtes naast elkaar. */
+      .keuze {
+        display: flex;
+        padding: 3px;
+        border-radius: 23px;
+        background: #0003;
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .keuze button {
+        min-height: 40px;
+        border-radius: 20px;
+        background: none;
+        box-shadow: none;
+      }
+      .keuze button[aria-pressed="true"] {
+        background: linear-gradient(#fff, #e9edf2);
+        color: var(--deep);
+        font-weight: 650;
+      }
+      .ruim {
+        max-width: 1500px;
+      }
+      .ruim .fab {
+        right: 24px;
+      }
+      .vlakken {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 14px;
+        align-items: start;
+        margin-top: 8px;
+      }
+      .vlakken .p {
+        margin-top: 0;
+      }
+      .w.metbord {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 0;
+      }
+      .bord {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 8px 0 14px;
+      }
+      .kolom {
+        display: flex;
+        flex-direction: column;
+        margin-top: 0;
+        transition: box-shadow 0.15s;
+      }
+      .kolom > * {
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .kolom h2 {
+        padding: 14px 16px 10px;
+        font-size: 17px;
+        font-weight: 650;
+      }
+      .kolom h2 em {
+        font-style: normal;
+        font-weight: 400;
+        font-size: 15px;
+        color: var(--sub);
+      }
+      .kolom > ul {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px 10px 12px;
+      }
+      .kolom:last-child > ul {
+        padding-bottom: 76px;
+      }
+      .kolom.doel {
+        box-shadow: inset 0 0 0 2px var(--ink);
+      }
+      .kaartje {
+        border-radius: 18px;
+        background: #ffffff1c;
+        box-shadow: inset 0 0 0 1px #ffffff1f;
+        padding: 10px 12px;
+        position: relative;
+        cursor: grab;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+      }
+      li.kaartje + li.kaartje {
+        border: 0;
+        margin-top: 8px;
+      }
+      .kaartje .open {
+        display: block;
+        width: 100%;
+        min-height: 0;
+        padding: 0;
+        border-radius: 8px;
+        background: none;
+        box-shadow: none;
+        text-align: start;
+        font-weight: 400;
+        cursor: inherit;
+      }
+      .kaartje .open:active {
+        transform: none;
+      }
+      .kaartje b {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      .kaartje small {
+        display: block;
+        margin-top: 2px;
+        color: var(--sub);
+        font-size: 14px;
+      }
+      .kaartje:has(.st) small {
+        min-height: 32px;
+        padding-inline-end: 68px;
+        padding-top: 6px;
+      }
+      .kaartje .st {
+        position: absolute;
+        right: 10px;
+        bottom: 9px;
+        min-height: 34px;
+        padding: 4px 13px;
+        font-size: 14px;
+      }
+      .kaartje.weg {
+        opacity: 0.35;
+      }
+      .kaartje.sleep {
+        position: fixed;
+        z-index: 9;
+        margin: 0 !important;
+        pointer-events: none;
+        list-style: none;
+        background: var(--vlak);
+        box-shadow: 0 14px 34px #0009;
+        transform: rotate(2deg);
+      }
+      .slepend,
+      .slepend * {
+        cursor: grabbing !important;
+      }
+      .ha .keuze {
+        background: none;
+        border-radius: 12px;
+      }
+      .ha .keuze button {
+        color: var(--ht);
+        background: none;
+        border-radius: 10px;
+      }
+      .ha .keuze button[aria-pressed="true"] {
+        background: var(--zacht);
+        color: var(--hpt);
+      }
+      .ha .kolom.doel {
+        box-shadow: inset 0 0 0 2px var(--hp);
+      }
+      .ha .kaartje {
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--ht) 7%, transparent);
+        box-shadow: none;
+      }
+      .ha .kaartje.sleep {
+        background: var(--vlak);
+        box-shadow: 0 10px 26px #0007;
+      }
+      /* Telefoon: compacter, zodat er meer klussen in beeld passen. */
+      @media (max-width: 600px) {
+        .job {
+          min-height: 50px;
+          padding-block: 2px;
+        }
+        .job b {
+          font-size: 15px;
+        }
+        .job small {
+          font-size: 13px;
+        }
+        .job .open {
+          min-height: 46px;
+          padding-block: 3px;
+          line-height: 1.3;
+        }
+        .job .st {
+          position: relative;
+          min-height: 32px;
+          padding: 4px 13px;
+          font-size: 14px;
+        }
+        .job .st::after {
+          content: "";
+          position: absolute;
+          inset: -7px 0;
+        }
+        .kop {
+          min-height: 44px;
+          padding-block: 4px;
+        }
+        .kop .naam {
+          font-size: 16px;
+          min-height: 36px;
+        }
+        .kop .ico svg {
+          width: 21px;
+          height: 21px;
+        }
+        .meer.klap {
+          min-height: 40px;
+          padding-block: 4px;
+        }
+        .klap span {
+          font-size: 14px;
+        }
+        .w > .p {
+          margin-top: 10px;
+        }
+        .strook {
+          padding-block: 5px;
+        }
+        .rol .chip {
+          min-height: 36px;
+          font-size: 15px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1601,6 +1842,7 @@
           ["Graphite", "#59616e", "#434b58", "#4f4a5c"],
         ];
         let K = THEMA[0].slice(1),
+          weergave = "bord", // Op een groot scherm: "bord" of "ruimtes".
           haThema = false; // haThema: de stijl van Home Assistant in plaats van glas
         // Maak een kleur donkerder tot witte tekst er goed op leesbaar is (contrast 4,5 of meer), ook met het glas eroverheen.
         const licht = (c) =>
@@ -1699,7 +1941,7 @@
                 .callWS({
                   type: "frontend/set_user_data",
                   key: "ha_area_tasks",
-                  value: { colors: K, theme: haThema },
+                  value: { colors: K, theme: haThema, view: weergave },
                 })
                 .catch(() => toast(tx("Not saved. Check the connection."))),
             400,
@@ -1710,6 +1952,7 @@
             const v = (await P.hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" })).value;
             if (!v) return;
             haThema = v.theme === true;
+            weergave = v.view == "ruimtes" ? "ruimtes" : "bord";
             if (
               Array.isArray(v.colors) &&
               v.colors.length == 3 &&
@@ -2265,9 +2508,18 @@
         const regel = (j, delen) =>
           (j.geheim ? `<span class="oor">${tx("Only admins")}</span> ` : "") +
           delen.filter(Boolean).join(" · ");
+        // Dringend, terugkerend en de deadline.
+        const merk = (j) => [
+          open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "",
+          j.her && open(j)
+            ? `<span class="her" role="img" aria-label="${esc(vaak(j.her))}">${teken(KNOP.herhaal)}</span>${deadline(j)}`
+            : deadline(j),
+        ];
+        const startKnop = (j) =>
+          `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("Start {t}", { t: j.titel }))}">${tx("Start")}</button>`;
         const row = (j, where = true) => {
           const r = room(j.room);
-          return `<li class="job ${open(j) ? "" : "done"}"><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", open(j) && j.prio == 2 ? `<span class="hot">${tx("Urgent")}</span>` : "", j.her && open(j) ? `<span class="her" role="img" aria-label="${esc(vaak(j.her))}">${teken(KNOP.herhaal)}</span>${deadline(j)}` : deadline(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? `<button class="st" data-do="begin" data-id="${esc(j.id)}" aria-label="${esc(tx("Start {t}", { t: j.titel }))}">${tx("Start")}</button>` : ""}</li>`;
+          return `<li class="job ${open(j) ? "" : "done"}"><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [where && r ? esc(r.naam) : "", ...merk(j), stand(j), j.status == "bezig" ? "" : esc(wieNaam(j.wie))])}</small></button>${open(j) && j.status != "bezig" ? startKnop(j) : ""}</li>`;
         };
         const devRow = (d) => {
           const p = issue(d),
@@ -2403,6 +2655,18 @@
           af
             ? `<div><button data-do="afzicht">${F.afZicht ? tx("Hide completed tasks") : tx("Show completed tasks ({n})", { n: af })}</button></div>`
             : "";
+        // Groot genoeg voor een bord met kolommen naast elkaar; een liggende telefoon is daarvoor te laag.
+        const groot = matchMedia("(min-width: 700px) and (min-height: 500px)");
+        groot.addEventListener("change", () => draw());
+        const bord = () => groot.matches && weergave == "bord";
+        // Afgeronde en geplande klussen staan niet in een kolom; die toont het bord als lijst per ruimte.
+        const KOLOM = ["idee", "materiaal", "klaar", "bezig"];
+        const kaartje = (j) => {
+          const bezig = j.status == "bezig",
+            nodig = j.status == "materiaal" && j.mat.some((m) => !m.ok),
+            wie = esc(wieNaam(j.wie) || (bezig ? j.bezigDoor : ""));
+          return `<li class="kaartje" data-kaart="${esc(j.id)}"><button class="open" data-do="job" data-id="${esc(j.id)}"><b>${esc(j.titel)}</b><small>${regel(j, [esc(room(j.room)?.naam || ""), ...merk(j), nodig ? stand(j) : "", bezig ? "" : wie])}</small>${bezig ? `<small>${[wie, j.bezigSinds ? tijdstip(j.bezigSinds) : ""].filter(Boolean).join(" · ")}</small>` : ""}</button>${bezig ? "" : startKnop(j)}</li>`;
+        };
         // Ruimtes waarvan alle klussen zichtbaar zijn; anders de eerste drie.
         const uit = new Set();
         // Glas toont de verfpot, en pas een naam of ander icoon als een beheerder die heeft gekozen.
@@ -2454,10 +2718,10 @@
                 .filter(actueel)
                 .flatMap((j) => j.mat)
                 .filter((m) => !m.ok).length;
-            const rij = (j) => row(j, F.orde != "ruimte"),
+            const rij = (j) => row(j, F.orde != "ruimte" && !bord()),
               lijst = (id, a) => {
-                const alles = a.length <= 3 || uit.has(id);
-                return `<ul>${(alles ? a : a.slice(0, 3)).map(rij).join("")}</ul>${a.length > 3 ? `<button class="meer klap" data-do="klap" data-id="${esc(id)}" aria-expanded="${alles}"><span>${alles ? tx("Show less") : tx("Show {n} more", { n: a.length - 3 })}</span></button>` : ""}`;
+                const alles = a.length <= 4 || uit.has(id);
+                return `<ul>${(alles ? a : a.slice(0, 3)).map(rij).join("")}</ul>${a.length > 4 ? `<button class="meer klap" data-do="klap" data-id="${esc(id)}" aria-expanded="${alles}"><span>${alles ? tx("Show less") : tx("Show {n} more", { n: a.length - 3 })}</span></button>` : ""}`;
               },
               kaart = (q) => {
                 const a = sort(res.filter((j) => j.room == q.id));
@@ -2466,10 +2730,42 @@
                   : "";
               };
             const los = res.filter((j) => !room(j.room)),
-              gekozen = actief();
-            return `<div class="w"><div class="balk">${menuKnop()}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1><button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
+              gekozen = actief(),
+              orden = (a) =>
+                F.orde == "nieuw"
+                  ? [...a].sort((x, y) => (y.gemaakt || 0) - (x.gemaakt || 0))
+                  : F.orde == "deadline"
+                    ? sort(a).sort((x, y) => (x.due || "9").localeCompare(y.due || "9"))
+                    : sort(a),
+              opBord = bord() && ["open", "telaat"].includes(F.toon) && res.length > 0,
+              kolommen = () =>
+                `<div class="bord">${KOLOM.map((k) => [k, orden(res.filter((j) => j.status == k))])
+                  .filter(([k, a]) => k != "materiaal" || a.length)
+                  .map(
+                    ([k, a]) =>
+                      `<section class="p kolom" data-kolom="${k}" aria-label="${tx(STATUS[k])}"><h2>${tx(STATUS[k])} <em>${a.length || ""}</em></h2><ul>${a.map(kaartje).join("")}</ul></section>`,
+                  )
+                  .join("")}</div>`,
+              ruimtes = () =>
+                (groot.matches ? `<div class="vlakken">` : "") +
+                `${S.rooms.map(kaart).join("")}${los.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(los))}</div>` : ""}` +
+                (groot.matches ? "</div>" : ""),
+              perRuimte = F.orde == "ruimte" || bord();
+            return `<div class="w ${groot.matches ? "ruim" : ""} ${opBord ? "metbord" : ""}"><div class="balk">${menuKnop()}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1>${
+              groot.matches
+                ? `<div class="keuze" role="group" aria-label="${tx("View")}">${[
+                    ["bord", "Board"],
+                    ["ruimtes", "Areas"],
+                  ]
+                    .map(
+                      ([v, t]) =>
+                        `<button data-do="weergave" data-v="${v}" aria-pressed="${weergave == v}">${tx(t)}</button>`,
+                    )
+                    .join("")}</div>`
+                : ""
+            }<button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
  <div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.filter(
-   ([v]) => v != "gepland" || F.toon == v || S.jobs.some(gepland),
+   ([v]) => (v != "gepland" || F.toon == v || S.jobs.some(gepland)) && !(bord() && KOLOM.includes(v)),
  )
    .map(([v, t]) =>
      chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null),
@@ -2478,8 +2774,8 @@
      "",
    )}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
  ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
- ${F.orde == "ruimte" ? S.rooms.map(kaart).join("") + (los.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(los))}</div>` : "") : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${(F.orde == "nieuw" ? [...res].sort((a, b) => (b.gemaakt || 0) - (a.gemaakt || 0)) : F.orde == "deadline" ? sort(res).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")) : sort(res)).map(rij).join("")}</ul></div>` : ""}
- ${res.length || (F.orde == "ruimte" && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(actueel) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
+ ${opBord ? kolommen() : perRuimte ? ruimtes() : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${orden(res).map(rij).join("")}</ul></div>` : ""}
+ ${res.length || (perRuimte && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(actueel) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
           },
           filters() {
             const n = S.jobs.filter((j) => pas(j)).length,
@@ -2767,12 +3063,19 @@
             );
           },
         };
+        // Het kaartje dat je vasthoudt; met een 'kopie' zodra je echt sleept.
+        let sleep = null;
         const draw = () => {
           if (!P || !data) return;
+          // Tijdens het slepen blijft het bord staan; loslaten tekent opnieuw.
+          if (sleep?.kopie) return;
+          // De kolommen tonen elke status al, dus daar filtert het bord niet op.
+          if (bord() && KOLOM.includes(F.toon)) F.toon = "open";
           // Eerst een open invoerveld afronden; anders gebeurt dat halverwege het tekenen.
           if (document.activeElement?.dataset?.lim) document.activeElement.blur();
           const y = app.querySelector(".ov")?.scrollTop || 0,
-            rx = app.querySelector(".rol")?.scrollLeft || 0;
+            rx = app.querySelector(".rol")?.scrollLeft || 0,
+            ky = [...app.querySelectorAll(".kolom")].map((c) => [c.dataset.kolom, c.lastChild.scrollTop]);
           const h = decodeURIComponent(location.hash.slice(1)),
             act = document.activeElement,
             z = /^(i?zoek|naam-)/.test(act?.id || "") && act.selectionStart,
@@ -2790,6 +3093,10 @@
           const ov = app.querySelector(".ov");
           document.documentElement.style.overflow = ov ? "hidden" : "";
           if (ov) ov.scrollTop = y;
+          for (const [k, t] of ky) {
+            const c = app.querySelector(`[data-kolom="${k}"] > ul`);
+            if (c) c.scrollTop = t;
+          }
           const rol = app.querySelector(".rol");
           if (rol) {
             rol.scrollLeft = rx;
@@ -3223,6 +3530,11 @@
             saveK();
             draw();
           },
+          weergave(d) {
+            weergave = d.v;
+            saveK();
+            draw();
+          },
           thema(d) {
             K = THEMA.find((t) => t[0] == d.v).slice(1);
             saveK();
@@ -3468,6 +3780,77 @@
         app.addEventListener("click", (e) => {
           if (e.target.matches("[data-ov]")) sluit();
         });
+        // ---------- Slepen op het bord ----------
+
+        // Met een muis meteen, met een vinger na even vasthouden; anders kun je een kolom niet scrollen.
+        const pak = (s) => {
+          const r = s.li.getBoundingClientRect();
+          s.kopie = s.li.cloneNode(true);
+          s.kopie.classList.add("sleep");
+          s.kopie.setAttribute("aria-hidden", "true");
+          s.kopie.style.width = r.width + "px";
+          s.dx = s.x - r.left;
+          s.dy = s.y - r.top;
+          document.body.append(s.kopie);
+          s.li.classList.add("weg");
+          document.documentElement.classList.add("slepend");
+          schuif(s, s.x, s.y);
+        };
+        const schuif = (s, x, y) => {
+          s.kopie.style.left = x - s.dx + "px";
+          s.kopie.style.top = y - s.dy + "px";
+          s.doel = document.elementFromPoint(x, y)?.closest(".kolom");
+          app.querySelectorAll(".kolom").forEach((c) => c.classList.toggle("doel", c == s.doel));
+        };
+        const laatLos = (zet) => {
+          const s = sleep;
+          sleep = null;
+          if (!s) return;
+          clearTimeout(s.t);
+          if (!s.kopie) return;
+          s.kopie.remove();
+          document.documentElement.classList.remove("slepend");
+          // De klik die na het loslaten nog komt, opent anders de klus.
+          const stop = (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+          };
+          addEventListener("click", stop, { capture: true, once: true });
+          setTimeout(() => removeEventListener("click", stop, true), 50);
+          const j = S?.jobs.find((x) => x.id == s.id),
+            k = zet && s.doel?.dataset.kolom;
+          if (j && k && k != j.status) verplaats(j, k);
+          else draw();
+        };
+        const verplaats = async (j, k) => {
+          if (k == "bezig") return DO.begin({ id: j.id });
+          if (await save("jobs", finish(j, k))) toast(`${j.titel}: ${tx(STATUS[k])}`, () => save("jobs", j));
+        };
+        app.addEventListener("pointerdown", (e) => {
+          const li = e.target.closest(".kaartje");
+          if (!li || e.button || !e.isPrimary || e.target.closest(".st")) return;
+          laatLos();
+          const s = (sleep = { li, id: li.dataset.kaart, x: e.clientX, y: e.clientY, p: e.pointerId });
+          if (e.pointerType != "mouse") s.t = setTimeout(() => pak(s), 300);
+        });
+        addEventListener("pointermove", (e) => {
+          const s = sleep;
+          if (s?.p != e.pointerId) return;
+          if (s.kopie) return schuif(s, e.clientX, e.clientY);
+          if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 8) return;
+          if (e.pointerType != "mouse") return laatLos();
+          pak(s);
+          schuif(s, e.clientX, e.clientY);
+        });
+        addEventListener("pointerup", (e) => sleep?.p == e.pointerId && laatLos(true));
+        addEventListener("pointercancel", (e) => sleep?.p == e.pointerId && laatLos());
+        addEventListener("blur", () => laatLos());
+        addEventListener("keydown", (e) => e.key == "Escape" && laatLos());
+        // Zolang je een kaartje vasthoudt, scrolt de kolom niet mee en komt er geen menu.
+        addEventListener("touchmove", (e) => sleep?.kopie && e.cancelable && e.preventDefault(), {
+          passive: false,
+        });
+        app.addEventListener("contextmenu", (e) => sleep && e.preventDefault());
         const melding = (a, b) =>
           (app.innerHTML = `<div class="w">${menuKnop()}<div class="held">${POT}</div><div class="p"><div class="leeg">${tx(a)}<br>${tx(b)}</div></div></div>`);
 

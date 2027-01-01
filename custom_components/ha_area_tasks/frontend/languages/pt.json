@@ -254,5 +254,8 @@
   "Can use the app": "Pode usar a aplicação",
   "Can get tasks": "Pode receber tarefas",
   "Notifications on {t}": "Notificações em {t}",
-  "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Para receber notificações, instale a aplicação do Home Assistant num telemóvel ou tablet e permita as notificações."
+  "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Para receber notificações, instale a aplicação do Home Assistant num telemóvel ou tablet e permita as notificações.",
+  "Board": "Quadro",
+  "Areas": "Áreas",
+  "View": "Vista"
 }

@@ -254,5 +254,8 @@
   "Can use the app": "Kan bruge appen",
   "Can get tasks": "Kan få opgaver",
   "Notifications on {t}": "Notifikationer på {t}",
-  "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Installer Home Assistant-appen på en telefon eller tablet, og tillad notifikationer, for at få notifikationer."
+  "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Installer Home Assistant-appen på en telefon eller tablet, og tillad notifikationer, for at få notifikationer.",
+  "Board": "Tavle",
+  "Areas": "Områder",
+  "View": "Visning"
 }

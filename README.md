@@ -4,11 +4,12 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 
 [![Open HA Area Tasks in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=romerocksalot&repository=ha-area-tasks&category=integration)
 
-![Overview with all tasks per area and filters at the top](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/overview.jpg)
+![Board with the columns Idea, Ready to do and In progress](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/overview.jpg)
 
 ## Features
 
 - **Uses what you already have.** Areas, icons, people and devices come straight from Home Assistant.
+- **A board on your tablet and computer.** Drag a task to the next column, or switch to all areas side by side. See [Board and areas](#board-and-areas).
 - **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
 - **Deadlines.** The number of overdue tasks shows in the sidebar.
 - **Repeating tasks.** Let a task come back every few weeks, months or years. See [Repeating tasks](#repeating-tasks).
@@ -25,11 +26,19 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 
 HA Area Tasks reads your devices but never switches anything.
 
+### Board and areas
+
+On a tablet or computer, the board shows the tasks by status. Drag a task to another column to change its status; on a touchscreen, hold it for a moment first. Dragging a task to **In progress** is the same as selecting **Start**. The column **Needs materials** shows up when a task needs something.
+
+Select **Areas** at the top to see the tasks per area instead. The app remembers what each user chose.
+
+![Tasks per area, side by side](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/areas.jpg)
+
 ### Everything about one area
 
 ![Area with its tasks, paint colour and dimensions](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/area.jpg)
 
-The details stay out of the way until you tap the **i** next to the name of the area.
+Select the name of an area in the list to open it. The details stay out of the way until you tap the **i** next to the name.
 
 ### On your phone
 
