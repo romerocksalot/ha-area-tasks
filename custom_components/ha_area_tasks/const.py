@@ -66,7 +66,7 @@ TITLES = {
 OUTDOOR = (
     *("garden", "yard", "balcony", "terrace", "patio", "driveway", "greenhouse"),
     *("garage", "shed"),
-    *("tuin", "balkon", "terras", "oprit", "schuur"),
+    *("tuin", "balkon", "terras", "oprit", "schuur", "broeikas"),
     *("garten", "einfahrt", "schuppen", "gewächshaus"),
     *("jardin", "balcon", "allée", "abri de"),
     *("jardín", "balcón", "terraza", "cobertizo", "invernadero", "garaje"),

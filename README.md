@@ -30,9 +30,17 @@ HA Area Tasks reads your devices but never switches anything.
 
 On a tablet or computer, the board shows the tasks by status. Drag a task to another column to change its status; on a touchscreen, hold it for a moment first. Dragging a task to **In progress** is the same as selecting **Start**. The column **Needs materials** shows up when a task needs something.
 
-Select **Areas** at the top to see the tasks per area instead. The app remembers what each user chose.
+Select **Areas** at the top to see the tasks per area instead. Or select **House**. The app remembers what each user chose, on a phone separately.
 
 ![Tasks per area, side by side](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/areas.jpg)
+
+### Your house
+
+![Your house with the light on in every area that has tasks](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/house.jpg)
+
+**House** draws your home from your areas. The light is on where there is something to do: yellow for open tasks, green for a task in progress and red for an overdue task. Select an area to see its tasks. Below the house you find the task that comes first for you. It is day or night outside, just like at your home.
+
+The floors come from Home Assistant, under **Settings > Areas, labels & zones**. Give each floor a level, so the app knows the order. Without floors the app makes a guess from the names, such as the attic under the roof and the basement below the ground. Gardens and other outdoor areas are next to the house.
 
 ### Everything about one area
 

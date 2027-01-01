@@ -257,5 +257,9 @@
   "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Installeer voor meldingen de app van Home Assistant op een telefoon of tablet en sta meldingen toe.",
   "Board": "Bord",
   "Areas": "Ruimtes",
-  "View": "Weergave"
+  "View": "Weergave",
+  "House": "Huis",
+  "Next up": "Nu aan de beurt",
+  "All done": "Alles af",
+  "{n} overdue": "{n} te laat"
 }

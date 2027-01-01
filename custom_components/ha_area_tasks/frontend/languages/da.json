@@ -257,5 +257,9 @@
   "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Installer Home Assistant-appen på en telefon eller tablet, og tillad notifikationer, for at få notifikationer.",
   "Board": "Tavle",
   "Areas": "Områder",
-  "View": "Visning"
+  "View": "Visning",
+  "House": "Hus",
+  "Next up": "Næste",
+  "All done": "Alt færdigt",
+  "{n} overdue": "{n} overskredet"
 }

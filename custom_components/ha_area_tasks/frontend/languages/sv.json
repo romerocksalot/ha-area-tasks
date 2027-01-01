@@ -257,5 +257,9 @@
   "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "För aviseringar, installera Home Assistant-appen på en telefon eller surfplatta och tillåt aviseringar.",
   "Board": "Tavla",
   "Areas": "Områden",
-  "View": "Vy"
+  "View": "Vy",
+  "House": "Hus",
+  "Next up": "Härnäst",
+  "All done": "Allt klart",
+  "{n} overdue": "{n} försenade"
 }

@@ -257,5 +257,9 @@
   "For notifications, install the Home Assistant app on a phone or tablet and allow notifications.": "Per le notifiche, installa l’app di Home Assistant su un telefono o un tablet e consenti le notifiche.",
   "Board": "Bacheca",
   "Areas": "Aree",
-  "View": "Vista"
+  "View": "Vista",
+  "House": "Casa",
+  "Next up": "Prossima",
+  "All done": "Tutto fatto",
+  "{n} overdue": "{n} in ritardo"
 }

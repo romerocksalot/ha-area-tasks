@@ -148,6 +148,11 @@
         width: 52px;
         filter: drop-shadow(0 5px 5px #0005);
       }
+      /* De kwast steekt boven het emmertje uit: zo staat het emmertje zelf op één lijn met de knoppen. */
+      .balk .pot.verf svg {
+        margin-inline-start: -8px;
+        translate: 0 -6px;
+      }
       .tand {
         width: 46px;
         min-height: 46px;
@@ -1182,6 +1187,10 @@
       .ha .pot.verf + .hico {
         display: none;
       }
+      .ha .balk .pot.verf svg {
+        margin-inline-start: -5px;
+        translate: 0 -4px;
+      }
       .ha .balk .pot.verf {
         margin-inline-end: 0;
       }
@@ -1592,6 +1601,328 @@
         background: var(--vlak);
         box-shadow: 0 10px 26px #0007;
       }
+      /* Het huis als doorsnede: licht in elke ruimte met klussen. Eigen kleuren, in elke stijl. */
+      .w.metwoning {
+        --zon: #ffd489;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 0;
+      }
+      .metwoning::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(#0b1638, #27406f 55%, #5b5a86 80%, #b5806f);
+      }
+      .metwoning.dag::before {
+        background: linear-gradient(#245a94, #4d8abb 45%, #8fbcd8 80%, #d9e4e2);
+      }
+      .woning {
+        --muur: linear-gradient(#33406a, #1d2547);
+        --dak: #6f4047;
+        --uit: radial-gradient(circle at 50% 10%, #2b3560, #1a2143);
+        --uitink: #c5cdee;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        margin-inline: calc(50% - 50vw);
+        color: #fff;
+      }
+      .dag .woning {
+        --muur: linear-gradient(#dccdb8, #b9a78f);
+        --dak: #a35d4c;
+        --uit: linear-gradient(160deg, #5c7d93, #41607a);
+        --uitink: #fff;
+      }
+      .lucht {
+        flex: 1;
+        min-height: 18px;
+        position: relative;
+      }
+      .lucht svg {
+        position: absolute;
+        top: 0;
+        right: 6%;
+        width: 84px;
+        height: 84px;
+      }
+      .erf {
+        display: grid;
+        grid-template-columns: minmax(172px, 1fr) minmax(0, 720px) minmax(172px, 1fr);
+        align-items: end;
+      }
+      .erf > svg {
+        width: min(100%, 210px);
+        justify-self: center;
+        display: block;
+      }
+      .gevel {
+        position: relative;
+      }
+      .dak {
+        display: flex;
+        align-items: end;
+        justify-content: center;
+        gap: 8px;
+        height: 108px;
+        padding-bottom: 8px;
+        margin-inline: -24px;
+        background: var(--dak);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+      .dak:has(.kamer) {
+        height: 180px;
+      }
+      .woning .dak .kamer {
+        flex: 0 1 24%;
+      }
+      .muren {
+        display: grid;
+        gap: 8px;
+        padding: 9px;
+        background: var(--muur);
+        box-shadow: 0 0 0 1px #ffffff2e;
+      }
+      .laag {
+        display: flex;
+        gap: 8px;
+      }
+      .woning .kamer {
+        position: relative;
+        flex: 1 1 0;
+        min-height: 76px;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        justify-content: start;
+        padding: 7px 10px;
+        border-radius: 12px;
+        text-align: start;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.2;
+        text-transform: none;
+        color: var(--uitink);
+        background: var(--uit);
+        box-shadow: inset 0 0 0 1px #ffffff2e;
+      }
+      .woning .kamer.aan {
+        color: #24161c;
+        background: radial-gradient(circle at 50% 10%, #ffe2a6, #e9a252);
+        box-shadow:
+          inset 0 0 0 1px #fff9,
+          0 0 22px #ffd48966;
+      }
+      .woning .kamer.bezig {
+        background: radial-gradient(circle at 50% 10%, #c9f5dc, #4fb48d);
+        box-shadow:
+          inset 0 0 0 1px #fff9,
+          0 0 22px #8fe8b866;
+      }
+      .woning .kamer.laat {
+        background: radial-gradient(circle at 50% 10%, #ffc6b5, #e2786a);
+        box-shadow:
+          inset 0 0 0 1px #fff9,
+          0 0 22px #ff9c8666;
+      }
+      .woning .kamer span:not(.ico) {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .woning .kamer small {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .woning .kamer .ico {
+        position: absolute;
+        inset: auto 0 7px;
+        display: grid;
+        place-items: center;
+        opacity: 0.45;
+      }
+      .woning .kamer .ico svg {
+        width: 28px;
+        height: 28px;
+        fill: currentColor;
+      }
+      .woning .kamer.aan .ico {
+        opacity: 0.8;
+      }
+      .woning .kamer em,
+      .woning .plek em {
+        min-width: 22px;
+        height: 22px;
+        padding-inline: 6px;
+        border-radius: 11px;
+        font-size: 12.5px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 22px;
+        text-align: center;
+        color: #fff;
+        background: #24161c;
+      }
+      .woning .kamer em {
+        position: absolute;
+        right: 7px;
+        bottom: 7px;
+      }
+      .grond {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(172px, 1fr) minmax(0, 720px) minmax(172px, 1fr);
+        align-items: start;
+        gap: 0 14px;
+        min-height: 190px;
+        padding: 12px 14px calc(84px + var(--onder, 0px));
+        background: linear-gradient(#4c8a62, #2f6148 12px, #3a2b33 12px, #17121d);
+      }
+      .souterrain {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+      .souterrain > .beurt:only-child {
+        margin-top: 14px;
+      }
+      .kelder {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        padding: 9px;
+        background: #241d33;
+        box-shadow: 0 0 0 1px #ffffff26;
+      }
+      .kelder.klein {
+        max-width: 250px;
+      }
+      .tuin {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 14px;
+      }
+      .tuin:first-child {
+        justify-content: end;
+      }
+      .woning .plek {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 5px 13px;
+        border-radius: 16px;
+        text-align: start;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.25;
+        text-transform: none;
+        color: #fff;
+        background: #10182ecc;
+        box-shadow: inset 0 0 0 1px #ffffff40;
+      }
+      .woning .plek .ico svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+      }
+      .woning .plek small {
+        display: block;
+        white-space: nowrap;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .woning .plek.aan {
+        box-shadow: inset 0 0 0 1.5px var(--zon);
+      }
+      .woning .plek.bezig {
+        --zon: #8fe8b8;
+      }
+      .woning .plek.laat {
+        --zon: #ff9c86;
+      }
+      .woning .plek.aan small {
+        color: var(--zon);
+      }
+      .woning .plek em {
+        color: #24161c;
+        background: var(--zon);
+      }
+      .woning .beurt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1 1 300px;
+        max-width: 440px;
+        padding: 8px 12px 8px 20px;
+        border-radius: 24px;
+        background: #10182ecc;
+        box-shadow: inset 0 0 0 1px #ffffff40;
+      }
+      .woning .beurt .open {
+        flex: 1;
+        min-height: 46px;
+        padding: 0;
+        text-align: start;
+        text-transform: none;
+        border-radius: 8px;
+        color: #fff;
+        background: none;
+        box-shadow: none;
+      }
+      .woning .beurt b,
+      .woning .beurt small {
+        display: block;
+      }
+      .woning .beurt b {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .woning .beurt small {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: #ffffffc9;
+      }
+      .woning .beurt small:first-child {
+        font-size: 11px;
+        font-weight: 700;
+        color: #ffd489;
+      }
+      .woning .beurt .hot {
+        color: #ffb9a8;
+      }
+      .woning .beurt .st {
+        flex: none;
+        min-height: 36px;
+        padding: 4px 16px;
+        border-radius: 18px;
+        color: #0d2b2e;
+        background: #fff;
+        box-shadow: none;
+      }
+      .keuze.smal button {
+        width: 40px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+      }
+      .keuze.smal svg {
+        width: 22px;
+        height: 22px;
+        fill: currentColor;
+      }
+      @media (max-width: 900px) {
+        .woning .kamer {
+          padding-inline: 8px;
+          font-size: 12px;
+        }
+      }
       /* Telefoon: compacter, zodat er meer klussen in beeld passen. Letters zo groot als op de
          kaarten van Home Assistant; invoervelden blijven 16px, anders zoomt een iPhone in. */
       @media (max-width: 600px) {
@@ -1660,6 +1991,68 @@
           content: "";
           position: absolute;
           inset: -7px 0;
+        }
+        .erf,
+        .grond {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .erf {
+          padding-inline: 14px;
+        }
+        .erf > svg {
+          display: none;
+        }
+        .lucht svg {
+          width: 54px;
+          height: 54px;
+        }
+        .dak {
+          height: 76px;
+          margin-inline: -10px;
+        }
+        .dak:has(.kamer) {
+          height: 182px;
+        }
+        .woning .dak .kamer {
+          flex-basis: 25%;
+        }
+        .muren,
+        .kelder {
+          padding: 7px;
+        }
+        .muren,
+        .laag,
+        .kelder {
+          gap: 7px;
+        }
+        .woning .kamer {
+          min-height: 72px;
+          padding: 6px 8px;
+          font-size: 12px;
+        }
+        .woning .kamer .ico {
+          bottom: 6px;
+        }
+        .woning .kamer .ico svg {
+          width: 24px;
+          height: 24px;
+        }
+        .woning .kamer em {
+          right: 5px;
+          bottom: 5px;
+        }
+        .grond {
+          padding-bottom: calc(92px + var(--onder, 0px));
+        }
+        .tuin:first-child {
+          order: 1;
+          justify-content: start;
+        }
+        .tuin:last-child {
+          order: 2;
+        }
+        .tuin {
+          padding-top: 8px;
         }
         .p > ul:first-child {
           padding-top: 5px;
@@ -1804,6 +2197,9 @@
             "M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z",
           herhaal: "M17,17H7V14L3,18L7,22V19H19V13H17M7,7H17V10L21,6L17,2V5H5V11H7V7Z",
           filter: "M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z",
+          huis: "M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z",
+          lijst:
+            "M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z",
           info: "M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z",
         };
         const teken = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(p)}"/></svg>`;
@@ -1905,7 +2301,8 @@
           ["Graphite", "#59616e", "#434b58", "#4f4a5c"],
         ];
         let K = THEMA[0].slice(1),
-          weergave = "bord", // Op een groot scherm: "bord" of "ruimtes".
+          weergave = "bord", // Op een groot scherm: "bord", "ruimtes" of "woning".
+          telefoon = "ruimtes", // Op een telefoon: "ruimtes" of "woning".
           haThema = false; // haThema: de stijl van Home Assistant in plaats van glas
         // Maak een kleur donkerder tot witte tekst er goed op leesbaar is (contrast 4,5 of meer), ook met het glas eroverheen.
         const licht = (c) =>
@@ -2022,12 +2419,17 @@
         };
         const saveV = () =>
           P.hass
-            .callWS({ type: "frontend/set_user_data", key: "ha_area_tasks", value: { view: weergave } })
+            .callWS({
+              type: "frontend/set_user_data",
+              key: "ha_area_tasks",
+              value: { view: weergave, phone_view: telefoon },
+            })
             .catch(() => toast(tx("Not saved. Check the connection.")));
         const haalV = async () => {
           try {
             const v = (await P.hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" })).value;
-            weergave = v?.view == "ruimtes" ? "ruimtes" : "bord";
+            weergave = ["ruimtes", "woning"].includes(v?.view) ? v.view : "bord";
+            telefoon = v?.phone_view == "woning" ? "woning" : "ruimtes";
           } catch {}
         };
         kleur();
@@ -2381,7 +2783,7 @@
           const act = document.activeElement?.dataset;
           if (act && (act.lim || act.k)) return; // Niet tekenen terwijl iemand iets invult.
           const n = {
-            dag: vandaag(),
+            datum: vandaag(),
             jobs: data.tasks.map(vanServer),
             mute: data.muted,
             limits: data.limits,
@@ -2408,8 +2810,14 @@
               const q = guess({ naam: a.name }, i),
                 d = data.areas[a.area_id] || {};
               for (const [k, v] of Object.entries(DETAIL)) if (d[v] || k != "kleur") q[k] = d[v] || "";
-              return { ...q, id: a.area_id, icon: a.icon || "" };
+              return { ...q, id: a.area_id, icon: a.icon || "", vloer: a.floor_id || "" };
             }),
+            vloeren: Object.values(h.floors || {}).map((f) => ({
+              id: f.floor_id,
+              naam: f.name,
+              hoog: f.level,
+            })),
+            dag: h.states["sun.sun"]?.state == "above_horizon",
           };
           const t = JSON.stringify(n) + taal;
           if (t == last) return;
@@ -2730,6 +3138,92 @@
         const groot = matchMedia("(min-width: 700px) and (min-height: 500px)");
         groot.addEventListener("change", () => draw());
         const bord = () => groot.matches && weergave == "bord";
+        const inHuis = () => (groot.matches ? weergave : telefoon) == "woning" && S.rooms.length > 0;
+        // De verdiepingen van boven naar beneden, met hun ruimtes. Zonder verdieping (of niveau) zegt de
+        // soort ruimte waar die hoort; wat dan nog onbekend is, komt op de begane grond.
+        const lagen = () => {
+          const hoogte = new Map(S.vloeren.filter((v) => v.hoog != null).map((v) => [v.id, v.hoog])),
+            l = new Map();
+          for (const q of S.rooms.filter((q) => !q.buiten)) {
+            const gok = { dak: 2, bed: 1, bad: 1, trapop: 1, kelder: -1 }[q.soort] ?? 0,
+              kan = [...hoogte.values()],
+              h = hoogte.get(q.vloer) ?? (!kan.length || kan.includes(gok) ? gok : 0);
+            l.set(h, [...(l.get(h) || []), q]);
+          }
+          return [...l].sort((a, b) => b[0] - a[0]);
+        };
+        // Wat deze persoon het eerst kan doen: te laat, dringend en dan de vroegste deadline.
+        const beurt = () =>
+          sort(
+            S.jobs.filter(
+              (j) =>
+                actueel(j) &&
+                j.status != "bezig" &&
+                (j.status == "klaar" || j.due) &&
+                !(j.status == "materiaal" && j.mat.some((m) => !m.ok)) &&
+                (!j.wie.length || j.wie.includes(ik()) || j.wie.includes("together")),
+            ),
+          )[0];
+        const ZON = `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="40" fill="#ffe9a8" opacity=".25"/><circle cx="42" cy="42" r="26" fill="#ffe08a"/></svg>`,
+          MAAN = `<svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="#fdf3d6" opacity=".12"/><circle cx="42" cy="42" r="24" fill="#fdf3d6"/><circle cx="35" cy="36" r="5" fill="#e9dcb8"/><circle cx="50" cy="48" r="4" fill="#e9dcb8"/></svg>`,
+          boom = (x, z, c) =>
+            `<g transform="translate(${x} 130) scale(${z})" fill="${c}"><path d="M-5-40H5V0H-5Z" fill="#5a3b36"/><circle cy="-66" r="32"/><circle cx="-22" cy="-46" r="22"/><circle cx="22" cy="-46" r="22"/></g>`,
+          BOMEN = [
+            [60, 1.15, "#3d7a5b", 148, 0.75, "#4c8a62"],
+            [55, 0.7, "#4c8a62", 140, 1, "#3d7a5b"],
+          ].map(
+            ([a, b, c, d, e, f]) =>
+              `<svg viewBox="0 0 200 130" aria-hidden="true">${boom(a, b, c)}${boom(d, e, f)}</svg>`,
+          );
+        const woning = () => {
+          const tel = (q) => {
+            const a = S.jobs.filter((j) => actueel(j) && (q.id ? j.room == q.id : !room(j.room))),
+              l = a.filter(laat).length;
+            return {
+              n: a.length,
+              kl: l ? "aan laat" : a.some((j) => j.status == "bezig") ? "aan bezig" : a.length ? "aan" : "",
+              t: l
+                ? tx("{n} overdue", { n: l })
+                : a.some((j) => j.status == "bezig")
+                  ? tx("In progress")
+                  : "",
+            };
+          };
+          const knop = (q, soort) => {
+            const { n, kl, t } = tel(q),
+              naam = `<span>${esc(q.naam)}</span>${t ? `<small>${t}</small>` : ""}`;
+            return `<button class="${soort} ${kl}" data-go="kamer-${esc(q.id)}" aria-label="${esc([q.naam, n ? aantal(n) : tx("All done"), t].filter(Boolean).join(", "))}">${soort == "kamer" ? naam + ico(q) : ico(q) + `<span>${naam}</span>`}${n ? `<em>${n}</em>` : ""}</button>`;
+          };
+          const alle = lagen(),
+            boven = alle.filter(([h]) => h >= 0),
+            onder = alle.filter(([h]) => h < 0),
+            // Een of twee ruimtes op de bovenste verdieping passen onder het dak.
+            top = boven.length > 1 && boven[0][1].length < 3 ? boven.shift()[1] : [],
+            // Zo gelijk mogelijk over rijen verdeeld: acht ruimtes worden twee rijen van vier.
+            laag = ([, a]) => {
+              const rijen = Math.ceil(a.length / (groot.matches ? 6 : 3)),
+                grens = (i) => Math.ceil((i * a.length) / rijen);
+              return Array.from(
+                { length: rijen },
+                (_, i) =>
+                  `<div class="laag">${a
+                    .slice(grens(i), grens(i + 1))
+                    .map((q) => knop(q, "kamer"))
+                    .join("")}</div>`,
+              ).join("");
+            },
+            tuin = S.rooms.filter((q) => q.buiten).map((q) => knop(q, "plek")),
+            zonder = tel({}).n,
+            b = beurt();
+          if (zonder)
+            tuin.unshift(
+              `<button class="plek aan" data-do="losse"><span>${tx("No area")}</span><em>${zonder}</em></button>`,
+            );
+          const half = Math.ceil(tuin.length / 2);
+          return `<div class="woning"><div class="lucht" aria-hidden="true">${S.dag ? ZON : MAAN}</div>
+ <div class="erf">${BOMEN[0]}<div class="gevel"><div class="dak">${top.map((q) => knop(q, "kamer")).join("")}</div>${boven.length ? `<div class="muren">${boven.map(laag).join("")}</div>` : ""}</div>${BOMEN[1]}</div>
+ <div class="grond"><div class="tuin">${tuin.slice(0, half).join("")}</div><div class="souterrain">${onder.length ? `<div class="kelder ${onder.every(([, a]) => a.length == 1) ? "klein" : ""}">${onder.map(laag).join("")}</div>` : ""}${b ? `<div class="beurt"><button class="open" data-do="job" data-id="${esc(b.id)}"><small>${tx("Next up")}</small><b>${esc(b.titel)}</b><small>${regel(b, [esc(room(b.room)?.naam || ""), ...merk(b)])}</small></button>${startKnop(b)}</div>` : ""}</div><div class="tuin">${tuin.slice(half).join("")}</div></div></div>`;
+        };
         // Afgeronde en geplande klussen staan niet in een kolom; die toont het bord als lijst per ruimte.
         const KOLOM = ["idee", "materiaal", "klaar", "bezig"];
         const kaartje = (j) => {
@@ -2822,31 +3316,43 @@
                 `${S.rooms.map(kaart).join("")}${los.length ? `<div class="p"><div class="kop"><b>${tx("No area")}</b></div>${lijst("", sort(los))}</div>` : ""}` +
                 (groot.matches ? "</div>" : ""),
               perRuimte = F.orde == "ruimte" || bord();
-            return `<div class="w ${groot.matches ? "ruim" : ""} ${opBord ? "metbord" : ""}"><div class="balk">${menuKnop()}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1>${
-              groot.matches
-                ? `<div class="keuze" role="group" aria-label="${tx("View")}">${[
-                    ["bord", "Board"],
-                    ["ruimtes", "Areas"],
-                  ]
+            const lijstweergave =
+              () => `<div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.filter(
+                ([v]) =>
+                  (v != "gepland" || F.toon == v || S.jobs.some(gepland)) && !(bord() && KOLOM.includes(v)),
+              )
+                .map(([v, t]) =>
+                  chip(
+                    "toon",
+                    v,
+                    tx(t),
+                    F.toon == v,
+                    S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null,
+                  ),
+                )
+                .join(
+                  "",
+                )}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
+ ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
+ ${opBord ? kolommen() : perRuimte ? ruimtes() : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${orden(res).map(rij).join("")}</ul></div>` : ""}
+ ${res.length || (perRuimte && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(actueel) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}`;
+            const keuzes = [
+              ["bord", "Board"],
+              ["ruimtes", "Areas", "lijst"],
+              ["woning", "House", "huis"],
+            ];
+            return `<div class="w ${groot.matches ? "ruim" : ""} ${inHuis() ? `metwoning ${S.dag ? "dag" : ""}` : opBord ? "metbord" : ""}"><div class="balk">${menuKnop()}${kopHtml(kop())}<h1 class="vh">HA Area Tasks</h1>${
+              S.rooms.length || groot.matches
+                ? `<div class="keuze ${groot.matches ? "" : "smal"}" role="group" aria-label="${tx("View")}">${keuzes
+                    .filter(([v]) => groot.matches || v != "bord")
                     .map(
-                      ([v, t]) =>
-                        `<button data-do="weergave" data-v="${v}" aria-pressed="${weergave == v}">${tx(t)}</button>`,
+                      ([v, t, i]) =>
+                        `<button data-do="weergave" data-v="${v}" aria-pressed="${(groot.matches ? weergave : telefoon) == v}" ${groot.matches ? "" : `aria-label="${tx(t)}"`}>${groot.matches ? tx(t) : teken(KNOP[i])}</button>`,
                     )
                     .join("")}</div>`
                 : ""
             }<button class="tand" data-go="bouwmarkt" aria-label="${tx("Shopping list")}, ${koop ? tx("{n} to buy", { n: koop }) : tx("nothing to buy")}">${teken(KNOP.kar)}${koop ? `<small>${koop}</small>` : ""}</button>${beheer() ? `<button class="tand" data-go="opties" aria-label="${tx("Settings")}${vragen ? ", " + tx("{n} need attention", { n: vragen }) : ""}">${teken(KNOP.tandwiel)}${vragen ? `<small>${vragen}</small>` : ""}</button>` : ""}</div>
- <div class="strook"><div class="rol" role="group" aria-label="${tx("Show")}">${TOON.filter(
-   ([v]) => (v != "gepland" || F.toon == v || S.jobs.some(gepland)) && !(bord() && KOLOM.includes(v)),
- )
-   .map(([v, t]) =>
-     chip("toon", v, tx(t), F.toon == v, S.jobs.filter((j) => pas(j, "toon") && isT(j, v)).length || null),
-   )
-   .join(
-     "",
-   )}</div><button class="tand" data-go="filters" aria-label="${tx("Filters")}${gekozen.length ? ", " + tx("{n} active", { n: gekozen.length }) : ""}">${teken(KNOP.filter)}${gekozen.length ? `<small>${gekozen.length}</small>` : ""}</button></div>
- ${gekozen.length ? `<div class="actief">${gekozen.map(([k, v, t]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-label="${esc(tx("Clear filter {t}", { t }))}">${esc(t)}</button>`).join("")}</div>` : ""}<p class="vh" role="status">${aantal(res.length)}</p>
- ${opBord ? kolommen() : perRuimte ? ruimtes() : res.length ? `<div class="p"><div class="kop"><b>${aantal(res.length)}</b></div><ul>${orden(res).map(rij).join("")}</ul></div>` : ""}
- ${res.length || (perRuimte && F.kamers.length) ? "" : `<div class="p"><div class="leeg">${!S.rooms.length && !S.jobs.length ? `${tx("Create areas in Home Assistant first.")}<br><button data-do="ruimtes">${tx("Go to areas")}</button>` : !S.jobs.length ? tx("No tasks yet.") : S.jobs.some(actueel) || gefilterd() ? tx("No tasks match these filters.") + (gefilterd() ? `<br><button data-do="wis" data-v="alles">${tx("Clear filters")}</button>` : "") : tx("Everything is done.")}</div></div>`}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
+ ${inHuis() ? woning() : lijstweergave()}<button class="main fab" data-do="new">${tx("Create task")}</button></div>`;
           },
           filters() {
             const n = S.jobs.filter((j) => pas(j)).length,
@@ -3601,8 +4107,14 @@
             saveK();
             draw();
           },
+          // Klussen zonder ruimte staan onderaan bij de ruimtes.
+          losse() {
+            DO.weergave({ v: "ruimtes" });
+            scrollTo(0, document.body.scrollHeight);
+          },
           weergave(d) {
-            weergave = d.v;
+            if (groot.matches) weergave = d.v;
+            else telefoon = d.v;
             saveV();
             draw();
           },
