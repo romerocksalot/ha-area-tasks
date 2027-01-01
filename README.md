@@ -41,9 +41,11 @@ Requires Home Assistant 2026.12 or newer.
 
 ### Marketplace
 
-1. Select the button at the top of this page. Or go to **Settings > Marketplace**, select **Add from link** and add `https://github.com/romerocksalot/ha-area-tasks`.
+1. Go to **Settings > Marketplace**, search for **HA Area Tasks** and open it. Or select the button at the top of this page.
 2. Install **HA Area Tasks** and restart Home Assistant.
 3. Go to **Settings > Devices & services > Add integration** and choose **HA Area Tasks**.
+
+Can't find it in the Marketplace? Select **Add from link** there and add `https://github.com/romerocksalot/ha-area-tasks`.
 
 ### Manual
 
