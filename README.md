@@ -69,7 +69,7 @@ Only admins of Home Assistant see the gear icon that opens the settings. The num
 | Setting | What you choose |
 | --- | --- |
 | **Appearance** | The glass style with your own background, or the Home Assistant style. This one is only for yourself. |
-| **Name and Icon** | How the app is called in the sidebar, in each language. |
+| **Name and Icon** | The name of the app in each language, and its icon. The default is the paint bucket; you can choose any other Home Assistant icon. Both show in the sidebar and at the top of the app. |
 | **Device Alerts** | When a device needs attention: battery, unavailable, CO2, temperature and humidity. |
 | **People** | Per person: who can use the app, who can get tasks, and which devices get [notifications](#notifications). |
 | **Calendar** | Deadlines in the [calendar](#calendar) of Home Assistant. Off by default. |
