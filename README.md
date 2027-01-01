@@ -10,6 +10,7 @@ Household tasks per Home Assistant area, for everyone in the house. One overview
 
 - **Uses what you already have.** Areas, icons, people and devices come straight from Home Assistant.
 - **A board on your tablet and computer.** Drag a task to the next column, or switch to all areas side by side. See [Board and areas](#board-and-areas).
+- **Your house at a glance.** The light is on in every area with something to do, on your tablet and on your phone. See [Your house](#your-house).
 - **Made to share.** Every task shows who created it and when, and who is working on it right now. Changes appear immediately on every open screen.
 - **Deadlines.** The number of overdue tasks shows in the sidebar.
 - **Repeating tasks.** Let a task come back every few weeks, months or years. See [Repeating tasks](#repeating-tasks).
@@ -30,7 +31,7 @@ HA Area Tasks reads your devices but never switches anything.
 
 On a tablet or computer, the board shows the tasks by status. Drag a task to another column to change its status; on a touchscreen, hold it for a moment first. Dragging a task to **In progress** is the same as selecting **Start**. The column **Needs materials** shows up when a task needs something.
 
-Select **Areas** at the top to see the tasks per area instead. Or select **House**. The app remembers what each user chose, on a phone separately.
+Select **Areas** at the top to see the tasks per area instead. Or select **House** to see [your house](#your-house). The app remembers what each user chose.
 
 ![Tasks per area, side by side](https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/areas.jpg)
 
@@ -50,7 +51,9 @@ Select the name of an area in the list to open it. Tap the **i** next to the nam
 
 ### On your phone
 
-<img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="Overview and task form on a phone" width="600">
+The two buttons at the top switch between the list of areas and your house. The app remembers this choice separately from the one on your tablet or computer.
+
+<img src="https://raw.githubusercontent.com/romerocksalot/ha-area-tasks/main/docs/phone.jpg" alt="List of areas, house and task form on a phone" width="800">
 
 ## Installation
 
