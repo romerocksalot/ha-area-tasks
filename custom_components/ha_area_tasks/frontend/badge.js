@@ -3,6 +3,26 @@
 // hides the panel for users without access. Home Assistant has no official way to do this
 // for a custom panel. If its sidebar changes, only this disappears; the server itself
 // refuses users without access.
+import(new URL("pot.js" + new URL(import.meta.url).search, import.meta.url));
+// The paint bucket of the app in the sidebar. An icon that an admin chose stays as it is.
+const bucket = (hass, item) => {
+  const icon = item.querySelector("ha-icon");
+  if (!icon || !globalThis.haAreaTasksPot) return;
+  const own = hass.panels["area-tasks"]?.icon !== "mdi:bucket";
+  let pot = item.querySelector(".pot");
+  icon.style.display = own ? "" : "none";
+  if (own) return pot?.remove();
+  if (!pot) {
+    pot = document.createElement("span");
+    pot.className = "pot";
+    pot.slot = "start";
+    pot.style.cssText = "display:block;width:24px;height:24px";
+    pot.innerHTML = globalThis.haAreaTasksPot;
+    pot.firstChild.style.cssText = "display:block;width:32px;height:32px;margin:-4px";
+    icon.after(pot);
+  }
+  pot.style.setProperty("--k1", localStorage.getItem("ha-area-tasks-bucket") || "#1f7a78");
+};
 let names, seenPanels, denied;
 const label = async (hass, item) => {
   if (hass.panels !== seenPanels) {
@@ -43,6 +63,7 @@ const show = () => {
     ?.shadowRoot?.querySelector("#sidebar-panel-area-tasks");
   if (!hass || !item) return;
   label(hass, item);
+  bucket(hass, item);
   const entity = Object.values(hass.entities).find(
     (e) => e.platform === "ha_area_tasks" && e.translation_key === "overdue_tasks",
   );

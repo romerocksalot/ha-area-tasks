@@ -64,7 +64,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
         webcomponent_name="ha-area-tasks-panel",
         sidebar_title=entry.options.get(CONF_SIDEBAR_TITLE)
         or default_title(hass.config.language),
-        sidebar_icon="mdi:format-paint",
+        # The app shows its own coloured paint bucket for this icon (pot.js).
+        sidebar_icon="mdi:bucket",
         module_url=f"{STATIC_URL}/panel.js?v={version}",
         config={
             "page": f"{STATIC_URL}/index.html?v={version}",
