@@ -68,7 +68,7 @@ Only admins of Home Assistant see the gear icon that opens the settings. The num
 
 | Setting | What you choose |
 | --- | --- |
-| **Appearance** | The glass style with your own background, or the Home Assistant style. This one is only for yourself. |
+| **Appearance** | The glass style with your own background, or the Home Assistant style. Applies to everyone; with the Home Assistant style, each user keeps their own theme. |
 | **Name and Icon** | The name of the app in each language, and its icon. The default is the paint bucket; you can choose any other Home Assistant icon. Both show in the sidebar and at the top of the app. |
 | **Device Alerts** | When a device needs attention: battery, unavailable, CO2, temperature and humidity. |
 | **People** | Per person: who can use the app, who can get tasks, and which devices get [notifications](#notifications). |
@@ -188,7 +188,7 @@ Most translations were made by AI. Corrections and new languages are welcome: co
 
 ## Good to know
 
-- **Access:** everyone who can log in to Home Assistant can see and change the tasks, unless an admin turns this off for someone under **People**. The app then disappears from their sidebar and they no longer get any tasks or photos. The last admin always keeps access.
+- **Access:** everyone who can log in to Home Assistant can see and change the tasks, unless an admin turns this off for someone under **People**. The app then disappears from their sidebar.
 - **What everyone can see:** Home Assistant does not limit who sees a sensor or a calendar. The sensor for overdue tasks contains the titles of those tasks, and the number of overdue tasks that only admins see. Their titles are only sent to admins.
 - **Data:** tasks are stored in `.storage/ha_area_tasks` and photos in `ha_area_tasks/photos`, both in your configuration folder and therefore part of a Home Assistant backup. They stay there when you [remove the app](#removing-the-app).
 

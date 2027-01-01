@@ -104,6 +104,8 @@ class TaskStore:
         self.notify: list[str] = []
         # Own name of the app per language; a language without one gets the English one.
         self.names: dict[str, str] = {}
+        # The style and colours that an admin chose; None as long as nobody did.
+        self.appearance: dict[str, Any] | None = None
         self.limits: dict[str, dict[str, Any]] = dict(DEFAULT_LIMITS)
 
     async def async_load(self) -> None:
@@ -126,6 +128,7 @@ class TaskStore:
             self.calendar = data.get("calendar", False)
             self.notify = data.get("notify", [])
             self.names = own_names(data.get("names", {}))
+            self.appearance = data.get("appearance")
             self.limits = {**DEFAULT_LIMITS, **data.get("limits", {})}
         used = {photo for task in self.tasks.values() for photo in task["photos"]}
         await self.hass.async_add_executor_job(self._clean_photos, used)
@@ -151,6 +154,7 @@ class TaskStore:
             "calendar": self.calendar,
             "notify": self.notify,
             "names": self.names,
+            "appearance": self.appearance,
             "limits": self.limits,
         }
 
@@ -336,6 +340,11 @@ class TaskStore:
     async def async_save_names(self, names: dict[str, str]) -> None:
         """Save the name of the app per language."""
         self.names = own_names(names)
+        await self._changed()
+
+    async def async_set_appearance(self, appearance: dict[str, Any]) -> None:
+        """Set the style and colours for everyone."""
+        self.appearance = appearance
         await self._changed()
 
     async def async_save_limit(self, kind: str, limit: dict[str, Any]) -> None:

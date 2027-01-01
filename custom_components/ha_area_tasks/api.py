@@ -17,6 +17,7 @@ from homeassistant.const import EVENT_PANELS_UPDATED
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 
+from .appearance import APPEARANCE
 from .const import (
     DEFAULT_LIMITS,
     DOMAIN,
@@ -192,6 +193,7 @@ def async_register(hass: HomeAssistant) -> None:
         ws_set_notify,
         ws_names,
         ws_save_names,
+        ws_set_appearance,
     ):
         websocket_api.async_register_command(hass, command)
     hass.http.register_view(PhotoUploadView)
@@ -482,6 +484,21 @@ async def ws_save_names(hass, connection, msg) -> None:
     """Change the name of the app per language; admins only."""
     if store := _store_or_error(hass, connection, msg):
         await store.async_save_names(msg["names"])
+        connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_appearance",
+        vol.Required("appearance"): APPEARANCE,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_appearance(hass, connection, msg) -> None:
+    """Change the style and colours for everyone; admins only."""
+    if store := _store_or_error(hass, connection, msg):
+        await store.async_set_appearance(msg["appearance"])
         connection.send_result(msg["id"])
 
 

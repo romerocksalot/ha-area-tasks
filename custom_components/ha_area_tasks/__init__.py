@@ -25,6 +25,7 @@ from .const import (
     TITLES,
     default_title,
 )
+from .appearance import async_take_over_appearance
 from .notifications import async_setup_notifications
 from .store import TaskStore
 
@@ -47,6 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AreaTasksConfigEntry) ->
     """Load the tasks and add the panel."""
     store = TaskStore(hass)
     await store.async_load()
+    await async_take_over_appearance(hass, store)
     entry.runtime_data = store
 
     async def user_changed(_event: Event) -> None:

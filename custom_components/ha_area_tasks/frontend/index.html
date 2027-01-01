@@ -1953,35 +1953,37 @@
             localStorage.setItem("ha-area-tasks-bucket", donker(K[0]));
           } catch {}
         };
-        // Kleuren horen bij de gebruiker en gelden op al zijn schermen.
+        // De stijl en kleuren kiest een beheerder voor iedereen. Bord of ruimtes kiest ieder voor zich.
         let bewaarT;
         const saveK = () => {
           kleur();
           clearTimeout(bewaarT);
-          bewaarT = setTimeout(
-            () =>
-              P.hass
-                .callWS({
-                  type: "frontend/set_user_data",
-                  key: "ha_area_tasks",
-                  value: { colors: K, theme: haThema, view: weergave },
-                })
-                .catch(() => toast(tx("Not saved. Check the connection."))),
-            400,
-          );
+          bewaarT = setTimeout(() => {
+            bewaarT = 0;
+            P.hass
+              .callWS({
+                type: "ha_area_tasks/set_appearance",
+                appearance: { home_assistant: haThema, colors: K },
+              })
+              .catch(() => toast(tx("Not saved. Check the connection.")));
+          }, 400);
         };
-        const haalK = async () => {
+        // Tijdens het kiezen telt wat op dit scherm staat, niet wat de server nog stuurt.
+        const neemK = () => {
+          if (bewaarT) return;
+          const a = data?.appearance;
+          haThema = !!a?.home_assistant;
+          K = a?.colors ?? THEMA[0].slice(1);
+          kleur();
+        };
+        const saveV = () =>
+          P.hass
+            .callWS({ type: "frontend/set_user_data", key: "ha_area_tasks", value: { view: weergave } })
+            .catch(() => toast(tx("Not saved. Check the connection.")));
+        const haalV = async () => {
           try {
             const v = (await P.hass.callWS({ type: "frontend/get_user_data", key: "ha_area_tasks" })).value;
-            if (!v) return;
-            haThema = v.theme === true;
-            weergave = v.view == "ruimtes" ? "ruimtes" : "bord";
-            if (
-              Array.isArray(v.colors) &&
-              v.colors.length == 3 &&
-              v.colors.every((c) => /^#[0-9a-f]{6}$/i.test(c))
-            )
-              K = v.colors;
+            weergave = v?.view == "ruimtes" ? "ruimtes" : "bord";
           } catch {}
         };
         kleur();
@@ -2875,7 +2877,7 @@
             const g = K.map(donker);
             return sub(
               tx("Appearance"),
-              `<div class="p"><div><h3 style="margin-bottom:10px">${tx("Style")}</h3><div class="stijl"><button data-do="stijl" data-v="glas" aria-pressed="${!haThema}"><i style="background:radial-gradient(80% 70% at 70% 0,${g[0]},transparent),radial-gradient(80% 90% at 0 60%,${g[1]},transparent),radial-gradient(90% 90% at 100% 100%,${g[2]},transparent),#0b0e14"><i style="background:#ffffff3d;box-shadow:inset 0 1px 0 #ffffff80"></i><i style="background:#fff"></i></i><b>${tx("Glass")}</b></button><button data-do="stijl" data-v="ha" aria-pressed="${haThema}"><i style="background:${naarHex(lees("--primary-background-color", "#fafafa"))}"><i style="background:${naarHex(lees("--card-background-color", "#ffffff"))};box-shadow:0 0 0 1px #8886"></i><i style="background:${naarHex(lees("--primary-color", "#009ac7"))}"></i></i><b>Home Assistant</b></button></div>${haThema ? `<p class="sub" style="margin-top:12px">${tx("Follows the theme in your Home Assistant profile, light or dark.")}</p>` : ""}</div>${
+              `<div class="p"><p class="sub">${tx("Applies to everyone in the house.")}</p><div><h3 style="margin-bottom:10px">${tx("Style")}</h3><div class="stijl"><button data-do="stijl" data-v="glas" aria-pressed="${!haThema}"><i style="background:radial-gradient(80% 70% at 70% 0,${g[0]},transparent),radial-gradient(80% 90% at 0 60%,${g[1]},transparent),radial-gradient(90% 90% at 100% 100%,${g[2]},transparent),#0b0e14"><i style="background:#ffffff3d;box-shadow:inset 0 1px 0 #ffffff80"></i><i style="background:#fff"></i></i><b>${tx("Glass")}</b></button><button data-do="stijl" data-v="ha" aria-pressed="${haThema}"><i style="background:${naarHex(lees("--primary-background-color", "#fafafa"))}"><i style="background:${naarHex(lees("--card-background-color", "#ffffff"))};box-shadow:0 0 0 1px #8886"></i><i style="background:${naarHex(lees("--primary-color", "#009ac7"))}"></i></i><b>Home Assistant</b></button></div>${haThema ? `<p class="sub" style="margin-top:12px">${tx("Follows the theme in your Home Assistant profile, light or dark.")}</p>` : ""}</div>${
                 haThema
                   ? "</div>"
                   : `<div><h3>${tx("Background")}</h3><div class="thema" style="margin-top:12px">${THEMA.map(([n, ...k]) => `<button data-do="thema" data-v="${n}" aria-pressed="${k.join() == K.join()}" style="background:radial-gradient(80% 70% at 70% 10%,${k[0]},transparent),radial-gradient(80% 80% at 0 50%,${k[1]},transparent),radial-gradient(90% 90% at 100% 90%,${k[2]},transparent),#0b0e14">${tx(n)}</button>`).join("")}</div></div>
@@ -3557,7 +3559,7 @@
           },
           weergave(d) {
             weergave = d.v;
-            saveK();
+            saveV();
             draw();
           },
           thema(d) {
@@ -3886,7 +3888,7 @@
         // Aangeroepen door panel.js.
         window.haStart = async (p) => {
           P = p;
-          await Promise.all([zetTaal(), haalK(), haalAdmins()]);
+          await Promise.all([zetTaal(), haalV(), haalAdmins()]);
           if (location.hash == "#personen") haalToestellen();
           begonnen = true;
           kleur();
@@ -3918,6 +3920,7 @@
             );
           }
           data = P.data;
+          neemK();
           bouw();
           window.haLink();
         };
